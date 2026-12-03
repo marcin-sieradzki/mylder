@@ -225,7 +225,10 @@ describe("a vehicle's detail", () => {
     })
     answers.set(BUS_ESTIMATED, delayedBy(saved(BUS_ESTIMATED), 180))
     openTrip('en', BUS_ESTIMATED, updated)
-    const trip = await panel(/to Husum Torv/, 'Estimated from the timetable and a delay of +3 min')
+    const trip = await panel(
+      /to Husum Torv/,
+      'Estimated from passed stops and the timetable, delay +3 min; not GPS',
+    )
     expect(fact(trip, 'Delay')).toHaveTextContent('+3 min')
   })
 
@@ -260,7 +263,10 @@ describe("a vehicle's detail", () => {
       source: { kind: 'rejseplanen', at: CALLED },
     })
     openTrip('en', BUS_ESTIMATED, updated)
-    const trip = await panel(/to Husum Torv/, 'Estimated from the timetable and a delay of +5 min')
+    const trip = await panel(
+      /to Husum Torv/,
+      'Estimated from passed stops and the timetable, delay +5 min; not GPS',
+    )
     expect(fact(trip, 'Delay')).toHaveTextContent('+5 min')
   })
 
@@ -273,7 +279,10 @@ describe("a vehicle's detail", () => {
     // An answer made against an earlier snapshot, which gave the trip no delay yet.
     answers.set(BUS_ESTIMATED, delayedBy(saved(BUS_ESTIMATED)))
     openTrip('en', BUS_ESTIMATED, updated)
-    const trip = await panel(/to Husum Torv/, 'Estimated from the timetable and a delay of +3 min')
+    const trip = await panel(
+      /to Husum Torv/,
+      'Estimated from passed stops and the timetable, delay +3 min; not GPS',
+    )
     expect(fact(trip, 'Delay')).toHaveTextContent('+3 min')
   })
 
@@ -513,7 +522,7 @@ describe("a vehicle's detail in Danish", () => {
     )
     const trip = await panel(
       /mod Husum Torv/,
-      'Beregnet ud fra køreplanen og en forsinkelse på +3 min',
+      'Beregnet ud fra passerede stop og køreplanen, forsinkelse +3 min; ikke GPS',
     )
     expect(fact(trip, 'Forsinkelse')).toHaveTextContent('+3 min')
   })

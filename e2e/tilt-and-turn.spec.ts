@@ -34,7 +34,9 @@ test('Shift + ↑ tilts the map, hiding the scale bar with every vehicle still d
   const scale = scaleBar(page)
   await expect(scale).toBeVisible()
 
-  await page.getByRole('region', { name: 'Live map of Copenhagen' }).focus()
+  await page
+    .getByRole('region', { name: "Map of Copenhagen's transit, from timetables and delays" })
+    .focus()
   for (let i = 0; i < 3; i++) await page.keyboard.press('Shift+ArrowUp')
   await page.keyboard.press('Shift+ArrowRight')
   await expect(map).toHaveAttribute('data-tilt', '30')
@@ -52,7 +54,9 @@ test('holding Shift + → keeps turning the map, and it stops soon after the key
   await page.goto('/en')
   const map = page.locator('[data-vehicles]')
   await expect(map).toHaveAttribute('data-heading', '0')
-  await page.getByRole('region', { name: 'Live map of Copenhagen' }).focus()
+  await page
+    .getByRole('region', { name: "Map of Copenhagen's transit, from timetables and delays" })
+    .focus()
   // A held key as the keyboard sends it: trusted keydowns, repeating every 33 ms, sent without
   // waiting for the page, so they pile up while a slow renderer draws a frame.
   const cdp = await page.context().newCDPSession(page)
@@ -98,7 +102,9 @@ test('a sideways right-drag turns the map, an upward one tilts it, and Shift + �
   await expect(map).toHaveAttribute('data-tilt', '0')
   const scale = scaleBar(page)
   await expect(scale).toBeVisible()
-  const canvas = page.getByRole('region', { name: 'Live map of Copenhagen' })
+  const canvas = page.getByRole('region', {
+    name: "Map of Copenhagen's transit, from timetables and delays",
+  })
   const box = (await canvas.boundingBox())!
   const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
   /** Drags with the right button from the canvas's middle by `dx` and `dy` px. */
@@ -149,7 +155,9 @@ test('the 3D toggle tilts the map, the compass turns it back to north, and reset
   await expect(map).toHaveAttribute('data-tilt', '50')
 
   // Turned away from north, the compass says so, and a press turns the map back, still tilted.
-  await page.getByRole('region', { name: 'Live map of Copenhagen' }).focus()
+  await page
+    .getByRole('region', { name: "Map of Copenhagen's transit, from timetables and delays" })
+    .focus()
   await page.keyboard.press('Shift+ArrowRight')
   await expect(map).toHaveAttribute('data-heading', '15')
   await expect(compass).toHaveAccessibleDescription('Map turned away from north')
@@ -171,7 +179,9 @@ test('a tilted, turned map keeps its angle in the address, a reload opens it the
   const map = page.locator('[data-vehicles]')
   await expect(map).toHaveAttribute('data-tilt', '0')
 
-  await page.getByRole('region', { name: 'Live map of Copenhagen' }).focus()
+  await page
+    .getByRole('region', { name: "Map of Copenhagen's transit, from timetables and delays" })
+    .focus()
   // Quick presses, each one counted however slowly the map draws.
   for (let i = 0; i < 3; i++) await page.keyboard.press('Shift+ArrowUp')
   for (let i = 0; i < 3; i++) await page.keyboard.press('Shift+ArrowRight')

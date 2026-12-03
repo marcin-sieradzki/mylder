@@ -107,7 +107,9 @@ describe("a vehicle's detail with SIRI-ET's delays", () => {
   it('gives a late trip’s delay at its next stop, and its stops’ expected times marked "~"', async () => {
     open('en', `?trip=${LATE}`)
     const trip = await panel(/to Refshaleøen/, "Timetable and Rejseplanen's delays")
-    expect(trip).toHaveTextContent('Estimated from the timetable and a delay of +6 min')
+    expect(trip).toHaveTextContent(
+      'Estimated from passed stops and the timetable, delay +6 min; not GPS',
+    )
     expect(fact(trip, 'Delay')).toHaveTextContent('+6 min')
     expect(fact(trip, 'Delay')).toHaveTextContent('6 min late')
     // It last passed Ndr. Fasanvej and waits at Aksel Møllers Have St. until a message records it.
@@ -131,7 +133,9 @@ describe("a vehicle's detail with SIRI-ET's delays", () => {
   it('shows an early trip as early', async () => {
     open('en', `?trip=${EARLY}`)
     const trip = await panel(/to Buddinge St\./, "Timetable and Rejseplanen's delays")
-    expect(trip).toHaveTextContent('Estimated from the timetable and a delay of −4 min')
+    expect(trip).toHaveTextContent(
+      'Estimated from passed stops and the timetable, delay −4 min; not GPS',
+    )
     expect(fact(trip, 'Delay')).toHaveTextContent('−4 min')
     expect(fact(trip, 'Delay')).toHaveTextContent('4 min early')
     const hilleroedgade = row(
@@ -160,7 +164,9 @@ describe("a vehicle's detail with SIRI-ET's delays", () => {
   it('says the same in Danish', async () => {
     open('da', `?trip=${LATE}`)
     const trip = await panel(/mod Refshaleøen/, 'Køreplan og Rejseplanens forsinkelser')
-    expect(trip).toHaveTextContent('Beregnet ud fra køreplanen og en forsinkelse på +6 min')
+    expect(trip).toHaveTextContent(
+      'Beregnet ud fra passerede stop og køreplanen, forsinkelse +6 min; ikke GPS',
+    )
     expect(fact(trip, 'Forsinkelse')).toHaveTextContent('6 min forsinket')
     const falkoner = row(
       within(trip).getByRole('list', { name: 'Stop' }),

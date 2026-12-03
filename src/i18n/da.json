@@ -1,10 +1,10 @@
 {
   "meta": {
-    "title": "Mylder: livekort over København",
-    "description": "Københavns busser, S-tog, metro og tog på ét livekort, ærligt om hvor friske positionerne er."
+    "title": "Mylder: Københavns trafik, live fra køreplaner og forsinkelser",
+    "description": "Københavns busser, S-tog, metro og tog på ét kort, løbende opdateret fra Rejseplanens køreplan og forsinkelser. Hver position er beregnet ud fra de stop, køretøjet har passeret, og køreplanen, ikke GPS."
   },
   "map": {
-    "label": "Livekort over København"
+    "label": "Kort over Københavns trafik, ud fra køreplaner og forsinkelser"
   },
   "language": {
     "label": "Sprog",
@@ -64,7 +64,7 @@
     "titleFrom": "{mode} {line} fra {origin}",
     "reported": "Meldt for {age} siden",
     "lastSeen": "Sidst set for {age} siden",
-    "estimated": "Beregnet ud fra køreplanen",
+    "estimated": "Beregnet ud fra stop og køreplan, ikke GPS",
     "noSignalSince": "Intet signal siden {time}",
     "departs": "Afgår {time}",
     "seconds": "{seconds} s",
@@ -89,7 +89,7 @@
     "failedDetail": "Prøver igen om lidt.",
     "live": "Meldt af køretøjet; set {time}",
     "ageing": "Sidst meldt {time}; kører efter køreplanen siden.",
-    "estimatedDelay": "Beregnet ud fra køreplanen og en forsinkelse på {delay}",
+    "estimatedDelay": "Beregnet ud fra passerede stop og køreplanen, forsinkelse {delay}; ikke GPS",
     "computed": "Position beregnet af Rejseplanen",
     "timetableOnly": "Ingen realtid for denne tur i dag; placeret efter køreplanen.",
     "noSignal": "Intet signal siden {time}; kører efter køreplanen og sin seneste forsinkelse.",
@@ -178,7 +178,7 @@
   },
   "about": {
     "title": "Om Mylder",
-    "description": "Et livekort over Københavns busser, S-tog, metro og tog, ærligt om hvor friske positionerne er.",
+    "description": "Et kort over Københavns busser, S-tog, metro og tog, løbende opdateret fra Rejseplanens køreplan og forsinkelser, ikke GPS: hver position er beregnet ud fra de stop, køretøjet har passeret, og køreplanen.",
     "honest": "Mylder viser data, som Rejseplanen sender dem, med Rejseplanens egne ord og sprog, og markerer hvert tal, Mylder selv regner ud.",
     "nonCommercial": "Mylder er ikke-kommercielt: ingen reklamer, ingen betalt version og intet salg af data eller af noget, der er bygget på dem.",
     "credits": {
@@ -198,7 +198,7 @@
       "title": "Datatilstande",
       "live": "Køretøjet har selv meldt denne position inden for omtrent de seneste to forespørgsler.",
       "ageing": "Køretøjets seneste melding er ældre end det, men under 5 minutter; prikken kører videre fra den langs linjen.",
-      "estimated": "Ingen ny melding, men Rejseplanen har stadig turen: en position, den har beregnet, eller forventede tider.",
+      "estimated": "Ingen GPS: positionen er regnet ud fra de stop, køretøjet har passeret, og køreplanen, eller beregnet af Rejseplanen.",
       "timetableOnly": "Ingen realtid for turen i dag, så den er placeret efter køreplanen. Det gælder alle metrotog.",
       "noSignal": "Turen havde realtid, og den stoppede for 5 minutter siden eller mere; prikken kører efter køreplanen og sin seneste forsinkelse."
     },
@@ -291,7 +291,7 @@
     "states": {
       "live": "Meldt af køretøjet i de seneste svar.",
       "ageing": "Sidst meldt for få minutter siden; kører siden videre ad sin rute.",
-      "estimated": "Placeret efter køreplanen og en kendt forsinkelse, eller beregnet af Rejseplanen.",
+      "estimated": "Regnet ud fra passerede stop og køreplanen, eller beregnet af Rejseplanen; ikke GPS.",
       "timetableOnly": "Ingen realtid for denne tur i dag; placeret efter køreplanen.",
       "noSignal": "Havde realtid, mangler i 5 min; kører videre efter køreplanen og sin seneste forsinkelse."
     },

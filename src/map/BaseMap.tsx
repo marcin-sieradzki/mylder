@@ -29,7 +29,7 @@ import { timetables } from './timetable.ts'
 import { MAX_PITCH, mapView } from './view.ts'
 
 export interface BaseMapProps {
-  /** The canvas's accessible name, such as "Live map of Copenhagen". */
+  /** The canvas's accessible name, such as "Map of Copenhagen's transit, from timetables and delays". */
   label: string
   className?: string
   /** What floats at the top of the map, the top bar and the page notices, for a fit to clear. */
