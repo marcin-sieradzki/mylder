@@ -160,10 +160,20 @@ describe('the SIRI-ET reader', () => {
     })
   })
 
+  it('gives the call it holds after the passed one, the stop a journey has yet to pass', () => {
+    // IC 50118's messages leave out the stops between 8600501 and 8600512, so once it has passed
+    // 8600501 the next call it holds is 8600512, due away at 09:29.
+    const after = (until: string) =>
+      journey(replayed(until).table(cph(until)), '50118-8600096500000')?.afterPassed
+    expect(after('09:13:00')).toEqual({ stop: '8600501', aimed: cph('09:05') })
+    expect(after('09:14:01')).toEqual({ stop: '8600512', aimed: cph('09:29') })
+  })
+
   it('gives no passed call to a journey no message has recorded a call of', () => {
     // The S-tog's A of 09:11 (613229): its messages up to 09:11:12 carry EstimatedCalls only.
     const table = replayed('09:11:13').table(cph('09:11:13'))
     expect(journey(table, '613229-8602723509000')?.passed).toBeUndefined()
+    expect(journey(table, '613229-8602723509000')?.afterPassed).toBeUndefined()
   })
 
   it('lists only the journeys that call inside the box, and holds the rest', () => {

@@ -15,8 +15,9 @@ const saved = (recording: string, name: string): Snapshot =>
 /**
  * The timetable source with SIRI-ET's delays, its second saved minute, 09:22:00 in Copenhagen on
  * Saturday 31 October 2026, the delays' last message at 09:21:52.430. Of its trips, 406 are
- * Estimated with a delay and not cancelled; the 950R to Hillerød St. runs 77 min late, then the
- * 144 22 min, the 123 and an IC 10 min each, and the 250S at 08:14 8 min. Read off the trips.
+ * Estimated with a delay and not cancelled; the 950R to Hillerød St. runs 78 min late, then the
+ * 144 22 min, the 123 and an IC 10 min each, and the 500S at 07:40 9 min, each at its next call.
+ * Read off the trips.
  */
 const minute2 = saved('siri-et', '0002.json')
 
@@ -54,10 +55,10 @@ describe('Latest now', () => {
       // The 123 and the IC both run 10 min late: the trip key decides, the same each time.
       'bus.123.be52df473f.20261031.0830',
       'train.IC.4b951d7b67.20261031.0740',
-      'bus.250S.0c7bd8e0e7.20261031.0814',
+      'bus.500S.601b096611.20261031.0740',
     ])
     expect(latest?.kind === 'standout' && latest.trips.map(({ delay }) => delay)).toEqual([
-      4620, 1320, 600, 600, 480,
+      4680, 1320, 600, 600, 540,
     ])
     // Drawn from every Estimated trip with a delay, early ones too, but not the cancelled ones.
     expect(latest?.kind === 'standout' && latest.count).toBe(406)

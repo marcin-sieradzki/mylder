@@ -110,7 +110,8 @@ describe("a vehicle's detail with SIRI-ET's delays", () => {
     expect(trip).toHaveTextContent('Estimated from the timetable and a delay of +6 min')
     expect(fact(trip, 'Delay')).toHaveTextContent('+6 min')
     expect(fact(trip, 'Delay')).toHaveTextContent('6 min late')
-    expect(fact(trip, 'Next stop')).toHaveTextContent('Falkoner Allé (Rolighedsvej)')
+    // It last passed Ndr. Fasanvej and waits at Aksel Møllers Have St. until a message records it.
+    expect(fact(trip, 'Next stop')).toHaveTextContent('Aksel Møllers Have St. (Godthåbsvej)')
     const calls = within(trip).getByRole('list', { name: 'Stops' })
     const falkoner = row(calls, 'Falkoner Allé (Rolighedsvej)')
     // Planned at 09:17, expected at 09:23.

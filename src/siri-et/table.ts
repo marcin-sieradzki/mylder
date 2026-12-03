@@ -65,6 +65,11 @@ export const TableJourney = Schema.Struct({
    * pass; none until a message records one of its calls.
    */
   passed: optional(PassedCall),
+  /**
+   * The first call it holds after its passed call that it will serve: the stop it has yet to pass,
+   * which it is never drawn beyond. None when it holds no such call, or has no passed call.
+   */
+  afterPassed: optional(CallRef),
   /** Its delays, in call order, listed only where the delay changes from the call before. */
   steps: Schema.Array(DelayStep),
 })

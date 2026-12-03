@@ -229,6 +229,24 @@ describe("a vehicle's detail", () => {
     expect(fact(trip, 'Delay')).toHaveTextContent('+3 min')
   })
 
+  it('names the call it waits at as its Next stop and its place, once its delay would run it past', async () => {
+    // Bus 5C, its computed position dropped, passed Ørestads Boulevard (call 8) and waits at
+    // Klaksvigsgade (call 9), which its delay of 2 min has it leave at 07:23; at 07:25:50 its
+    // times would have it nearly at Otto Mønsteds Plads (call 10), its Next stop.
+    const passed = withTrip(minute2, BUS_ESTIMATED, {
+      source: 'timetable',
+      seen: undefined,
+      updated: minute2.fetched,
+      delay: 120,
+      passed: 8,
+      waitsAt: 9,
+    })
+    answers.set(BUS_ESTIMATED, delayedBy(saved(BUS_ESTIMATED), 120))
+    openTrip('en', BUS_ESTIMATED, passed, 290)
+    const trip = await panel(/to Husum Torv/, 'At Klaksvigsgade (Langebro)')
+    expect(fact(trip, 'Next stop')).toHaveTextContent('Klaksvigsgade (Langebro)')
+  })
+
   it('gives the same delay in its estimate as in its facts: Rejseplanen’s at its next call', async () => {
     const updated = withTrip(minute2, BUS_ESTIMATED, {
       source: 'timetable',

@@ -330,7 +330,9 @@ function tableJourney(journey: HeldJourney, calls: readonly HeldCall[]): TableJo
       }
     }
   }
-  const passed = calls.findLast((call) => call.recorded)
+  const passedAt = calls.findLastIndex((call) => call.recorded)
+  const passed = passedAt < 0 ? undefined : calls[passedAt]
+  const afterPassed = passed && calls.slice(passedAt + 1).find((call) => !call.cancelled)
   return {
     dataset: journey.dataset,
     day: journey.day,
@@ -345,6 +347,7 @@ function tableJourney(journey: HeldJourney, calls: readonly HeldCall[]): TableJo
     ...(calls[0] && { first: ref(calls[0]) }),
     ...(cancelledCalls.length > 0 && { cancelledCalls }),
     ...(passed && { passed: passedCall(passed) }),
+    ...(afterPassed && { afterPassed: ref(afterPassed) }),
     steps,
   }
 }

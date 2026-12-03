@@ -146,10 +146,11 @@ async function onSavedMinute(
 }
 
 /**
- * The bus 250S at 09:04, its last stop passed Hillerødmotorvejen, Tingbjerg (Hillerødmotorvejen),
- * made the latest, 100 min late: the longest stop name a pill can name in the saved minute.
+ * The bus 250S at 08:15, waiting at Hillerødmotorvejen, Tingbjerg (Hillerødmotorvejen), the call
+ * after its passed one, made the latest, 100 min late: the longest stop name a pill can name in
+ * the saved minute.
  */
-const LONG_STOP = 'bus.250S.0c7bd8e0e7.20261031.0904'
+const LONG_STOP = 'bus.250S.44c1be10fa.20261031.0815'
 const longStopLatest = (saved: SnapshotLike): SnapshotLike => ({
   ...saved,
   trips: saved.trips.map((trip) => (trip.key === LONG_STOP ? { ...trip, delay: 6000 } : trip)),
@@ -159,15 +160,14 @@ const longStopLatest = (saved: SnapshotLike): SnapshotLike => ({
 const boxOf = async (locator: Locator) => (await locator.boundingBox())!
 
 test('the Latest now pill names the trip running latest and opens its panel', async ({ page }) => {
-  // At 09:22 the 950R to Hillerød runs 77 min late, between Slotspavillonen St. and Hillerød St.
+  // At 09:22 the 950R to Hillerød runs 78 min late, waiting at Slotspavillonen St., the call after
+  // its passed one.
   await onSavedMinute(page)
   await page.goto(`${UPDATES_URL}/en`)
   const pill = page.getByRole('banner').getByRole('button', {
-    name: 'Latest now 950R 77 min late at Slotspavillonen St.',
+    name: 'Latest now 950R 78 min late at Slotspavillonen St.',
   })
-  await expect(pill).toHaveAccessibleDescription(
-    '950R to Hillerød, between Slotspavillonen St. and Hillerød St.',
-  )
+  await expect(pill).toHaveAccessibleDescription('950R to Hillerød, at Slotspavillonen St.')
   await expect(pill).toContainText('Latest now')
   await expect(pill).toContainText('at Slotspavillonen St.')
   await pill.click()
@@ -176,7 +176,7 @@ test('the Latest now pill names the trip running latest and opens its panel', as
   const lead = panel.getByRole('region', { name: 'The latest trip' })
   await expect(lead.getByRole('heading', { name: 'to Hillerød' })).toBeVisible()
   await expect(lead).toContainText('950R')
-  await expect(lead).toContainText('Between Slotspavillonen St. and Hillerød St.')
+  await expect(lead).toContainText('At Slotspavillonen St.')
   // The next four latest, then what the ranking was drawn from.
   await expect(panel.getByRole('region', { name: 'Next latest' }).getByRole('button')).toHaveCount(
     4,
@@ -260,7 +260,7 @@ for (const [layout, viewport] of [
     page,
   }) => {
     await page.setViewportSize(viewport)
-    // At 09:22 the 950R to Hillerød runs 77 min late, far out of the opening view.
+    // At 09:22 the 950R to Hillerød runs 78 min late, far out of the opening view.
     await onSavedMinute(page)
     await page.goto(`${UPDATES_URL}/en`)
     const map = page.locator('[data-vehicles]')

@@ -59,6 +59,23 @@ describe('where a vehicle is', () => {
     expect(where(leaving, s(120))).toEqual({ kind: 'at', stop: 5 })
   })
 
+  it('waits at the call after its passed one, however far its times would run it', () => {
+    // An Estimated trip that passed stop 4 and waits at 5: by its next calls it would leave 5 at
+    // 07:23 and be past 6 by 07:24.
+    const held = placed({
+      state: 'estimated',
+      progress: stops[4],
+      passed: 4,
+      waitsAt: 5,
+      next: [
+        { index: 5, stop: '', time: s(60) },
+        { index: 6, stop: '', time: s(120) },
+      ],
+    })
+    expect(where(held, s(30))).toEqual({ kind: 'between', from: 4, to: 5 })
+    expect(where(held, s(180))).toEqual({ kind: 'at', stop: 5 })
+  })
+
   it('is at its last stop once it gets there', () => {
     const last = stops.length - 1
     const arriving = placed({ progress: stops[last], next: [] })

@@ -180,6 +180,22 @@ export function progressAt(timeline: Timeline, now: number, length: number): num
 }
 
 /**
+ * A progress kept between a trip's passed call and the call after it that it waits at
+ * (docs/data-states.md, "Where a trip is drawn"): never before the passed call's stop, never past
+ * the stop it waits at. Either may be missing, and bounds nothing then.
+ */
+export function heldBetween(
+  progress: number,
+  path: MeasuredPath,
+  passed: number | undefined,
+  waitsAt: number | undefined,
+): number {
+  const from = passed === undefined ? -Infinity : (path.stops[passed] ?? -Infinity)
+  const to = waitsAt === undefined ? Infinity : (path.stops[waitsAt] ?? Infinity)
+  return Math.min(Math.max(progress, from), to)
+}
+
+/**
  * A trip as a vehicle at a moment, from all its timed calls: Waiting at its first stop or
  * underway between its calls, or undefined when it is not on the map, more than 5 minutes before
  * its first departure or once it has arrived at its last stop.

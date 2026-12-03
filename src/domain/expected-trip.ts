@@ -25,6 +25,17 @@ export interface Known {
   readonly cancelled?: boolean
   /** The indexes of the calls it won't serve. */
   readonly cancelledCalls?: readonly number[]
+  /**
+   * The index of its passed call (GLOSSARY.md), the last stop its update says it has passed:
+   * no call up to it is ahead of it, whatever its times say.
+   */
+  readonly passed?: number
+  /**
+   * The index of the call after its passed one that it waits at until a later update passes it:
+   * it is ahead of the trip, and its next call when no call before it is, however long ago its
+   * times say the trip left it.
+   */
+  readonly waitsAt?: number
 }
 
 /** A call ahead of a trip: its index, and its expected departure, or arrival at the last stop. */
@@ -55,12 +66,14 @@ export interface ExpectedTrip {
   /**
    * The calls still ahead of it at `now`, in order, served or not: each whose expected departure,
    * or arrival at the last stop, is after `now`, with that time. Its path's timeline runs through
-   * them, as the vehicle passes a cancelled call's stop on its way.
+   * them, as the vehicle passes a cancelled call's stop on its way. With a passed call, none up to
+   * it, and always the call it waits at and every call after.
    */
   ahead(now: number): NextCallTime[]
   /**
    * Its next call at `now` (GLOSSARY.md, "Next call"): the first call ahead that it serves; none
-   * once it has made its last, and none for a trip cancelled whole.
+   * once it has made its last, and none for a trip cancelled whole. With a passed call, never one
+   * up to it, nor one past the call it waits at.
    */
   nextCall(now: number): number | undefined
   /**
@@ -77,13 +90,16 @@ export interface ExpectedTrip {
  * them, and what else is `known` of it.
  */
 export function expectedTrip(calls: readonly Call[], known: Known = {}): ExpectedTrip {
-  const { steps, delay, cancelled = false, cancelledCalls = [] } = known
+  const { steps, delay, cancelled = false, cancelledCalls = [], passed = -1, waitsAt } = known
   const last = calls.length - 1
   let timed: { readonly times: readonly TimedCall[]; readonly latest?: number } | undefined
   const timing = () => (timed ??= timesOf(calls, steps, delay))
   const skips = (index: number) => cancelled || cancelledCalls.includes(index)
   const shownAt = (times: readonly TimedCall[], index: number) =>
     index === last ? times[index].arrival : times[index].departure
+  /** Whether the call at `index` is ahead of the trip at `now`, by its passed call and its times. */
+  const isAhead = (times: readonly TimedCall[], index: number, now: number) =>
+    index > passed && ((waitsAt !== undefined && index >= waitsAt) || shownAt(times, index) > now)
   const trip: ExpectedTrip = {
     get times() {
       return timing().times
@@ -100,15 +116,14 @@ export function expectedTrip(calls: readonly Call[], known: Known = {}): Expecte
       const { times } = timing()
       const ahead: NextCallTime[] = []
       times.forEach((_, index) => {
-        const time = shownAt(times, index)
-        if (time > now) ahead.push({ index, time })
+        if (isAhead(times, index, now)) ahead.push({ index, time: shownAt(times, index) })
       })
       return ahead
     },
     nextCall(now) {
       const { times } = timing()
       for (let index = 0; index <= last; index++) {
-        if (shownAt(times, index) > now && !skips(index)) return index
+        if (isAhead(times, index, now) && !skips(index)) return index
       }
       return undefined
     },
