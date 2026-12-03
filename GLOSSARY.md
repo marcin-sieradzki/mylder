@@ -136,6 +136,10 @@ _Avoid_: Shifted trip, timed calls, delayed times
 The first call of a trip that it still serves and hasn't yet left on its expected times: the departure, or the arrival at its last stop. A cancelled call is passed by, and a cancelled trip has none.
 _Avoid_: Next stop (in code), upcoming call, current stop
 
+**Passed call**:
+The last call of a journey that SIRI-ET has sent as a `RecordedCall`: a stop its vehicle has already passed. A later `EstimatedCall` at the same stop and aimed time never undoes it. An Estimated trip with one is drawn between it and the next call the journey holds, and waits at that call until an update passes it.
+_Avoid_: Last stop (that is a trip's final call), current stop, recorded stop
+
 **Position**:
 Where a trip is at a moment, as a point on its pattern's path.
 _Avoid_: Location, coordinates

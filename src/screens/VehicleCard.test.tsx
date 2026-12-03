@@ -76,7 +76,7 @@ describe("a dot's card", () => {
     openCard('en', BUS_ESTIMATED, 20)
     expect(card()).toHaveTextContent('Bus 5C to Husum Torv')
     expect(card()).toHaveTextContent('Estimated')
-    expect(card()).toHaveTextContent('Estimated from schedule')
+    expect(card()).toHaveTextContent('Estimated from stops and timetable, not GPS')
   })
 
   it('says a Timetable only trip is timetable only, once', () => {
@@ -106,7 +106,7 @@ describe("a dot's card", () => {
   it('reads every other state in Danish', () => {
     openCard('da', BUS_ESTIMATED, 20)
     expect(card()).toHaveTextContent('Bus 5C mod Husum Torv')
-    expect(card()).toHaveTextContent('Beregnet ud fra køreplanen')
+    expect(card()).toHaveTextContent('Beregnet ud fra stop og køreplan, ikke GPS')
     act(() => pickedVehicle.pick({ kind: 'trip', key: BUS_WAITING, point: [200, 200] }))
     expect(card()).toHaveTextContent('Kun køreplan')
     expect(card()).toHaveTextContent('Afgår 07:30')

@@ -13,6 +13,7 @@ import {
 import { expectedTrip, type DelayStep } from '../domain/expected-trip.ts'
 import {
   ENDED_STANDS_FOR,
+  heldBetween,
   pointAt,
   progressAt,
   snapToPath,
@@ -225,12 +226,8 @@ export function buildTrips({
       const calls = realtime
         ? callsWithStops(timetable, trip, realtime.journey.Stops?.Stop)
         : trip.calls
-      const expected = expectedTrip(calls, {
-        steps,
-        delay: before?.delay,
-        cancelled,
-        cancelledCalls,
-      })
+      const known = { steps, delay: before?.delay, cancelled, cancelledCalls }
+      const expected = expectedTrip(calls, known)
       const delay = expected.latestDelay
       const timed = expected.times
       const carried = {
@@ -282,21 +279,35 @@ export function buildTrips({
       }
       const state = dataState(fields, ctx)
       const drawn = positionToDraw(state, remembered, now)
-      const progress = atFirstStop
+      // An Estimated trip placed from its times stays between the passed call its fresh update
+      // gives and the call after it that it waits at; one with a passed call has left its first
+      // stop, whatever its times say (docs/data-states.md, "Where a trip is drawn").
+      const passedCall =
+        state === 'estimated' && drawn.source === 'timetable' && update?.passed !== undefined
+          ? { passed: update.passed, waitsAt: update.waitsAt }
+          : undefined
+      const placed = passedCall ? expectedTrip(calls, { ...known, ...passedCall }) : expected
+      const waiting = atFirstStop && !passedCall
+      const progress = waiting
         ? 0
-        : progressAt(
-            drawn.position ? timelineFrom(timeline, drawn.position) : timeline,
-            now,
-            path.length,
+        : heldBetween(
+            progressAt(
+              drawn.position ? timelineFrom(timeline, drawn.position) : timeline,
+              now,
+              path.length,
+            ),
+            path,
+            passedCall?.passed,
+            passedCall?.waitsAt,
           )
       const vehicleNumber = realtime?.journey.trainNumber
       // The calls ahead its dot moves through, and the Delay a rider is given: at its next call,
       // the first of them it serves, timed as its panel and its stops' rows time it (#215).
-      const next = expected
+      const next = placed
         .ahead(now)
         .slice(0, NEXT_CALLS)
         .map(({ index, time }) => ({ index, stop: platforms[trip.calls[index].platform].id, time }))
-      const delayAtNext = expected.delayAtNext(now)
+      const delayAtNext = placed.delayAtNext(now)
       trips.push({
         key: trip.key,
         line: trip.line.name,
@@ -310,10 +321,12 @@ export function buildTrips({
         position: pointAt(path, progress) as [number, number],
         progress: Math.round(progress),
         next,
-        ...(atFirstStop ? { waiting: true as const } : {}),
+        ...(waiting ? { waiting: true as const } : {}),
         ...(cancelled ? { cancelled: true as const } : {}),
         ...(cancelledCalls.length ? { cancelledCalls } : {}),
         ...(steps?.length ? { steps } : {}),
+        ...(passedCall ? { passed: passedCall.passed } : {}),
+        ...(passedCall?.waitsAt === undefined ? {} : { waitsAt: passedCall.waitsAt }),
         ...(vehicleNumber ? { vehicleNumber } : {}),
         ...(journey ? { journey } : {}),
       })

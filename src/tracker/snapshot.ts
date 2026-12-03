@@ -64,6 +64,16 @@ export const SnapshotTrip = Schema.Struct({
    * them, as the map moves the trip.
    */
   steps: optional(Schema.Array(Schema.Tuple([Schema.Number, Schema.Number]))),
+  /**
+   * The index of an Estimated trip's passed call (GLOSSARY.md), from its SIRI-ET update: the last
+   * stop it has passed, which it is never drawn before.
+   */
+  passed: optional(Schema.Number),
+  /**
+   * The index of the call after its passed one that it is never drawn past until an update passes
+   * it: it waits there, whatever its times say.
+   */
+  waitsAt: optional(Schema.Number),
   vehicleNumber: optional(Schema.String),
   /** Rejseplanen's journey number and day, `ZI@DA`, once the trip has been in an answer. */
   journey: optional(Schema.String),
