@@ -92,7 +92,7 @@ describe('the listener’s table route', () => {
     expect(answer.headers.get('cache-control')).toBe('no-store')
     const table = await tableOf(answer)
     expect(table).toMatchObject({
-      version: 1,
+      version: 2,
       // The heartbeat: when it was built, and the last message's time.
       writtenAt: cph('09:06:53'),
       // The sample's last message by then, 31 ms after IC 50118's of 09:06:52.363.

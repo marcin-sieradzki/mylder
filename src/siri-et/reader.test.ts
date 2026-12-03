@@ -137,6 +137,35 @@ describe('the SIRI-ET reader', () => {
     expect(after?.cancelled).toBe(true)
   })
 
+  it('gives a journey its last passed call, which a later EstimatedCall there never undoes', () => {
+    // IC 50118: its 09:00:29 message lists 8600501 as an EstimatedCall, its 09:14:00 one as a
+    // RecordedCall (departure aimed 09:05, expected 09:14), and its 09:14:46 one as an
+    // EstimatedCall again, expected to leave at 09:15. Before 09:14 its last RecordedCall was 8600079, in its 09:00:04 message.
+    const passed = (until: string) =>
+      journey(replayed(until).table(cph(until)), '50118-8600096500000')?.passed
+    expect(passed('09:13:00')).toEqual({
+      stop: '8600079',
+      aimed: cph('08:56'),
+      expected: cph('08:56'),
+    })
+    expect(passed('09:14:01')).toEqual({
+      stop: '8600501',
+      aimed: cph('09:05'),
+      expected: cph('09:14'),
+    })
+    expect(passed('09:14:47')).toEqual({
+      stop: '8600501',
+      aimed: cph('09:05'),
+      expected: cph('09:14'),
+    })
+  })
+
+  it('gives no passed call to a journey no message has recorded a call of', () => {
+    // The S-tog's A of 09:11 (613229): its messages up to 09:11:12 carry EstimatedCalls only.
+    const table = replayed('09:11:13').table(cph('09:11:13'))
+    expect(journey(table, '613229-8602723509000')?.passed).toBeUndefined()
+  })
+
   it('lists only the journeys that call inside the box, and holds the rest', () => {
     // Bus 327 round Frederiksværk calls only west of the timetable's box, which starts at 12.05° E.
     const table = replayed('09:30:00').table(cph('09:30:00'))
@@ -261,7 +290,7 @@ describe('the SIRI-ET reader', () => {
     })
     expect(table.lastMessageAt).toBe(Date.parse('2026-10-31T08:54:57.743Z'))
     expect(table).toMatchObject({
-      version: 1,
+      version: 2,
       writtenAt: cph('09:56:08'),
       listener: LISTENER,
       timetableVersion: '2026-11-01-6495dcc6',
@@ -362,7 +391,7 @@ describe('the SIRI-ET reader', () => {
     const table = replayed('09:30:00').table(cph('09:30:00'))
     const written = JSON.stringify(Schema.encodeSync(UpdateTable)(table))
     expect(Schema.decodeUnknownSync(UpdateTable)(JSON.parse(written))).toEqual(table)
-    expect(() => Schema.decodeUnknownSync(UpdateTable)({ ...table, version: 2 })).toThrow(
+    expect(() => Schema.decodeUnknownSync(UpdateTable)({ ...table, version: 1 })).toThrow(
       /\["version"\]/,
     )
   })

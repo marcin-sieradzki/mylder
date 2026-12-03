@@ -1,5 +1,5 @@
 // Replays a whole SIRI-ET recording into the reader and prints the update table's figures each
-// five minutes: journeys held and listed, steps, cancellations and the table's size as JSON and
+// five minutes: journeys held and listed, steps, passed calls, cancellations and the table's size as JSON and
 // gzipped. The figures in docs/live-data.md ("SIRI-ET", "The update table") come from it. The
 // reader's tests replay a sample instead, since the whole recording takes seconds.
 // Usage: node scripts/siri-et/replay-siri-et.ts [recordingDir]: plain Node, as the listener runs.
@@ -25,6 +25,7 @@ const describe = (now: number) => {
     held: table.held,
     listed: table.journeys.length,
     steps: table.journeys.reduce((n, j) => n + j.steps.length, 0),
+    passed: table.journeys.filter((j) => j.passed).length,
     cancelled: table.journeys.filter((j) => j.cancelled).length,
     cancelledCalls: table.journeys.reduce((n, j) => n + (j.cancelledCalls?.length ?? 0), 0),
     kB: Math.round(json.length / 1000),

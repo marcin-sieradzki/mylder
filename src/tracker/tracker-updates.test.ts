@@ -432,9 +432,9 @@ describe('SIRI-ET’s delays from the listener’s table, fetched over HTTPS', (
   it.effect('treats a table of another version as no table, and logs it', () =>
     Effect.gen(function* () {
       const table = yield* Effect.promise(() => listenersTable('09:21:30'))
-      const { snapshot, lines } = yield* loggedRun(serving({ ...table, version: 2 }))
+      const { snapshot, lines } = yield* loggedRun(serving({ ...table, version: 1 }))
       expectNoTable(snapshot)
-      expect(lines.join('\n')).toMatch(/listener’s table fails its schema \(version 2\)/)
+      expect(lines.join('\n')).toMatch(/listener’s table fails its schema \(version 1\)/)
     }),
   )
 

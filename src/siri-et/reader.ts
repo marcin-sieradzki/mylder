@@ -4,7 +4,8 @@
 //
 // A message carries only some of a journey's calls, so each message's calls merge into what the
 // reader holds for the journey, a call replacing the one it held at the same stop and aimed time;
-// a message never replaces the journey. The reader holds every journey it hears of, since a later
+// a message never replaces the journey. A call once recorded, passed, stays passed, whatever a
+// later message calls it. The reader holds every journey it hears of, since a later
 // message may bring a call inside the box, and the table lists those that call inside it.
 import { platformId } from '../timetable/stops.ts'
 import { serviceDayStart } from '../timetable/time.ts'
@@ -14,6 +15,7 @@ import {
   type CallRef,
   type DatasetCounts,
   type DelayStep,
+  type PassedCall,
   type TableJourney,
   type UpdateTable,
 } from './table.ts'
@@ -96,6 +98,13 @@ interface HeldCall {
   /** Seconds late, when the call has an expected time. */
   readonly delay: number | undefined
   readonly cancelled: boolean
+  /** Sent as a `RecordedCall`, or held as one: the journey has passed it. */
+  readonly recorded: boolean
+  /**
+   * Its expected departure, or arrival at a call with no departure, when it has one; at a
+   * recorded call, the one its RecordedCall gave.
+   */
+  readonly expected: number | undefined
   /** Whether the journey leaves the call: false at its last stop, which it only reaches. */
   readonly departs: boolean
   /** When the call is expected, or else aimed: its arrival, or its departure at the first. */
@@ -176,8 +185,15 @@ export function siriEtReader({ box: given, listener, limits }: ReaderOptions): S
         const kept = heldCall(call)
         if (kept) {
           const at = `${kept.stop} ${kept.aimed}`
+          // A call once passed stays passed, at the time its RecordedCall gave, while a later
+          // EstimatedCall there may still bring its delay.
+          const was = into.calls.get(at)
+          const stillPassed = !kept.recorded && was?.recorded === true
           into.calls.delete(at)
-          into.calls.set(at, kept)
+          into.calls.set(
+            at,
+            stillPassed ? { ...kept, recorded: true, expected: was.expected } : kept,
+          )
         }
       }
       held.delete(key)
@@ -285,6 +301,8 @@ function heldCall(call: SiriCall): HeldCall | undefined {
     aimed,
     delay: delay === undefined ? undefined : Math.round(delay / 1000),
     cancelled: call.cancelled,
+    recorded: call.recorded,
+    expected: call.expectedDeparture ?? call.expectedArrival,
     departs: call.aimedDeparture !== undefined,
     at: call.expectedArrival ?? call.expectedDeparture ?? call.aimedArrival ?? aimed,
   }
@@ -295,6 +313,11 @@ const inOrder = (calls: Map<string, HeldCall>): HeldCall[] =>
   [...calls.values()].sort((a, b) => a.aimed - b.aimed)
 
 const ref = ({ stop, aimed }: HeldCall): CallRef => ({ stop, aimed })
+
+const passedCall = (call: HeldCall): PassedCall => ({
+  ...ref(call),
+  ...(call.expected !== undefined && { expected: call.expected }),
+})
 
 function tableJourney(journey: HeldJourney, calls: readonly HeldCall[]): TableJourney {
   const steps: DelayStep[] = []
@@ -307,6 +330,7 @@ function tableJourney(journey: HeldJourney, calls: readonly HeldCall[]): TableJo
       }
     }
   }
+  const passed = calls.findLast((call) => call.recorded)
   return {
     dataset: journey.dataset,
     day: journey.day,
@@ -320,6 +344,7 @@ function tableJourney(journey: HeldJourney, calls: readonly HeldCall[]): TableJo
     ...(journey.cancelled && { cancelled: true as const }),
     ...(calls[0] && { first: ref(calls[0]) }),
     ...(cancelledCalls.length > 0 && { cancelledCalls }),
+    ...(passed && { passed: passedCall(passed) }),
     steps,
   }
 }
