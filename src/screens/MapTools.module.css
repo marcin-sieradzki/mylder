@@ -6,3 +6,17 @@
   align-items: flex-end;
   gap: var(--perron-size-panel-gap);
 }
+
+/* The 3D toggle's and the compass's room, kept unseen until the map attaches (./MapTools.tsx),
+   and none at all under Perron's breakpoint.phone (760px), where neither shows. */
+.tools[data-angles-awaited]
+  :global(:is(.pn-MapControls-angleSeparator, .pn-MapControls-tilt, .pn-MapControls-compass)) {
+  visibility: hidden;
+}
+
+@media (max-width: 759.98px) {
+  .tools[data-angles-awaited]
+    :global(:is(.pn-MapControls-angleSeparator, .pn-MapControls-tilt, .pn-MapControls-compass)) {
+    display: none;
+  }
+}

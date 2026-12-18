@@ -21,7 +21,7 @@ import { followedVehicle } from './follow.ts'
 import { fitPadding, fitPlace, groundLens, mapHighlight, type Floating } from './highlight.ts'
 import { vehicleOverlay } from './overlay.ts'
 import { sheetPeek } from './peek.ts'
-import { flyToTrip, vehicleFlight } from './spotlight.ts'
+import { FLIGHT, flyToTrip, vehicleFlight } from './spotlight.ts'
 import { readPaint, watchTheme } from './paint.ts'
 import { basemapStyle, paintTokens } from './style/basemap.ts'
 import { barImage } from './style/stations.ts'
@@ -146,7 +146,7 @@ export default function BaseMap({ label, className, top, foot }: BaseMapProps) {
       const place = fitPlace(highlight, area, padding, lens)
       if (!place) return
       followedVehicle.stop()
-      created.flyTo({ center: place.centre, zoom: place.zoom })
+      created.flyTo({ center: place.centre, zoom: place.zoom, ...FLIGHT })
     })
     // A flight to a trip, from the Latest now pill, lands its dot clear of what floats over the
     // map, the panel it opened included, aiming again if a snapshot moves the dot meanwhile; a new

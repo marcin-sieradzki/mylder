@@ -3,10 +3,12 @@
 import { Attribution } from '@mylder/perron'
 import type { MouseEvent } from 'react'
 import { useI18n } from '../i18n/useI18n'
-import { useAircraftProvider } from '../map/aircraft'
+import { useAircraftOff, useAircraftProvider } from '../map/aircraft'
+import { useAircraftHidden } from '../map/view'
 import { useDelaysOn } from '../map/live'
 import { aboutDialog } from './about'
 import { compose } from './compose'
+import styles from './MapCredit.module.css'
 import {
   aircraftCredit,
   CC_BY,
@@ -29,6 +31,9 @@ const openAboutFromCredit = (event: MouseEvent<HTMLAnchorElement>) => {
   aboutDialog.open(event.currentTarget)
 }
 
+/** The provider the aircraft usually come from, whose credit holds the room until one answers. */
+const USUAL = aircraftCredit('adsb.lol')
+
 /**
  * The corner credit (docs/screens.md, "The moving map"): the transit data, SIRI-ET's delays when
  * they are on, the aircraft once the page has any, and the map, in place of MapLibre's own.
@@ -38,6 +43,11 @@ export function MapCredit() {
   const words = dictionary.credit
   const provider = useAircraftProvider()
   const aircraft = provider && aircraftCredit(provider)
+  // Until the planes' first answer names their provider, the usual one's credit holds its room,
+  // unseen, so the credit doesn't wrap to another line under the map's foot when it comes.
+  const off = useAircraftOff()
+  const hidden = useAircraftHidden()
+  const awaited = !provider && !off && !hidden
   const delays = useDelaysOn()
   return (
     <Attribution>
@@ -51,6 +61,15 @@ export function MapCredit() {
           {words.delays}: {DELAYS_PUBLISHER}
           {' · '}
         </>
+      ) : null}
+      {awaited ? (
+        <span
+          className={styles.awaited}
+          aria-hidden="true"
+          data-room={`${words.aircraft
+            .replace('{source}', `© ${words.contributors.replace('{name}', USUAL.name)}`)
+            .replace('{licence}', 'ODbL')} · `}
+        />
       ) : null}
       {aircraft ? (
         <>

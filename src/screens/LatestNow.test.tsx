@@ -101,6 +101,8 @@ async function open(lang: Lang, snapshot: Snapshot = minute2, after = 0) {
 const banner = () => screen.getByRole('banner')
 
 beforeEach(() => {
+  // A flight an earlier test asked for, with no map to fly it, waits for one: none carries over.
+  vehicleFlight.clear()
   phone = false
   vi.stubGlobal('matchMedia', matchMedia)
   vi.useFakeTimers({ toFake: ['Date'] })
@@ -198,24 +200,18 @@ describe('the Latest now pill', () => {
     expect(within(banner()).getByText('Mest forsinket nu højst +2 min')).toBeInTheDocument()
   })
 
-  it('says since when the delays have not come once the feed is quiet', async () => {
+  it('shows no pill once the feed is quiet', async () => {
     // Five minutes past the last message, at 09:21:52, the feed is no longer fresh.
     const after = minute2.updates.lastMessage! + 5 * 60_000 - minute2.fetched
     await open('en', minute2, after)
-    expect(within(banner()).queryByRole('button', { name: /^Latest now [^+—]/ })).toBeNull()
-    expect(
-      within(banner()).getByText('Delays from Rejseplanen not updated since 09:21'),
-    ).toBeInTheDocument()
-    // Naming no trip and no delay, it opens nothing.
-    expect(within(banner()).queryByRole('button', { name: /Delays from Rejseplanen/ })).toBeNull()
+    expect(within(banner()).queryByRole('button', { name: /^Latest now/ })).toBeNull()
+    expect(within(banner()).queryByText(/Delays from Rejseplanen/)).toBeNull()
   })
 
-  it('says it in Danish once the feed is quiet', async () => {
+  it('shows none in Danish either', async () => {
     const after = minute2.updates.lastMessage! + 5 * 60_000 - minute2.fetched
     await open('da', minute2, after)
-    expect(
-      within(banner()).getByText('Forsinkelser fra Rejseplanen ikke opdateret siden 09:21'),
-    ).toBeInTheDocument()
+    expect(within(banner()).queryByText(/Forsinkelser fra Rejseplanen/)).toBeNull()
   })
 
   it('shows "—" and says the Metro sends no delays when no trip shows one', async () => {

@@ -46,6 +46,7 @@
     "calm": "Ingen tur er 3 min forsinket eller mere lige nu.",
     "calmNone": "Alle ture med en forsinkelse kører før tid lige nu.",
     "source": "Ud af {count} ture med forsinkelser fra Rejseplanen nu. Metroen og letbanen sender ingen. Opdateret {time}",
+    "sourceOne": "Ud af 1 tur med en forsinkelse fra Rejseplanen nu. Metroen og letbanen sender ingen. Opdateret {time}",
     "quietDetail": "Mylder nævner ingen tur, før de kommer igen.",
     "none": "Ingen tur på kortet viser en forsinkelse",
     "noneDetail": "Metroen og letbanen sender ingen.",

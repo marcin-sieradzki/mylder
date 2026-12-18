@@ -2,7 +2,7 @@
 
 import { Surface, Text, VehicleDotLegend } from '@mylder/perron'
 import { useI18n } from '../i18n/useI18n'
-import { useAircraftLanded, useAircraftNoDataSince } from '../map/aircraft'
+import { useAircraftLanded, useAircraftNoDataSince, useAircraftOff } from '../map/aircraft'
 import { useSnapshot } from '../map/live'
 import { timezoneOf, useNetwork } from '../map/timetable'
 import { useAircraftHidden } from '../map/view'
@@ -22,10 +22,21 @@ export function MapLegend() {
   const timezone = timezoneOf(useNetwork(snapshot?.timetableVersion))
   const noDataSince = useAircraftNoDataSince()
   const aircraftHidden = useAircraftHidden()
-  const aircraftShown = useAircraftLanded() && !aircraftHidden
+  const aircraftLanded = useAircraftLanded()
+  const aircraftOff = useAircraftOff()
+  const aircraftShown = aircraftLanded && !aircraftHidden
+  // Until the planes' first answer lands, their entry's room is kept, drawn by the CSS alone and
+  // so neither seen nor heard, and the legend doesn't grow under the map's foot when they come
+  // (docs/screens.md, "Loading without shifts").
+  const aircraftAwaited = !aircraftLanded && !aircraftHidden && !aircraftOff
   return (
     <Surface variant="glass" className={styles.legend}>
-      <VehicleDotLegend aria-label={dictionary.legend.label} aircraftVisible={aircraftShown} />
+      <VehicleDotLegend
+        aria-label={dictionary.legend.label}
+        aircraftVisible={aircraftShown}
+        className={aircraftAwaited ? styles.awaited : undefined}
+        data-room={aircraftAwaited ? dictionary.topBar.aircraft : undefined}
+      />
       {calcOnly ? (
         <Text variant="caption" emphasis="secondary" render={<p />} className={styles.note}>
           {dictionary.legend.noLive}

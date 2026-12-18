@@ -154,7 +154,11 @@ function Body({ latest, picked, snapshot, network }: BodyProps) {
           <SourceLine
             sources={[
               {
-                label: fill(words.source, { count: grouped(latest.count) }),
+                // One trip reads "Of 1 trip with a delay", never "Of 1 trips".
+                label:
+                  latest.count === 1
+                    ? words.sourceOne
+                    : fill(words.source, { count: grouped(latest.count) }),
                 time: clockTime(updated, timezone, { seconds: true }),
               },
             ]}

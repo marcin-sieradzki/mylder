@@ -1,11 +1,19 @@
 /* The button that opens a departure's trip lies over its whole row and draws nothing of its own,
    so a tap anywhere on the row opens the trip and the row reads as it did; the row takes the
-   hover, and the button the focus ring, inside the row. */
+   hover, and the button the focus ring, inside the row. A finger has no hover: after a tap on a
+   phone the tint would stick to the row, so only a real pointer gets it, and every press, a
+   finger's too, tints the row while it is down, so the row answers the moment it is touched. */
 *:has(> .open) {
   position: relative;
 }
 
-*:has(> .open:hover) {
+@media (hover: hover) and (pointer: fine) {
+  *:has(> .open:hover) {
+    background: var(--perron-color-surface-hover);
+  }
+}
+
+*:has(> .open:active) {
   background: var(--perron-color-surface-hover);
 }
 

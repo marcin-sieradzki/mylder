@@ -94,6 +94,8 @@ const fact = (within_: HTMLElement, label: string) =>
   within(within_).getByText(label, { selector: 'dt' }).nextElementSibling as HTMLElement
 
 beforeEach(() => {
+  // A flight an earlier test asked for, with no map to fly it, waits for one: none carries over.
+  vehicleFlight.clear()
   phone = false
   vi.stubGlobal('matchMedia', matchMedia)
   vi.useFakeTimers({ toFake: ['Date'] })

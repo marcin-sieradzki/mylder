@@ -106,6 +106,14 @@ describe('where a dot goes when a new snapshot lands', () => {
     expect(placeAt(ahead, LANDED + 500).opacity).toBe(1)
   })
 
+  it('keeps the new timeline pace from the moment a snapshot lands, rather than stopping dead', () => {
+    // Reported 300 m further on, then 3.25 m/s: in the first tenth of a millisecond the dot moves
+    // at about that pace, where easing its own place would hold it nearly still.
+    const ahead = reported(14650)
+    const moved = placeAt(ahead, LANDED + 0.1).progress - placeAt(ahead, LANDED).progress
+    expect(moved / 0.1).toBeGreaterThan(0.9 * 0.00325)
+  })
+
   it('eases back, too, to a target more than 150 m behind', () => {
     // Reported 300 m short, at 14,050 m at 60 s: the drawn dot is 260 m ahead of its target.
     const behind = reported(14050)

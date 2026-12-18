@@ -100,9 +100,13 @@ export function placeAt(motion: Motion, now: number): Placement {
     case 'hold':
       return { progress: Math.max(from.progress, target), opacity: 1 }
     case 'ease': {
+      // The gap between the drawn dot and the new timeline closes, not the dot's own move: it
+      // keeps the new timeline's pace from the first frame rather than stopping dead as each
+      // snapshot lands and then hurrying to catch up.
       if (since >= EASE_FOR) return { progress: target, opacity: 1 }
+      const gap = from.progress - progressAt(motion.timeline, from.at, motion.length)
       const share = smooth(Math.max(since, 0) / EASE_FOR)
-      return { progress: from.progress + (target - from.progress) * share, opacity: 1 }
+      return { progress: target + gap * (1 - share), opacity: 1 }
     }
     case 'fade': {
       const half = FADE_FOR / 2

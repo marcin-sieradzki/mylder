@@ -10,3 +10,11 @@
 .note {
   margin: 0;
 }
+
+/* The planes' entry's room, its glyph and its word, kept until their first answer lands
+   (./MapLegend.tsx): an unseen item of the same size at the end of the wrapping row. */
+.awaited::after {
+  content: attr(data-room);
+  padding-inline-start: calc(var(--perron-icon-size-325) + var(--perron-space-100));
+  visibility: hidden;
+}

@@ -15,6 +15,7 @@ const reset = () => mapCamera.reset()
 const setPaused = (_event: unknown, paused: boolean) => motionPause.set(paused)
 const setTilted = (_event: unknown, tilted: boolean) => mapCamera.view3d(tilted)
 const resetNorth = () => mapCamera.north()
+const awaitMap = () => {}
 
 const attached = (view: CameraView | undefined) => view !== undefined
 const closest = (view: CameraView | undefined) => view?.closest ?? false
@@ -56,9 +57,13 @@ export function MapTools() {
   // Without a map, as without WebGL, there is nothing to tilt or turn; on a phone, 3D waits for a
   // measured frame rate (ADR 0016).
   const angles = hasMap && !phone
+  // Until the map attaches, a desktop keeps the toggle's and the compass's room, unseen, so the
+  // bar doesn't grow upwards when they join (docs/screens.md, "Loading without shifts"); a phone,
+  // which shows neither, keeps none, by the window's width from the first paint.
+  const awaited = !hasMap && !phone
   useEffect(() => listenForMapKeys(), [])
   return (
-    <div className={styles.tools}>
+    <div className={styles.tools} data-angles-awaited={awaited ? '' : undefined}>
       {isTilted ? null : <MapScale />}
       <MapControls
         zoomInDisabled={!hasMap || atClosest}
@@ -68,9 +73,9 @@ export function MapTools() {
         onZoomOut={zoomOut}
         onCenterMap={reset}
         tilted={isTilted}
-        onTiltedChange={angles ? setTilted : undefined}
+        onTiltedChange={angles ? setTilted : awaited ? awaitMap : undefined}
         heading={mapHeading}
-        onResetNorth={angles ? resetNorth : undefined}
+        onResetNorth={angles ? resetNorth : awaited ? awaitMap : undefined}
         paused={paused}
         onPausedChange={setPaused}
       />

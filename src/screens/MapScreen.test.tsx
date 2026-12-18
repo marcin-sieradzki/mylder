@@ -47,9 +47,18 @@ const renderScreen = (lang: Lang) =>
     </Providers>,
   )
 
+/**
+ * The timetable's routes, with the screen's polls of the snapshot and the aircraft left waiting:
+ * the screen starts both as it mounts, and each test lands their answers itself.
+ */
+const routes = (input: RequestInfo | URL): Promise<Response> =>
+  /^\/api\/(snapshot|aircraft)\b/.test(String(input))
+    ? new Promise<Response>(() => {})
+    : timetableRoutes(input)
+
 beforeEach(() => {
   window.history.replaceState(null, '', '/en')
-  vi.stubGlobal('fetch', timetableRoutes)
+  vi.stubGlobal('fetch', routes)
 })
 
 afterEach(() => {
