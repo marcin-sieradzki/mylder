@@ -335,3 +335,26 @@ describe('the Latest right now panel', () => {
     expect(panel.closest('[data-anchor]')).toHaveAttribute('data-anchor', 'bottom')
   })
 })
+
+describe('before the first snapshot', () => {
+  it("holds the list's rows and the filter chips with Skeletons, and says it is loading once", async () => {
+    // No snapshot lands: the page's own poll never answers.
+    vi.stubGlobal('fetch', () => new Promise<Response>(() => {}))
+    window.history.replaceState(null, '', '/en?latest=now')
+    render(
+      <Providers lang="en" dictionary={en}>
+        <MapScreen />
+      </Providers>,
+    )
+    const panel = await screen.findByRole('dialog', { name: 'Latest right now' })
+    expect(within(panel).getByRole('status')).toHaveTextContent('Loading the latest trips…')
+    const held = panel.querySelectorAll('[aria-busy="true"] .pn-Skeleton')
+    // A badge and two lines for each of the four rows the list will hold.
+    expect(held).toHaveLength(12)
+    for (const each of held) expect(each).toHaveAttribute('aria-hidden', 'true')
+    const filters = within(screen.getByRole('banner')).getByRole('group', { name: 'Filters' })
+    expect(filters).toHaveAttribute('aria-busy', 'true')
+    expect(filters.querySelectorAll('.pn-Skeleton')).toHaveLength(4)
+    expect(within(filters).queryByRole('checkbox')).toBeNull()
+  })
+})
