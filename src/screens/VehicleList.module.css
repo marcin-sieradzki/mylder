@@ -9,3 +9,17 @@
 .scroll {
   overflow-x: auto;
 }
+
+.scroll {
+  border: 1px solid var(--perron-color-border-subtle);
+  border-radius: var(--perron-radius-lg);
+  background: var(--perron-color-surface-raised);
+}
+
+.scroll :global(.pn-VehicleTable-headerRow) {
+  background: var(--perron-color-surface-inset);
+}
+
+.scroll :global(.pn-VehicleTable-row:focus-within) {
+  background: var(--perron-color-surface-brand-subtle);
+}

@@ -7,3 +7,10 @@
   column-gap: var(--perron-space-200);
   row-gap: var(--perron-space-050);
 }
+
+.state {
+  background: var(--perron-color-surface-inset);
+  padding: var(--perron-space-200) var(--perron-space-300);
+  border-radius: var(--perron-radius-md);
+  font-variant-numeric: tabular-nums;
+}

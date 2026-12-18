@@ -2,3 +2,68 @@
 body {
   background: var(--perron-color-surface-default);
 }
+
+/* Map furniture shares an edge and shadow, including sheets portalled to body. */
+:root {
+  --mylder-shadow: 0 2px 4px rgb(12 26 36 / 9%), 0 6px 24px rgb(12 26 36 / 13%);
+}
+
+body .pn-Sheet,
+body .pn-MapControls {
+  box-shadow: var(--mylder-shadow);
+  background: var(--perron-color-surface-raised);
+}
+
+.pn-Sheet .pn-Sheet-header {
+  padding-block: var(--perron-space-200);
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+  background: var(--perron-color-surface-default);
+  border-block-end: 1px solid var(--perron-color-border-subtle);
+}
+
+.pn-Sheet .pn-Sheet-title {
+  letter-spacing: -0.025em;
+}
+
+.pn-Sheet .pn-TabsList {
+  border: 0;
+  gap: var(--perron-space-050);
+  background: var(--perron-color-surface-inset);
+  border-radius: var(--perron-radius-lg);
+  padding: var(--perron-space-100);
+}
+
+.pn-Sheet .pn-Tab {
+  flex: 1 1 auto;
+  padding-inline: var(--perron-space-100);
+  gap: var(--perron-space-100);
+  border-radius: var(--perron-radius-md);
+}
+
+.pn-Sheet .pn-Tab[data-active] {
+  background: var(--perron-color-surface-inverse);
+  color: var(--perron-color-text-inverse);
+}
+
+.pn-Sheet .pn-Tab[data-active] .pn-Tab-count {
+  background: var(--perron-color-surface-brand);
+  color: var(--perron-color-text-on-color-dark);
+}
+
+@media (forced-colors: none) {
+  .pn-Sheet .pn-TabsList-indicator {
+    border: 0;
+  }
+}
+
+@media (max-width: 759.98px), (pointer: coarse) {
+  .pn-Sheet .pn-Tab,
+  .pn-Sheet .pn-Button {
+    min-block-size: 44px;
+  }
+
+  .pn-MapControls {
+    --perron-size-control: 44px;
+  }
+}

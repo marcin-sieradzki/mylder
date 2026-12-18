@@ -52,3 +52,9 @@
 .loading {
   margin: 0;
 }
+
+.footer {
+  padding-block-start: var(--perron-space-300);
+  border-block-start: 1px solid var(--perron-color-border-subtle);
+  font-variant-numeric: tabular-nums;
+}

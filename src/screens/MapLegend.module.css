@@ -10,3 +10,25 @@
 .note {
   margin: 0;
 }
+
+.legend.legend {
+  background: var(--perron-color-surface-raised);
+  box-shadow: var(--mylder-shadow);
+  border-radius: var(--perron-radius-lg);
+}
+
+.legend :global(.pn-VehicleDotLegend) {
+  row-gap: var(--perron-space-150);
+}
+
+@media (max-width: 759.98px) {
+  .legend.legend[data-variant='glass'] {
+    padding-inline: var(--perron-space-200);
+    padding-block: var(--perron-space-100);
+    max-inline-size: 100%;
+  }
+
+  .legend :global(.pn-VehicleDotLegend) {
+    gap: var(--perron-space-050) var(--perron-space-200);
+  }
+}

@@ -70,3 +70,7 @@
   align-content: start;
   row-gap: var(--perron-space-300);
 }
+
+.departure:focus-within {
+  background: var(--perron-color-surface-brand-subtle);
+}

@@ -45,13 +45,15 @@
   text-align: end;
 }
 
-/* On a phone, under Perron's breakpoint.phone (760px), the credit runs the map's width beneath
-   the rest, wrapping to two lines. */
+/* On phones the legend and the horizontal toolbar each get the full width. */
 @media (max-width: 759.98px) {
   .foot {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--perron-space-100);
     grid-template-areas:
-      'legend tools'
-      'credit credit';
+      'legend'
+      'tools'
+      'credit';
   }
 
   .credit {

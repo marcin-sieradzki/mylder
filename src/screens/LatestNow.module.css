@@ -88,3 +88,13 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Keep the phone's touch target while trimming the panel padding around it. */
+@media (max-width: 759.98px) {
+  .row.row[data-variant='glass'] {
+    padding-block: var(--perron-space-100);
+    background: var(--perron-color-surface-raised);
+    box-shadow: var(--mylder-shadow);
+    border-radius: var(--perron-radius-lg);
+  }
+}

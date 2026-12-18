@@ -10,3 +10,37 @@
 .header > * {
   pointer-events: auto;
 }
+
+.header :global(.pn-TopBar) {
+  background: var(--perron-color-surface-raised);
+  box-shadow: var(--mylder-shadow);
+  border-radius: var(--perron-radius-xl);
+}
+
+.header :global(.pn-TopBar-time) {
+  font-variant-numeric: tabular-nums;
+}
+
+.header :global(.pn-FilterChip) {
+  border-radius: var(--perron-radius-md);
+  padding-inline: var(--perron-space-200);
+  gap: var(--perron-space-100);
+}
+
+.header :global(.pn-FilterChip[data-pressed] .pn-FilterChip-startIcon) {
+  color: var(--perron-color-text-inverse);
+}
+
+.header :global(.pn-FilterChip[data-pressed] .pn-Count) {
+  background: var(--perron-color-surface-brand);
+  color: var(--perron-color-text-on-color-dark);
+  border-radius: var(--perron-radius-xs);
+}
+
+@media (max-width: 759.98px), (pointer: coarse) {
+  .header :global(.pn-FilterChip),
+  .header nav a,
+  .header button {
+    min-block-size: 44px;
+  }
+}

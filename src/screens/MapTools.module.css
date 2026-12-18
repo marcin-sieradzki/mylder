@@ -6,3 +6,25 @@
   align-items: flex-end;
   gap: var(--perron-size-panel-gap);
 }
+
+/* Keep the scale at its true pixel length. Tighten only the surrounding space
+   on small phones and let the controls wrap at larger text sizes. */
+@media (max-width: 759.98px) {
+  .tools {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--perron-space-100);
+  }
+}
+
+@media (max-width: 359.98px) {
+  .tools :global(.pn-MapControls),
+  .tools :global(.pn-ToolbarGroup) {
+    gap: 0;
+    padding: 0;
+  }
+
+  .tools :global(.pn-ScaleBar[data-variant='glass']) {
+    padding-inline: var(--perron-space-050);
+  }
+}

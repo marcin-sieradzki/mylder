@@ -61,6 +61,7 @@ export function MapTools() {
     <div className={styles.tools}>
       {isTilted ? null : <MapScale />}
       <MapControls
+        orientation={phone ? 'horizontal' : 'vertical'}
         zoomInDisabled={!hasMap || atClosest}
         zoomOutDisabled={!hasMap || atFarthest}
         centerMapDisabled={!hasMap}
