@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { followStore } from './follow.ts'
 import { groundLens, type Floating } from './highlight.ts'
 import {
+  flightStore,
   flyOnto,
   flyToTrip,
   spotlightStore,
@@ -123,6 +124,23 @@ function mapAt(width: number, height: number, zoom: number, pitch = 0, bearing =
 
 /** A bus on Nørrebrogade, far from where the map opened. */
 const BUS_AT: [number, number] = [12.5502, 55.6948]
+
+describe('the flights asked for', () => {
+  it('keeps the latest one asked for before the map listens, and flies it once it does', () => {
+    const flights = flightStore()
+    flights.fly('bus.1A.a')
+    flights.fly('bus.2A.b')
+    const heard: string[] = []
+    const stop = flights.subscribe((key) => heard.push(key))
+    flights.fly('bus.3A.c')
+    expect(heard).toEqual(['bus.2A.b', 'bus.3A.c'])
+    stop()
+    // Heard once, it isn't flown again by the next map to listen.
+    const again: string[] = []
+    flights.subscribe((key) => again.push(key))
+    expect(again).toEqual([])
+  })
+})
 
 describe('the flight to a trip', () => {
   it('lands its dot clear of the header, the Overview sheet and the panel on a desktop', () => {

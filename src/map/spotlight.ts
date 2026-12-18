@@ -84,15 +84,26 @@ export interface FlightStore {
   subscribe(onFlight: (key: string) => void): () => void
 }
 
-/** Flights asked for, heard by the map that flies them (BaseMap.tsx); none kept for later. */
+/**
+ * Flights asked for, heard by the map that flies them (BaseMap.tsx). One asked for before any map
+ * listens, as a link's can be now that the page's data lands before the map's chunk has loaded, is
+ * kept, the latest only, and flown once the map listens; none is kept once a map has heard it.
+ */
 export function flightStore(): FlightStore {
   const listeners = new Set<(key: string) => void>()
+  let waiting: string | undefined
   return {
     fly(key) {
+      if (listeners.size === 0) waiting = key
       for (const listener of listeners) listener(key)
     },
     subscribe(onFlight) {
       listeners.add(onFlight)
+      if (waiting !== undefined) {
+        const key = waiting
+        waiting = undefined
+        onFlight(key)
+      }
       return () => listeners.delete(onFlight)
     },
   }
@@ -181,10 +192,11 @@ export function flyOnto(
 }
 
 /**
- * How a flight across the map moves: a little quicker than MapLibre's own pace, and never longer
- * than a second and a half, past which it jumps, so a far hop doesn't hold the rider's map.
+ * How a flight across the map moves: a third quicker than MapLibre's own pace, so a hop across the
+ * city holds the rider's map for less time. No `maxDuration`: with one, the e2e flight that a
+ * snapshot moves mid-air left its ring off the screen.
  */
-export const FLIGHT = { speed: 1.6, maxDuration: 1500 } as const
+export const FLIGHT = { speed: 1.6 } as const
 
 /** Fast out, settling gently into place: a strong ease-out for the camera's small corrections. */
 export const easeOut = (t: number) => 1 - (1 - t) ** 3
