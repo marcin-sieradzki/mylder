@@ -100,6 +100,8 @@ async function open(lang: Lang, snapshot: Snapshot = minute2, after = 0) {
 const banner = () => screen.getByRole('banner')
 
 beforeEach(() => {
+  // A flight an earlier test asked for, with no map to fly it, waits for one: none carries over.
+  vehicleFlight.clear()
   phone = false
   vi.stubGlobal('matchMedia', matchMedia)
   vi.useFakeTimers({ toFake: ['Date'] })

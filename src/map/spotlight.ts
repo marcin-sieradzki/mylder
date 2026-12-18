@@ -82,6 +82,8 @@ export interface FlightStore {
   fly(key: string): void
   /** Hears each flight asked for, by its trip's key; returns the function that stops it. */
   subscribe(onFlight: (key: string) => void): () => void
+  /** Forgets a flight still waiting for a map, as a page that starts afresh does. */
+  clear(): void
 }
 
 /**
@@ -105,6 +107,9 @@ export function flightStore(): FlightStore {
         onFlight(key)
       }
       return () => listeners.delete(onFlight)
+    },
+    clear() {
+      waiting = undefined
     },
   }
 }
