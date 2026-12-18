@@ -120,6 +120,48 @@ describe('SIRI-ET’s delays from a recording, on the timetable source', () => {
     }).pipe(Effect.provide(onTimetable(recorded))),
   )
 
+  it.effect(
+    'holds a trip at the call after its passed one, however far its delay would run it',
+    () =>
+      Effect.gen(function* () {
+        // Bus 68's last RecordedCall by 09:39 is 1295, due 09:33, recorded at 09:33:03; the call it
+        // holds after that is 10842, due 09:36 on time, which no message records until 09:43:47. On
+        // its delay alone it would be past 30090 (09:38) by 09:39; it waits at 10842 instead.
+        const bus = tripOf(yield* snapshotAt('09:39:00'), '68', '09:03')!
+        const calls = planned(bus)
+        const at = (time: string) => calls.findIndex((call) => call.departure === cph(time))
+        const path = timetable.pathOf(bus.pattern)
+        expect(bus.state).toBe('estimated')
+        expect(bus.passed).toBe(at('09:33'))
+        expect(bus.waitsAt).toBe(at('09:36'))
+        expect(bus.progress).toBe(Math.round(path.stops[at('09:36')]))
+        // Its next call is that stop, whose expected time has gone by, then the calls after it.
+        expect(bus.next[0].index).toBe(at('09:36'))
+        // At 09:40:35 a message records 28049, due 09:40, so it moves on from there.
+        const later = tripOf(yield* snapshotAt('09:40:40'), '68', '09:03')!
+        expect(later.passed).toBe(at('09:40'))
+        expect(later.progress).toBeGreaterThanOrEqual(Math.round(path.stops[at('09:40')]))
+        expect(later.progress).toBeLessThanOrEqual(Math.round(path.stops[at('09:40') + 1]))
+      }).pipe(Effect.provide(onTimetable(recorded))),
+  )
+
+  it.effect('moves a trip on its delay between its passed call and the call after it', () =>
+    Effect.gen(function* () {
+      // IC 50118 passed 8600501 at 09:14 and holds 8600512 next, due away 09:29 and expected 09:36
+      // or later; at 09:20 its delay of 9 min puts it between the two, where it is drawn.
+      const snapshot = yield* snapshotAt('09:20:00')
+      const trip = timetable.tripsOn('2026-10-31').find((each) => each.number === '050118')!
+      const ic = snapshot.trips.find((each) => each.key === trip.key)!
+      const stopAt = (index: number) => timetable.stops.platforms[trip.calls[index].platform].id
+      const path = timetable.pathOf(trip.pattern)
+      expect(stopAt(ic.passed!)).toBe('8600501')
+      expect(stopAt(ic.waitsAt!)).toBe('8600512')
+      expect(ic.progress).toBeGreaterThan(path.stops[ic.passed!])
+      expect(ic.progress).toBeLessThan(path.stops[ic.waitsAt!])
+      expect(ic.next[0].index).toBeGreaterThan(ic.passed!)
+    }).pipe(Effect.provide(onTimetable(recorded))),
+  )
+
   it.effect('keeps a cancelled trip in the snapshot, marked, so the map leaves it out', () =>
     Effect.gen(function* () {
       // Bus 102A from 09:04: its last two calls cancelled at 09:19:32, the whole trip at 09:21:15.
@@ -432,9 +474,9 @@ describe('SIRI-ET’s delays from the listener’s table, fetched over HTTPS', (
   it.effect('treats a table of another version as no table, and logs it', () =>
     Effect.gen(function* () {
       const table = yield* Effect.promise(() => listenersTable('09:21:30'))
-      const { snapshot, lines } = yield* loggedRun(serving({ ...table, version: 2 }))
+      const { snapshot, lines } = yield* loggedRun(serving({ ...table, version: 1 }))
       expectNoTable(snapshot)
-      expect(lines.join('\n')).toMatch(/listener’s table fails its schema \(version 2\)/)
+      expect(lines.join('\n')).toMatch(/listener’s table fails its schema \(version 1\)/)
     }),
   )
 

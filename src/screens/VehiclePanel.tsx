@@ -194,7 +194,7 @@ function Detail({ answer, trip, updates, network, noPositions, lang, words }: De
   // The snapshot's trip, where its place is along the answer's calls: not while the trip's detail
   // shows them another planned trip's, until the run files the vehicle under it.
   const along = answer.planned === undefined ? trip : undefined
-  const next = nextCallOf(answer, now)
+  const next = nextCallOf(answer, now, along)
   const sentence = stateSentence({
     detail: answer,
     trip,

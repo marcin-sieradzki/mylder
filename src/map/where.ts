@@ -7,7 +7,7 @@ import 'client-only'
 import type { DataState } from '../domain/data-state.ts'
 import { progressAt, timelineOf, type MeasuredPath, type TimedCall } from '../domain/trip-motion.ts'
 import type { SnapshotTrip } from '../tracker/index.ts'
-import { motionOf } from './motion.ts'
+import { motionOf, targetAt } from './motion.ts'
 
 export type Where =
   | { readonly kind: 'waiting'; readonly stop: number; readonly departs: number }
@@ -57,7 +57,7 @@ export function whereOf(input: WhereInput): Where {
   const { trip, state, fetched, path, now } = input
   if (trip.waiting) return { kind: 'waiting', stop: 0, departs: trip.next[0]?.time ?? now }
   if (state === 'no-signal') return { kind: 'near', stop: nearest(path, lastSeenAt(input)) }
-  const progress = progressAt(motionOf(trip, fetched, path).timeline, now, path.length)
+  const progress = targetAt(motionOf(trip, fetched, path), now)
   const stop = nearest(path, progress)
   if (Math.abs(path.stops[stop] - progress) <= AT_STOP) return { kind: 'at', stop }
   const from = progress > path.stops[stop] ? stop : stop - 1

@@ -6,6 +6,8 @@
 
 /** One call as a message carries it: a `RecordedCall` or an `EstimatedCall`. */
 export interface SiriCall {
+  /** A `RecordedCall`: a stop the journey has already passed. */
+  recorded: boolean
   stop?: string
   aimedArrival?: number
   aimedDeparture?: number
@@ -70,7 +72,9 @@ export function readSiriEt(body: string): SiriJourney[] | undefined {
       }
       open.push(name)
       if (name === 'EstimatedVehicleJourney') journey = { cancelled: false, calls: [] }
-      else if (CALLS.has(name) && journey) call = { cancelled: false }
+      else if (CALLS.has(name) && journey) {
+        call = { recorded: name === 'RecordedCall', cancelled: false }
+      }
     }
     textFrom = TAG.lastIndex
   }

@@ -7,7 +7,7 @@ import { Schema } from 'effect'
 const optional = Schema.optionalKey
 
 /** The table's version. A change to its shape raises it, and a reader of another refuses it. */
-export const TABLE_VERSION = 1
+export const TABLE_VERSION = 2
 
 /** One call of a journey: its stop as SIRI-ET names it, and when it was due. */
 export const CallRef = Schema.Struct({
@@ -15,6 +15,16 @@ export const CallRef = Schema.Struct({
   stop: Schema.String,
   /** The aimed departure, or the aimed arrival at a call with no departure, such as the last. */
   aimed: Schema.Number,
+})
+
+/**
+ * A journey's passed call (GLOSSARY.md): the latest of its calls SIRI-ET has sent as a
+ * `RecordedCall`, a stop it has already passed.
+ */
+export const PassedCall = Schema.Struct({
+  ...CallRef.fields,
+  /** Its expected departure, or arrival at a call with no departure, when the message gave one. */
+  expected: optional(Schema.Number),
 })
 
 /** From this call on, the journey runs `delay` seconds late, until the next step. */
@@ -50,6 +60,16 @@ export const TableJourney = Schema.Struct({
   first: optional(CallRef),
   /** The calls a running journey won't serve; none on a cancelled journey, which serves none. */
   cancelledCalls: optional(Schema.Array(CallRef)),
+  /**
+   * Its last passed call. A later `EstimatedCall` at the same stop and aimed time never undoes a
+   * pass; none until a message records one of its calls.
+   */
+  passed: optional(PassedCall),
+  /**
+   * The first call it holds after its passed call that it will serve: the stop it has yet to pass,
+   * which it is never drawn beyond. None when it holds no such call, or has no passed call.
+   */
+  afterPassed: optional(CallRef),
   /** Its delays, in call order, listed only where the delay changes from the call before. */
   steps: Schema.Array(DelayStep),
 })
@@ -86,6 +106,7 @@ export const UpdateTable = Schema.Struct({
 })
 
 export type CallRef = typeof CallRef.Type
+export type PassedCall = typeof PassedCall.Type
 export type DelayStep = typeof DelayStep.Type
 export type TableJourney = typeof TableJourney.Type
 export type DatasetCounts = typeof DatasetCounts.Type
