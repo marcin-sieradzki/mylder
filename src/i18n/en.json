@@ -267,6 +267,7 @@
     "none": "No vehicles on the map."
   },
   "pulse": {
+    "loading": "Loading the city's pulse…",
     "onTheMove": "On the move",
     "inService": "of {total} in service",
     "reported": "Reported this minute",

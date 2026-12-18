@@ -267,6 +267,7 @@
     "none": "Ingen køretøjer på kortet."
   },
   "pulse": {
+    "loading": "Henter byens puls…",
     "onTheMove": "I bevægelse",
     "inService": "af {total} i drift",
     "reported": "Meldt i dette minut",

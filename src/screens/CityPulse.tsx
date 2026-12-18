@@ -1,6 +1,6 @@
 'use client'
 
-import { FactList, Meter, Section, Stat, Text } from '@mylder/perron'
+import { FactList, Meter, Section, Skeleton, Stat, Text } from '@mylder/perron'
 import { DataStateKey, ReportStrip } from '@mylder/perron/patterns'
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react'
 import { useI18n } from '../i18n/useI18n'
@@ -50,6 +50,35 @@ function Figure({ label, value, children }: FigureProps) {
       <Text variant="body-sm" emphasis="secondary" render={<p />} className={styles.line}>
         {children}
       </Text>
+    </div>
+  )
+}
+
+/**
+ * City pulse before the first snapshot: the three key figures' labels, which the page knows
+ * already, with a Skeleton in the place of each figure and its sub-line, and one for the strip of
+ * states, so the figures land where the rider is already looking. Loading is said once, for the
+ * whole pulse, and the Skeletons are unheard.
+ */
+function PulseLoading() {
+  const { dictionary } = useI18n()
+  const words = dictionary.pulse
+  return (
+    <div className={styles.pulse} aria-busy="true">
+      <output className={styles.hidden}>{words.loading}</output>
+      <div className={styles.figures}>
+        {[words.onTheMove, words.reported, words.averageDelay].map((label) => (
+          <div key={label} className={styles.figure}>
+            <Stat label={label}>
+              <Skeleton className={styles.figureHeld} />
+            </Stat>
+            <Text variant="body-sm" render={<div />} className={styles.line}>
+              <Skeleton className={styles.lineHeld} />
+            </Text>
+          </div>
+        ))}
+      </div>
+      <Skeleton variant="rounded" className={styles.stripHeld} />
     </div>
   )
 }
@@ -137,12 +166,7 @@ export function CityPulse() {
     </Section>
   )
 
-  if (!pulse)
-    return (
-      <div className={styles.pulse}>
-        <Figure label={words.onTheMove}>{null}</Figure>
-      </div>
-    )
+  if (!pulse) return <PulseLoading />
   const live = pulse.live
   const budget = budgetLine(snapshot, dictionary)
   return (

@@ -1,6 +1,6 @@
 'use client'
 
-import { FilterChip, IconButton } from '@mylder/perron'
+import { FilterChip, IconButton, Skeleton } from '@mylder/perron'
 import { TopBar as PerronTopBar } from '@mylder/perron/patterns'
 import { useEffect, useRef, type MouseEvent } from 'react'
 import { useI18n } from '../i18n/useI18n'
@@ -112,7 +112,7 @@ export function TopBar() {
         size="responsive"
         slotProps={{
           identity: { ref: identity },
-          filters: { ref: filters },
+          filters: { ref: filters, 'aria-busy': network || planes ? undefined : true },
           tools: { ref: tools },
         }}
         brandHref={`/${lang}`}
@@ -143,7 +143,9 @@ export function TopBar() {
                 : undefined}
               {planes}
             </>
-          ) : undefined
+          ) : (
+            <ChipsLoading />
+          )
         }
         tools={
           <>
@@ -167,4 +169,18 @@ export function TopBar() {
       {inBar ? null : <LatestNow latest={latest} place="row" pillRef={pillRef} />}
     </header>
   )
+}
+
+/** How many chips the bar holds the place of before the timetable names the modes: four, a city's usual. */
+const HELD_CHIPS = 4
+
+/**
+ * The filter chips' places while the timetable loads, a Skeleton the size of a chip for each, so
+ * the bar has its full height from the first paint and the chips land where they were held. The
+ * group's `aria-busy` says the filters are on their way; the Skeletons are unheard.
+ */
+function ChipsLoading() {
+  return Array.from({ length: HELD_CHIPS }, (_, index) => (
+    <Skeleton key={index} variant="rounded" className={styles.chipHeld} />
+  ))
 }

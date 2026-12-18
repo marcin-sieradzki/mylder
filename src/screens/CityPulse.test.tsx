@@ -318,3 +318,21 @@ describe('the budget line', () => {
     expect(screen.queryByText(/data budget/)).not.toBeInTheDocument()
   })
 })
+
+describe('City pulse before the first snapshot', () => {
+  it('holds the key figures with Skeletons and says it is loading once', () => {
+    render(
+      <Providers lang="en" dictionary={en}>
+        <CityPulse />
+      </Providers>,
+    )
+    expect(screen.getByRole('status')).toHaveTextContent("Loading the city's pulse…")
+    expect(screen.getByRole('status').closest('[aria-busy="true"]')).not.toBeNull()
+    for (const label of ['On the move', 'Reported this minute', 'Average delay'])
+      expect(screen.getByText(label)).toBeInTheDocument()
+    // Two Skeletons hold each figure and its line, and one the strip; none is heard.
+    const held = document.querySelectorAll('.pn-Skeleton')
+    expect(held).toHaveLength(7)
+    for (const each of held) expect(each).toHaveAttribute('aria-hidden', 'true')
+  })
+})
