@@ -693,7 +693,7 @@ for (const lang of ['en', 'da'] as const) {
     await expectPillWhole(pill, words.now, '250S', 10)
   })
 
-  test(`at 1280 px with six chips in ${lang}, the quiet pill keeps the bar on one row`, async ({
+  test(`at 1280 px with six chips in ${lang}, a quiet feed shows no pill in the bar`, async ({
     page,
   }) => {
     // A snapshot of 09:28, six minutes past the delays' last message, at 09:21:52: the feed is
@@ -701,9 +701,12 @@ for (const lang of ['en', 'da'] as const) {
     const later = 6 * 60_000
     await onSavedMinute(page, (saved) => ({ ...saved, fetched: saved.fetched + later }), later)
     await openWide(page, lang)
-    const quiet = page.getByRole('banner').getByText(words.quiet)
-    await expect(quiet).toBeVisible()
-    expect(await quiet.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
-    await expectOneRow(page, words, quiet)
+    const banner = page.getByRole('banner')
+    // Once the snapshot has drawn its vehicles, the page knows the feed is quiet.
+    await expect(page.locator('[data-vehicles]')).not.toHaveAttribute('data-vehicles', '0')
+    await expect(banner.getByText(words.quiet)).toHaveCount(0)
+    await expect(
+      banner.getByRole('button', { name: /^(Latest now|Mest forsinket nu)/ }),
+    ).toHaveCount(0)
   })
 }

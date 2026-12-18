@@ -6,11 +6,10 @@ import type { CSSProperties, ReactNode, Ref } from 'react'
 import type { ClientDictionary } from '../i18n/dictionary'
 import { useI18n } from '../i18n/useI18n'
 import { useSnapshot } from '../map/live'
-import { timezoneOf, useNetwork } from '../map/timetable'
+import { useNetwork } from '../map/timetable'
 import { spotlightLatest } from '../map/spotlight'
 import { whereOf, type Where } from '../map/where'
 import type { Network } from '../timetable/network'
-import { clockTime } from '../timetable/time'
 import type { Snapshot } from '../tracker/index'
 import { badgeLine } from './departureRow'
 import { wholeMinutes, type Latest, type RankedTrip } from './latest'
@@ -121,9 +120,10 @@ export interface LatestNowProps extends PillProps {
 
 /**
  * The Latest now pill (docs/screens.md, "Latest now"): the trip furthest behind its timetable right
- * now, or, naming no trip, that none is 3 min late, that the delays have stopped coming, or that
- * no trip on the map sends them. Naming a trip or none 3 min late, a press opens the Latest right
- * now panel (./LatestPanel.tsx). None with the delays off, or before the timetable has loaded.
+ * now, or, naming no trip, that none is 3 min late or that no trip on the map sends them. Naming a
+ * trip or none 3 min late, a press opens the Latest right now panel (./LatestPanel.tsx). None with
+ * the delays off, while they have stopped coming or not come yet, or before the timetable has
+ * loaded.
  * In the top bar's tools, or alone on a glass row of its own at the start under the bar; the top
  * bar chooses (./latestPlace.ts).
  */
@@ -132,7 +132,9 @@ export function LatestNow({ latest, place, room, pillRef }: LatestNowProps) {
   const words = dictionary.latest
   const snapshot = useSnapshot()
   const network = useNetwork(snapshot?.timetableVersion)
-  if (!latest || !snapshot || !network) return null
+  // Delays that have stopped coming, or not come yet, take no pill in the bar: the Latest right now
+  // panel says so when a rider opens it from a link.
+  if (!latest || latest.kind === 'quiet' || !snapshot || !network) return null
   // The timetable before the snapshot's, still shown while it loads, may lack the trip's pattern.
   if (latest.kind === 'standout' && !network.patterns.patterns[latest.trips[0].trip.pattern])
     return null
@@ -192,11 +194,7 @@ function pillOf(
         </Button>
       )
     case 'quiet':
-      return line(
-        latest.since === undefined
-          ? words.quietNever
-          : fill(words.quiet, { time: clockTime(latest.since, timezoneOf(network)) }),
-      )
+      return null
     case 'none':
       return line(
         <>
