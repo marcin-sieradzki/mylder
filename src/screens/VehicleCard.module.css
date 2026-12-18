@@ -19,6 +19,8 @@
   flex-wrap: wrap;
   align-items: center;
   column-gap: var(--perron-space-200);
+  /* "Reported 9 s ago" ticks every second: figures of one width keep the card from twitching. */
+  font-variant-numeric: tabular-nums;
 }
 
 /* The state's word takes the card's inverse ink, as the label beside it does. */

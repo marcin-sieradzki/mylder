@@ -2,3 +2,31 @@
 body {
   background: var(--perron-color-surface-default);
 }
+
+/* The screen never scrolls, so a drag on the bar or a sheet's head neither pulls the page down to
+   reload it nor bounces it; the sheets' own content keeps its scroll (Perron's Sheet). */
+html,
+body {
+  overscroll-behavior: none;
+}
+
+/* Controls are pressed, not read: a long press on a chip, a tab or the brand doesn't select its
+   word or open a link preview, and a tap answers without waiting to see if it is a double tap.
+   Stop names, messages and every other text stay selectable. */
+button,
+[role='button'],
+[role='tab'],
+.pn-TopBar-brand {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+
+/* iOS zooms the page into any field under 16px as it takes focus, and never zooms back: the
+   Vehicles search keeps 16px under a finger, until Perron's SearchField does. */
+@media (pointer: coarse) {
+  .pn-SearchField-input {
+    font-size: 16px;
+  }
+}

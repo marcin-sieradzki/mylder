@@ -84,6 +84,13 @@ describe('where an aircraft is drawn between polls', () => {
     expect(apart(fixOf(SAS4304), aircraftAt(motion, s(1)))).toBeCloseTo(66.94, 0)
   })
 
+  it('keeps its speed from the first frame of a glide, rather than stopping dead', () => {
+    const drawn = { point: fixOf(SAS4304), at: s(0) }
+    const motion = aircraftMotionOf(SAS4304, snapshot, 'live', drawn)
+    // About 61 m/s on its way: in the first millisecond it moves about 6 cm, not nearly none.
+    expect(apart(aircraftAt(motion, s(0)), aircraftAt(motion, s(0.001)))).toBeGreaterThan(0.05)
+  })
+
   it('jumps to its new place when it was drawn far from it', () => {
     const far: [number, number] = [SAS4304.lon + 0.1, SAS4304.lat]
     const motion = aircraftMotionOf(SAS4304, snapshot, 'live', { point: far, at: s(0) })

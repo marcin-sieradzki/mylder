@@ -30,6 +30,8 @@
   gap: var(--perron-space-050);
 }
 
+/* The sub-lines' counts change with every snapshot, under figures that are already tabular. */
 .line {
   margin: 0;
+  font-variant-numeric: tabular-nums;
 }

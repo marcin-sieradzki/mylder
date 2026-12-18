@@ -46,6 +46,7 @@
     "calm": "No trip runs 3 min late or more now.",
     "calmNone": "Every trip with a delay runs early now.",
     "source": "Of {count} trips with delays from Rejseplanen now. The Metro and light rail send none. Updated {time}",
+    "sourceOne": "Of 1 trip with a delay from Rejseplanen now. The Metro and light rail send none. Updated {time}",
     "quietDetail": "Mylder names no trip until they come again.",
     "none": "No trip on the map shows a delay",
     "noneDetail": "The Metro and light rail send none.",
