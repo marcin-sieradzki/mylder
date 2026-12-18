@@ -21,13 +21,13 @@ Trip planners like Rejseplanen, Citymapper and Google Maps tell you how to get s
 
 Live transit data is patchy: some vehicles report their position, some are only estimated, some have no realtime at all, and answers stop coming. Mylder never hides which is which. Every vehicle and departure carries one of these states:
 
-| State          | Meaning                                                                          | Example label             |
-| -------------- | -------------------------------------------------------------------------------- | ------------------------- |
-| Live           | Reported by the vehicle, within about two polls                                  | "Reported 20 s ago"       |
-| Ageing         | Reported, but older than that and under 5 min                                    | "Last seen 3 min ago"     |
-| Estimated      | Computed by Rejseplanen, or worked out by Mylder from the timetable and realtime | "Estimated from schedule" |
-| Timetable only | No realtime for this trip today, like every Metro train                          | "Timetable only"          |
-| No signal      | Had realtime, then missing for 5 min                                             | "No signal since 10:42"   |
+| State          | Meaning                                                                          | Example label                                 |
+| -------------- | -------------------------------------------------------------------------------- | --------------------------------------------- |
+| Live           | Reported by the vehicle, within about two polls                                  | "Reported 20 s ago"                           |
+| Ageing         | Reported, but older than that and under 5 min                                    | "Last seen 3 min ago"                         |
+| Estimated      | Computed by Rejseplanen, or worked out by Mylder from the timetable and realtime | "Estimated from stops and timetable, not GPS" |
+| Timetable only | No realtime for this trip today, like every Metro train                          | "Timetable only"                              |
+| No signal      | Had realtime, then missing for 5 min                                             | "No signal since 10:42"                       |
 
 On the map, reported positions are solid dots and estimated ones are hollow. A position Rejseplanen computes is never shown as Live. Thresholds are first guesses until real coverage is measured. The full rules are in [`docs/data-states.md`](docs/data-states.md), and the words in [`GLOSSARY.md`](GLOSSARY.md).
 

@@ -261,6 +261,10 @@ export interface TripUpdate {
   readonly steps: readonly DelayStep[]
   /** The indexes of the calls it won't serve. */
   readonly cancelledCalls: readonly number[]
+  /** The index of its passed call (GLOSSARY.md), the last stop it has passed. */
+  readonly passed?: number
+  /** The index of the call after its passed one that it waits at until it is passed. */
+  readonly waitsAt?: number
 }
 
 /** The table joined to the trips of the timetable. */
@@ -295,6 +299,7 @@ export function joinTable(timetable: Timetable, table: UpdateTable): JoinedTable
   for (const journey of table.journeys) {
     const held = [
       ...(journey.first ? [journey.first] : []),
+      ...(journey.passed ? [journey.passed] : []),
       ...journey.steps,
       ...(journey.cancelledCalls ?? []),
     ]
@@ -307,6 +312,11 @@ export function joinTable(timetable: Timetable, table: UpdateTable): JoinedTable
     taken.add(trip.key)
     const cancelled = journey.cancelled === true
     if (!cancelled && journey.steps.length === 0 && !journey.cancelledCalls) continue
+    const passed = journey.passed ? callIndexOf(timetable, trip, journey.passed) : -1
+    const waitsAt =
+      passed >= 0 && journey.afterPassed
+        ? callIndexOf(timetable, trip, journey.afterPassed, passed + 1)
+        : -1
     trips.set(trip.key, {
       received: journey.received,
       cancelled,
@@ -314,6 +324,8 @@ export function joinTable(timetable: Timetable, table: UpdateTable): JoinedTable
       cancelledCalls: (journey.cancelledCalls ?? [])
         .map((call) => callIndexOf(timetable, trip, call))
         .filter((index) => index >= 0),
+      ...(passed >= 0 && { passed }),
+      ...(waitsAt >= 0 && { waitsAt }),
     })
   }
   return { trips, unmatched }

@@ -17,13 +17,13 @@ The **poll interval** is the time between position answers. It is about 60 s, an
 
 ## The states
 
-| Data state     | When                                                                                                        | Label                     | Map glyph           |
-| -------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------- | ------------------- |
-| Live           | The trip's latest report is younger than the Live limit: about two polls                                    | "Reported 20 s ago"       | Solid dot           |
-| Ageing         | The trip's latest report is older than the Live limit and under 5 min                                       | "Last seen 3 min ago"     | Faint dot, outlined |
-| Estimated      | No report under 5 min, but Rejseplanen's realtime still has the trip: a computed position or expected times | "Estimated from schedule" | Hollow dot          |
-| Timetable only | No realtime for the trip this service day; placed from the timetable. Every Metro trip                      | "Timetable only"          | Dashed hollow dot   |
-| No signal      | The trip had realtime, and it stopped: missing from the position answers for 5 min, or no answers for 5 min | "No signal since 10:42"   | Grey dot, cut       |
+| Data state     | When                                                                                                        | Label                                         | Map glyph           |
+| -------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------- | ------------------- |
+| Live           | The trip's latest report is younger than the Live limit: about two polls                                    | "Reported 20 s ago"                           | Solid dot           |
+| Ageing         | The trip's latest report is older than the Live limit and under 5 min                                       | "Last seen 3 min ago"                         | Faint dot, outlined |
+| Estimated      | No report under 5 min, but Rejseplanen's realtime still has the trip: a computed position or expected times | "Estimated from stops and timetable, not GPS" | Hollow dot          |
+| Timetable only | No realtime for the trip this service day; placed from the timetable. Every Metro trip                      | "Timetable only"                              | Dashed hollow dot   |
+| No signal      | The trip had realtime, and it stopped: missing from the position answers for 5 min, or no answers for 5 min | "No signal since 10:42"                       | Grey dot, cut       |
 
 Only `REPORT_ONLY` answers can make a trip Live or Ageing. A computed position never counts as Live, however fresh: it is Rejseplanen's estimate, not the vehicle's word. If the first day shows that `REPORT_ONLY` returns nothing useful and Mylder runs on `CALC_REPORT` alone, no trip is ever Live, and the map says so in its legend rather than pretending.
 
@@ -72,6 +72,7 @@ Perron's `vehicle-dot.live-threshold` token is 60 s, which suits a feed that rep
 - A position is always a point on the trip's pattern path. A report or computed position is snapped to the path (How the API's call budget is spent, #18, covers snapping).
 - **Live and Ageing:** the latest report, carried forward along the path at the pace of the trip's expected times.
 - **Estimated with a computed position:** that position, carried forward the same way. **Estimated without one, and Timetable only:** placed between the call it last left and the next one, interpolated by time along the path, using the call times above.
+- **Estimated with a passed call:** a trip whose SIRI-ET update has a passed call (GLOSSARY.md) is never drawn before that call's stop, nor past the next call its journey holds after it, which it hasn't passed. Between the two it moves on its times as above; once its times would run it past that call, it waits there until a later update passes it. Its Next stop is never a call up to its passed one nor past the one it waits at, so its panel's where-line and Next stop agree. The rule holds only while the trip is Estimated from its times: a trip with no passed call, a No signal one or one drawn from a position is placed as above. It sharpens Estimated and makes no new state. _Bus 68 last passed stop 1295 at 09:33 and holds stop 10842 next, due 09:36; at 09:39 its times alone would have it past 30090, so it waits at 10842 until 09:43, when a message records the stops after it._
 - **No signal:** keeps moving along its path on the timetable plus its last known delay, drawn in the No signal style. It isn't frozen where last seen, so an outage doesn't look like the city stopped.
 - Between snapshots the browser moves every dot along its path on these times, and eases each dot into its new position when the next snapshot lands (What the browser receives and how often, #16).
 

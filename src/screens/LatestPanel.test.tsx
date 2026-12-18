@@ -20,10 +20,11 @@ import { Providers } from './Providers'
 // source with `MYLDER_UPDATES=recording:siri-et`, saved in recordings/siri-et: its second minute,
 // 09:22:00 in Copenhagen on Saturday 31 October 2026, the delays' last message at 09:21:52. The
 // latest five, read off the snapshot's trips, their next calls and their patterns' stops in the
-// recording's timetable: the 950R to Hillerød, 77 min late between Slotspavillonen St. and
-// Hillerød St., its last stop and next, timetabled 08:06 and expected 09:23, its delay sent at
-// 09:15:07; the 144 to Vallensbæk St., 22 min late; the 123 to Roskilde St. and the IC to Østerport
-// St., 10 min each; and the 250S to Dragør Stationsplads, 8 min. 406 trips have a known delay.
+// recording's timetable: the 950R to Hillerød, 78 min late at Slotspavillonen St., the call after
+// its passed one, its next stop, timetabled 08:03 and expected 09:21, where it waits until a
+// message records it, its delay sent at 09:15:07; the 144 to Vallensbæk St., 22 min late; the 123
+// to Roskilde St. and the IC to Østerport St., 10 min each; and the 500S to Ørestad St., 9 min.
+// 406 trips have a known delay.
 const folder = join(process.cwd(), 'recordings', 'siri-et')
 const minute2 = JSON.parse(readFileSync(join(folder, 'snapshots', '0002.json'), 'utf8')) as Snapshot
 const LATEST = 'train.950R.bacca19217.20261031.0733'
@@ -124,16 +125,16 @@ describe('the Latest right now panel', () => {
     expect(within(lead).getByText('Train · DSB')).toBeInTheDocument()
     const delay = lead.querySelector('.pn-Delay')!
     expect(delay).toHaveAttribute('data-delay', 'late')
-    expect(delay).toHaveTextContent(/^\+77 min/)
-    expect(
-      within(lead).getByText('Between Slotspavillonen St. and Hillerød St.'),
-    ).toBeInTheDocument()
-    // Hillerød St., timetabled 08:06 and struck through, expected about 09:23.
+    expect(delay).toHaveTextContent(/^\+78 min/)
+    expect(within(lead).getByText('At Slotspavillonen St.')).toBeInTheDocument()
+    // Slotspavillonen St., timetabled 08:03 and struck through, expected about 09:21.
     const next = fact(lead, 'Next stop')
-    expect(next).toHaveTextContent(/^Hillerød St\. Timetabled 08:06, expected 09:2308:06 ~09:23$/)
-    expect(next.querySelector('s')).toHaveTextContent(/^08:06$/)
+    expect(next).toHaveTextContent(
+      /^Slotspavillonen St\. Timetabled 08:03, expected 09:2108:03 ~09:21$/,
+    )
+    expect(next.querySelector('s')).toHaveTextContent(/^08:03$/)
     // Seen, the times alone; heard, what each is.
-    expect(next.querySelector('[aria-hidden="true"]')).toHaveTextContent(/^08:06 ~09:23$/)
+    expect(next.querySelector('[aria-hidden="true"]')).toHaveTextContent(/^08:03 ~09:21$/)
     // The vehicle panel's ring and word for an Estimated trip.
     expect(lead.querySelector('.pn-VehicleDotLabel')).toHaveTextContent('Estimated')
     expect(within(lead).getByText('Delay sent 09:15, by Rejseplanen')).toBeInTheDocument()
@@ -145,9 +146,9 @@ describe('the Latest right now panel', () => {
     const lead = within(panel).getByRole('region', { name: 'Den mest forsinkede tur' })
     expect(within(lead).getByRole('heading', { name: 'mod Hillerød' })).toBeInTheDocument()
     expect(within(lead).getByText('Tog · DSB')).toBeInTheDocument()
-    expect(within(lead).getByText('Mellem Slotspavillonen St. og Hillerød St.')).toBeInTheDocument()
+    expect(within(lead).getByText('Ved Slotspavillonen St.')).toBeInTheDocument()
     expect(fact(lead, 'Næste stop')).toHaveTextContent(
-      /^Hillerød St\. Planlagt 08:06, forventet 09:23/,
+      /^Slotspavillonen St\. Planlagt 08:03, forventet 09:21/,
     )
     expect(lead.querySelector('.pn-VehicleDotLabel')).toHaveTextContent('Beregnet')
     expect(within(lead).getByText('Forsinkelse sendt 09:15 af Rejseplanen')).toBeInTheDocument()
@@ -159,10 +160,10 @@ describe('the Latest right now panel', () => {
         .getAllByRole('button')
         .map((row) => row.getAttribute('aria-label')),
     ).toEqual([
-      '144 mod Vallensbæk St., 22 min forsinket, næste stop Lundbækvej (Vejlegårdsvej)',
-      '123 mod Roskilde St., 10 min forsinket, næste stop Kong Valdemars Vej (Algade)',
+      '144 mod Vallensbæk St., 22 min forsinket, næste stop Korsagergård (Vejlegårdsvej)',
+      "123 mod Roskilde St., 10 min forsinket, næste stop Ro's Torv (Københavnsvej)",
       'IC mod Østerport St., 10 min forsinket, næste stop Gelsted St.',
-      '250S mod Dragør Stationsplads, 8 min forsinket, næste stop Tømmerup (Englandsvej)',
+      '500S mod Ørestad St., 9 min forsinket, næste stop Avedøreholmen (Stamholmen)',
     ])
     expect(panel).toHaveTextContent(
       'Ud af 406 ture med forsinkelser fra Rejseplanen nu. Metroen og letbanen sender ingen. Opdateret 09:21:52',
@@ -180,15 +181,15 @@ describe('the Latest right now panel', () => {
         .getAllByRole('button')
         .map((row) => row.getAttribute('aria-label')),
     ).toEqual([
-      '144 to Vallensbæk St., 22 min late, next stop Lundbækvej (Vejlegårdsvej)',
-      '123 to Roskilde St., 10 min late, next stop Kong Valdemars Vej (Algade)',
+      '144 to Vallensbæk St., 22 min late, next stop Korsagergård (Vejlegårdsvej)',
+      "123 to Roskilde St., 10 min late, next stop Ro's Torv (Københavnsvej)",
       'IC to Østerport St., 10 min late, next stop Gelsted St.',
-      '250S to Dragør Stationsplads, 8 min late, next stop Tømmerup (Englandsvej)',
+      '500S to Ørestad St., 9 min late, next stop Avedøreholmen (Stamholmen)',
     ])
     const second = rows[0]
     expect(within(second).getByText('144')).toHaveAttribute('data-line', 'bus')
     expect(within(second).getByText('Vallensbæk St.')).toBeInTheDocument()
-    expect(within(second).getByText('Next stop: Lundbækvej (Vejlegårdsvej)')).toBeInTheDocument()
+    expect(within(second).getByText('Next stop: Korsagergård (Vejlegårdsvej)')).toBeInTheDocument()
     expect(second.querySelector('.pn-Delay')).toHaveTextContent(/^\+22 min/)
   })
 

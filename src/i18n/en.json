@@ -1,10 +1,10 @@
 {
   "meta": {
-    "title": "Mylder: live map of Copenhagen",
-    "description": "Copenhagen's buses, S-tog, metro and trains on one live map, honest about how fresh each position is."
+    "title": "Mylder: Copenhagen's transit, live from timetables and delays",
+    "description": "Copenhagen's buses, S-tog, metro and trains on one map, live from Rejseplanen's timetable and delays. Each position is estimated from the stops the vehicle has passed and the timetable, not GPS."
   },
   "map": {
-    "label": "Live map of Copenhagen"
+    "label": "Map of Copenhagen's transit, from timetables and delays"
   },
   "language": {
     "label": "Language",
@@ -64,7 +64,7 @@
     "titleFrom": "{mode} {line} from {origin}",
     "reported": "Reported {age} ago",
     "lastSeen": "Last seen {age} ago",
-    "estimated": "Estimated from schedule",
+    "estimated": "Estimated from stops and timetable, not GPS",
     "noSignalSince": "No signal since {time}",
     "departs": "Departs {time}",
     "seconds": "{seconds} s",
@@ -89,7 +89,7 @@
     "failedDetail": "Trying again shortly.",
     "live": "Reported by the vehicle; seen {time}",
     "ageing": "Last reported {time}; moving on the timetable since.",
-    "estimatedDelay": "Estimated from the timetable and a delay of {delay}",
+    "estimatedDelay": "Estimated from passed stops and the timetable, delay {delay}; not GPS",
     "computed": "Position computed by Rejseplanen",
     "timetableOnly": "No realtime for this trip today; placed from the timetable.",
     "noSignal": "No signal since {time}; moving on the timetable and its last delay.",
@@ -178,7 +178,7 @@
   },
   "about": {
     "title": "About Mylder",
-    "description": "A live map of Copenhagen's buses, S-tog, Metro and trains, honest about how fresh each position is.",
+    "description": "A map of Copenhagen's buses, S-tog, Metro and trains, live from Rejseplanen's timetable and delays, not GPS: each position is estimated from the stops the vehicle has passed and the timetable.",
     "honest": "Mylder shows the data as Rejseplanen sends it, in its own words and language, and marks every figure it works out itself.",
     "nonCommercial": "Mylder is non-commercial: no advertising, no paid tier, and no sale of the data or of anything built on it.",
     "credits": {
@@ -198,7 +198,7 @@
       "title": "Data states",
       "live": "The vehicle itself reported this position within about the last two polls.",
       "ageing": "The vehicle's last report is older than that but under 5 minutes; the dot moves on from it along the line.",
-      "estimated": "No recent report, but Rejseplanen still has the trip: a position it computed, or expected times.",
+      "estimated": "No GPS: the position is worked out from the stops the vehicle has passed and the timetable, or computed by Rejseplanen.",
       "timetableOnly": "No realtime for this trip today, so it is placed from the timetable. Every Metro train is.",
       "noSignal": "The trip had realtime, and it stopped 5 minutes ago or more; the dot moves on the timetable and its last delay."
     },
@@ -291,7 +291,7 @@
     "states": {
       "live": "Reported by the vehicle in the latest answers.",
       "ageing": "Last reported a few minutes ago; moving on along its path since.",
-      "estimated": "Placed from the timetable and a known delay, or computed by Rejseplanen.",
+      "estimated": "Worked out from passed stops and the timetable, or computed by Rejseplanen; not GPS.",
       "timetableOnly": "No realtime for this trip today; placed from the timetable.",
       "noSignal": "Had realtime, missing for 5 min; moving on the timetable and its last delay."
     },
