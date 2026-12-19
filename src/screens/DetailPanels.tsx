@@ -12,6 +12,8 @@ import { VehiclePanel } from './VehiclePanel'
 
 /** How every detail panel sits on the screen, which each passes on to its DetailPanel. */
 export interface PanelFrame {
+  /** DetailPanel forwards the frame to its underlying Perron Sheet. */
+  readonly opaque?: boolean
   /** The edge it slides from: right beside the map on a wide screen, bottom on a phone. */
   readonly anchor: 'right' | 'bottom'
   /** Takes the panel out of the address, which closes it. */
@@ -22,11 +24,12 @@ export interface PanelFrame {
 const close = () => openPanel(undefined)
 
 const SIDE: PanelFrame = {
+  opaque: true,
   anchor: 'right',
   onClose: close,
   slotProps: { viewport: { className: styles.side } },
 }
-const PHONE_FRAME: PanelFrame = { anchor: 'bottom', onClose: close }
+const PHONE_FRAME: PanelFrame = { anchor: 'bottom', opaque: true, onClose: close }
 
 /**
  * The detail panel the address has open (docs/screens.md, "Vehicle detail", "Stop panel", "The

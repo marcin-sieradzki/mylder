@@ -7,7 +7,7 @@ import { mapCamera, useCameraView, type CameraView } from '../map/camera'
 import { listenForMapKeys } from '../map/keys'
 import { motionPause, useMotionPaused } from '../map/pause'
 import styles from './MapTools.module.css'
-import { usePhone } from './usePhone'
+import { usePhone, useNarrowPhone, useTouchTargets } from './usePhone'
 
 const zoomIn = () => mapCamera.zoomIn()
 const zoomOut = () => mapCamera.zoomOut()
@@ -33,7 +33,7 @@ const metersPerPixel = (view: CameraView | undefined) =>
 
 /** The scale bar, on its own: it reads the ground a pixel spans, which moves with every pan. */
 function MapScale() {
-  return <ScaleBar metersPerPixel={useCameraView(metersPerPixel)} />
+  return <ScaleBar compact={useNarrowPhone()} metersPerPixel={useCameraView(metersPerPixel)} />
 }
 
 /**
@@ -61,6 +61,9 @@ export function MapTools() {
     <div className={styles.tools}>
       {isTilted ? null : <MapScale />}
       <MapControls
+        opaque
+        compact={useNarrowPhone()}
+        touch={useTouchTargets()}
         orientation={phone ? 'horizontal' : 'vertical'}
         zoomInDisabled={!hasMap || atClosest}
         zoomOutDisabled={!hasMap || atFarthest}

@@ -15,16 +15,3 @@
 .viewport.viewport.behind[data-anchor='bottom'] {
   z-index: var(--perron-z-index-sheet);
 }
-
-/* Keep the main count visible in the peek, even with the larger touch tabs. */
-.viewport[data-anchor='bottom'] :global(.pn-Sheet-header) {
-  padding-block: var(--perron-space-100);
-}
-
-.viewport[data-anchor='bottom'] :global(.pn-Sheet-content) {
-  padding-block-start: var(--perron-space-100);
-}
-
-.viewport[data-anchor='bottom'] :global(.pn-Tabs) {
-  gap: var(--perron-space-150);
-}

@@ -51,7 +51,12 @@ function Figure({ primary, label, value, children }: FigureProps) {
       data-primary={primary || undefined}
     >
       {primary ? <RouteMotif /> : null}
-      <Stat label={label} slotProps={{ label: { id } }}>
+      <Stat
+        size={primary ? 'large' : 'small'}
+        inheritColor={primary}
+        label={label}
+        slotProps={{ label: { id } }}
+      >
         {value}
       </Stat>
       <Text variant="body-sm" emphasis="secondary" render={<p />} className={styles.line}>

@@ -69,3 +69,32 @@ test('the Vehicles list has a row for every vehicle the map draws', async ({ pag
   await expect(page).toHaveURL(/[?&]trip=train\.RE\./)
   await expect(page.getByRole('dialog', { name: /to Næstved St\./ })).toBeVisible()
 })
+
+test('Vehicles keeps its outer insets and fits the narrow phone sheet', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('/en?tab=vehicles')
+  const sheet = page.getByRole('dialog', { name: 'Overview' })
+  const vehicleTable = sheet.getByRole('table', { name: 'Vehicles' })
+  await expect(sheet).toHaveAttribute('data-anchor', 'bottom')
+  await expect(vehicleTable.locator('tbody tr').first()).toBeVisible()
+  await expect
+    .poll(() =>
+      vehicleTable.evaluate((element) => {
+        const table = element as HTMLTableElement
+        const row = table.tBodies[0].rows[0]
+        const header = table.tHead!.rows[0]
+        const start = getComputedStyle(header.cells[0].querySelector('button')!).paddingInlineStart
+        const end = getComputedStyle(
+          header.cells[header.cells.length - 1].querySelector('button')!,
+        ).paddingInlineEnd
+        return {
+          fits: table.parentElement!.scrollWidth <= table.parentElement!.clientWidth,
+          inset: parseFloat(start) > 0 && start === end,
+          aligned:
+            getComputedStyle(row.cells[0]).paddingInlineStart === start &&
+            getComputedStyle(row.cells[row.cells.length - 1]).paddingInlineEnd === end,
+        }
+      }),
+    )
+    .toEqual({ fits: true, inset: true, aligned: true })
+})

@@ -1,5 +1,6 @@
 'use client'
 
+import { usePhone, useTouchTargets } from './usePhone'
 import { Button, Delay, LineBadge, Surface, Text } from '@mylder/perron'
 import { useId } from 'react'
 import type { CSSProperties, ReactNode, Ref } from 'react'
@@ -53,6 +54,7 @@ const signed = (delay: number, words: Words) => {
 }
 
 interface StandoutProps extends PillProps {
+  touch: boolean
   ranked: RankedTrip
   snapshot: Snapshot
   network: Network
@@ -64,7 +66,7 @@ interface StandoutProps extends PillProps {
  * passed, heard with the stops it is between; a press opens the Latest right now panel on it,
  * flies the map to its dot and rings it with the spotlight.
  */
-function Standout({ ranked, snapshot, network, words, room, pillRef }: StandoutProps) {
+function Standout({ ranked, snapshot, network, words, room, pillRef, touch }: StandoutProps) {
   const { trip, delay } = ranked
   const pattern = network.patterns.patterns[trip.pattern]
   const where = whereAt(ranked, snapshot, network)
@@ -82,6 +84,7 @@ function Standout({ ranked, snapshot, network, words, room, pillRef }: StandoutP
   return (
     <>
       <Button
+        touch={touch}
         ref={pillRef as Ref<HTMLButtonElement>}
         variant="outline"
         size="small"
@@ -124,11 +127,13 @@ export interface LatestNowProps extends PillProps {
  * now, or, naming no trip, that none is 3 min late, that the delays have stopped coming, or that
  * no trip on the map sends them. Naming a trip or none 3 min late, a press opens the Latest right
  * now panel (./LatestPanel.tsx). None with the delays off, or before the timetable has loaded.
- * In the top bar's tools, or alone on a glass row of its own at the start under the bar; the top
+ * In the top bar's tools, or alone on a row of its own at the start under the bar; the top
  * bar chooses (./latestPlace.ts).
  */
 export function LatestNow({ latest, place, room, pillRef }: LatestNowProps) {
   const { dictionary } = useI18n()
+  const touch = useTouchTargets()
+  const phone = usePhone()
   const words = dictionary.latest
   const snapshot = useSnapshot()
   const network = useNetwork(snapshot?.timetableVersion)
@@ -136,11 +141,11 @@ export function LatestNow({ latest, place, room, pillRef }: LatestNowProps) {
   // The timetable before the snapshot's, still shown while it loads, may lack the trip's pattern.
   if (latest.kind === 'standout' && !network.patterns.patterns[latest.trips[0].trip.pattern])
     return null
-  const pill = pillOf(latest, snapshot, network, words, { room, pillRef })
+  const pill = pillOf(latest, snapshot, network, words, touch, { room, pillRef })
   return place === 'bar' ? (
     pill
   ) : (
-    <Surface variant="glass" className={styles.row}>
+    <Surface variant={phone ? 'opaque' : 'glass'} className={styles.row}>
       {pill}
     </Surface>
   )
@@ -152,6 +157,7 @@ function pillOf(
   snapshot: Snapshot,
   network: Network,
   words: Words,
+  touch: boolean,
   { room, pillRef }: PillProps,
 ): ReactNode {
   const line = (children: ReactNode) => (
@@ -169,6 +175,7 @@ function pillOf(
     case 'standout':
       return (
         <Standout
+          touch={touch}
           ranked={latest.trips[0]}
           snapshot={snapshot}
           network={network}
@@ -181,6 +188,7 @@ function pillOf(
       // Pressed, it opens the Latest right now panel on the latest trips, picking none.
       return (
         <Button
+          touch={touch}
           ref={pillRef as Ref<HTMLButtonElement>}
           variant="outline"
           size="small"

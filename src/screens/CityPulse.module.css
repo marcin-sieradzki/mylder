@@ -39,11 +39,6 @@
   gap: var(--perron-space-200);
 }
 
-.figure:not([data-primary]) :global(.pn-Stat-value) {
-  font-size: 1.5rem;
-  line-height: 1.2;
-}
-
 .figure[data-primary] {
   grid-column: 1 / -1;
   background: var(--perron-color-surface-brand);
@@ -54,16 +49,8 @@
   color: var(--perron-color-text-on-color-dark);
 }
 
-.figure[data-primary] :global(.pn-Stat-label),
-.figure[data-primary] :global(.pn-Stat-value),
 .figure[data-primary] .line {
   color: inherit;
-}
-
-.figure[data-primary] :global(.pn-Stat-value) {
-  font-size: 2.5rem;
-  line-height: 1.05;
-  letter-spacing: -0.04em;
 }
 
 .motif {

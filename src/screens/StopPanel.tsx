@@ -1,5 +1,6 @@
 'use client'
 
+import { useTouchTargets } from './usePhone'
 import {
   Button,
   EmptyState,
@@ -205,6 +206,7 @@ interface StopListsProps {
  * first, from the stop's answer; Arrivals asks for its own while it is open.
  */
 function StopLists({ state, timezone, lang, words, phone, above, until }: StopListsProps) {
+  const touch = useTouchTargets()
   const hidden = useHiddenModes()
   const states = useDataStates()
   // Until the first snapshot gives the server's clock, this device's could be any distance from it,
@@ -231,6 +233,8 @@ function StopLists({ state, timezone, lang, words, phone, above, until }: StopLi
         />
       ) : null}
       <Tabs
+        segmented
+        touch={touch}
         value={board}
         onChange={(_event, value) => {
           if (isStopBoard(value)) mapView.update({ board: value })
@@ -531,6 +535,7 @@ interface StandingProps {
  * sheet, every one of them as a row of cards the rider swipes through.
  */
 function Standing({ trips, source, states, now, timezone, words, phone, ref }: StandingProps) {
+  const touch = useTouchTargets()
   const [all, setAll] = useState(false)
   const list = useId()
   const folds = !phone && trips.length > SHOWN_STANDING
@@ -542,6 +547,7 @@ function Standing({ trips, source, states, now, timezone, words, phone, ref }: S
       action={
         folds ? (
           <Button
+            touch={touch}
             variant="outline"
             size="small"
             aria-expanded={all}

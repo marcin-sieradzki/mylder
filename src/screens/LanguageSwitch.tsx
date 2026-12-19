@@ -1,5 +1,6 @@
 'use client'
 
+import { useTouchTargets } from './usePhone'
 import { LinkButton } from '@mylder/perron'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { Suspense } from 'react'
@@ -39,6 +40,7 @@ function SwitchLink({ pathname, search }: { pathname: string; search: string }) 
   const other = langs.find((each) => each !== lang)!
   return (
     <LinkButton
+      touch={useTouchTargets()}
       href={`${BASE_PATH}${pathInLang(pathname, search, other)}`}
       hrefLang={other}
       lang={other}

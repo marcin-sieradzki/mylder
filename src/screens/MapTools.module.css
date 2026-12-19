@@ -16,15 +16,3 @@
     gap: var(--perron-space-100);
   }
 }
-
-@media (max-width: 359.98px) {
-  .tools :global(.pn-MapControls),
-  .tools :global(.pn-ToolbarGroup) {
-    gap: 0;
-    padding: 0;
-  }
-
-  .tools :global(.pn-ScaleBar[data-variant='glass']) {
-    padding-inline: var(--perron-space-050);
-  }
-}

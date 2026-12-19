@@ -13,9 +13,3 @@
   inline-size: min(100%, var(--perron-size-dialog-width));
   pointer-events: auto;
 }
-
-@media (max-width: 759.98px) {
-  .notices .notice {
-    padding: var(--perron-space-100) var(--perron-space-200);
-  }
-}

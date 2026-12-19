@@ -8,40 +8,4 @@
 /* The table keeps its columns on a narrow sheet and scrolls sideways rather than squeezing them. */
 .scroll {
   overflow-x: auto;
-  border: 1px solid var(--perron-color-border-subtle);
-  border-radius: var(--perron-radius-lg);
-  background: var(--perron-color-surface-raised);
-}
-
-.scroll :global(.pn-VehicleTable-headerRow) {
-  background: var(--perron-color-surface-inset);
-}
-
-.scroll :global(.pn-VehicleTable-row:focus-within) {
-  background: var(--perron-color-surface-brand-subtle);
-}
-
-/* Perron's table is flush by design. Inset the outer columns inside our frame,
-   keeping sortable headers clickable all the way to the edge. */
-.scroll tr > :first-child:not([data-sortable]),
-.scroll tr > :first-child[data-sortable] > button {
-  padding-inline-start: var(--perron-space-200);
-}
-
-.scroll tr > :last-child:not([data-sortable]),
-.scroll tr > :last-child[data-sortable] > button {
-  padding-inline-end: var(--perron-space-200);
-}
-
-/* On small phones keep the same 84px minimum for destination text inside
-   Perron's 96px column when reducing its leading gap from 12px to 6px. */
-@media (max-width: 359.98px) {
-  .scroll tr > :not(:first-child, [data-sortable]),
-  .scroll tr > [data-sortable]:not(:first-child) > button {
-    padding-inline-start: var(--perron-space-150);
-  }
-
-  .scroll :global(.pn-VehicleTable-destinationCell) {
-    min-inline-size: calc(4 * var(--perron-space-600) - var(--perron-space-150));
-  }
 }

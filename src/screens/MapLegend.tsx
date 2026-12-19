@@ -1,5 +1,6 @@
 'use client'
 
+import { usePhone } from './usePhone'
 import { Surface, Text, VehicleDotLegend } from '@mylder/perron'
 import { useI18n } from '../i18n/useI18n'
 import { useAircraftLanded, useAircraftNoDataSince } from '../map/aircraft'
@@ -24,8 +25,12 @@ export function MapLegend() {
   const aircraftHidden = useAircraftHidden()
   const aircraftShown = useAircraftLanded() && !aircraftHidden
   return (
-    <Surface variant="glass" className={styles.legend}>
-      <VehicleDotLegend aria-label={dictionary.legend.label} aircraftVisible={aircraftShown} />
+    <Surface variant="opaque" className={styles.legend}>
+      <VehicleDotLegend
+        compact={usePhone()}
+        aria-label={dictionary.legend.label}
+        aircraftVisible={aircraftShown}
+      />
       {calcOnly ? (
         <Text variant="caption" emphasis="secondary" render={<p />} className={styles.note}>
           {dictionary.legend.noLive}
