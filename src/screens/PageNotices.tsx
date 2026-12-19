@@ -1,5 +1,6 @@
 'use client'
 
+import { usePhone } from './usePhone'
 import { Alert, type AlertProps } from '@mylder/perron'
 import type { ClientDictionary } from '../i18n/dictionary'
 import type { Lang } from '../i18n/lang'
@@ -91,6 +92,7 @@ const COLOURS: Record<PageNotice['kind'], AlertProps['color']> = {
  * timetable's, get a banner of their own.
  */
 export function PageNotices() {
+  const compact = usePhone()
   const i18n = useI18n()
   const list = usePageNotices()
   const provider = useAircraftProvider()
@@ -103,13 +105,18 @@ export function PageNotices() {
   return (
     <div className={styles.notices}>
       {list.map((notice) => (
-        <Alert key={notice.kind} color={COLOURS[notice.kind]} className={styles.notice}>
+        <Alert
+          compact={compact}
+          key={notice.kind}
+          color={COLOURS[notice.kind]}
+          className={styles.notice}
+        >
           {wordsOf(notice, i18n, timezone)}
           {notice.kind === 'source' && planes ? ` ${planes}` : null}
         </Alert>
       ))}
       {planesBanner ? (
-        <Alert key="aircraft" color={COLOURS.source} className={styles.notice}>
+        <Alert compact={compact} key="aircraft" color={COLOURS.source} className={styles.notice}>
           {planes}
         </Alert>
       ) : null}

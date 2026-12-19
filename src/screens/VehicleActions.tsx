@@ -1,5 +1,6 @@
 'use client'
 
+import { useTouchTargets } from './usePhone'
 import { Button } from '@mylder/perron'
 import { followedVehicle, useFollowed } from '../map/follow'
 import { mapHighlight, patternHighlight } from '../map/highlight'
@@ -23,6 +24,7 @@ export interface VehicleActionsProps {
  * Follow, since the camera moves to the line.
  */
 export function VehicleActions({ tripKey, pattern, onMap, network }: VehicleActionsProps) {
+  const touch = useTouchTargets()
   const { dictionary } = useI18n()
   const words = dictionary.trip
   const following = useFollowed() === tripKey
@@ -30,6 +32,7 @@ export function VehicleActions({ tripKey, pattern, onMap, network }: VehicleActi
   return (
     <>
       <Button
+        touch={touch}
         variant="outline"
         size="small"
         selected={following}
@@ -39,6 +42,7 @@ export function VehicleActions({ tripKey, pattern, onMap, network }: VehicleActi
         {words.follow}
       </Button>
       <Button
+        touch={touch}
         variant="outline"
         size="small"
         disabled={!line}

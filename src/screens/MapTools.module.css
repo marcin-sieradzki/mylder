@@ -7,6 +7,16 @@
   gap: var(--perron-size-panel-gap);
 }
 
+/* Keep the scale at its true pixel length. Tighten only the surrounding space
+   on small phones and let the controls wrap at larger text sizes. */
+@media (max-width: 759.98px) {
+  .tools {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--perron-space-100);
+  }
+}
+
 /* The 3D toggle's and the compass's room, kept unseen until the map attaches (./MapTools.tsx),
    and none at all under Perron's breakpoint.phone (760px), where neither shows. */
 .tools[data-angles-awaited]

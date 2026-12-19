@@ -54,3 +54,29 @@ test('the keys zoom the map', async ({ page }) => {
   await page.keyboard.press('+')
   await expect(scale).not.toHaveText(before!)
 })
+
+test('the narrow phone toolbar fits between the header and the overview peek', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('/en')
+  const controls = page.getByRole('toolbar', { name: 'Map controls' })
+  const overview = page.getByRole('dialog', { name: 'Overview' })
+  await expect(controls).toHaveAttribute('aria-orientation', 'horizontal')
+  await expect(overview).toHaveAttribute('data-anchor', 'bottom')
+  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()
+  await expect
+    .poll(async () => {
+      const box = await controls.boundingBox()
+      const bar = await page.getByRole('banner').boundingBox()
+      const sheet = await overview.boundingBox()
+      return (
+        box &&
+        bar &&
+        sheet &&
+        box.x >= 0 &&
+        box.x + box.width <= 320 &&
+        box.y >= bar.y + bar.height &&
+        box.y + box.height <= sheet.y
+      )
+    })
+    .toBe(true)
+})

@@ -10,7 +10,7 @@ import { isTab, mapView, SHEET_TABS, useHiddenModes, useSheetTab, type SheetTab 
 import { CityPulse } from './CityPulse'
 import styles from './CitySheet.module.css'
 import { DisruptionList } from './DisruptionList'
-import { usePhone } from './usePhone'
+import { usePhone, useTouchTargets } from './usePhone'
 import { VehicleList } from './VehicleList'
 
 interface CitySheetProps {
@@ -39,6 +39,8 @@ const PANELS: Record<SheetTab, ReactNode> = {
  */
 export function CitySheet({ open, onClose, asked, opener, behindPanel }: CitySheetProps) {
   const { dictionary } = useI18n()
+  const phone = usePhone()
+  const touch = useTouchTargets()
   const words = dictionary.sheet
   const tab = useSheetTab()
   const hidden = useHiddenModes()
@@ -63,8 +65,10 @@ export function CitySheet({ open, onClose, asked, opener, behindPanel }: CityShe
 
   return (
     <Sheet
+      opaque
+      compact={phone}
       ref={popup}
-      anchor={usePhone() ? 'bottom' : 'left'}
+      anchor={phone ? 'bottom' : 'left'}
       title={words.title}
       open={open}
       onClose={(_event, reason, details) => {
@@ -85,6 +89,9 @@ export function CitySheet({ open, onClose, asked, opener, behindPanel }: CityShe
       }}
     >
       <Tabs
+        segmented
+        compact={phone}
+        touch={touch}
         value={tab}
         onChange={(_event, value) => {
           if (isTab(value)) mapView.update({ tab: value })

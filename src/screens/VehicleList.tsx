@@ -1,5 +1,6 @@
 'use client'
 
+import { useNarrowPhone } from './usePhone'
 import { Link, SearchField } from '@mylder/perron'
 import { DataStatePanel, VehicleTable } from '@mylder/perron/patterns'
 import { useDeferredValue, useMemo, useState, type MouseEvent, type SyntheticEvent } from 'react'
@@ -52,6 +53,7 @@ function openTrip(event: MouseEvent<HTMLAnchorElement>, key: string) {
  * destination opens the vehicle's detail.
  */
 export function VehicleList() {
+  const compact = useNarrowPhone()
   const { dictionary } = useI18n()
   const words = dictionary.vehicleList
   const snapshot = useSnapshot()
@@ -100,6 +102,8 @@ export function VehicleList() {
       >
         <div className={styles.scroll}>
           <VehicleTable
+            bordered
+            compact={compact}
             aria-label={dictionary.sheet.vehicles}
             vehicles={vehicles}
             sort={sort}

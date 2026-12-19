@@ -1,5 +1,6 @@
 'use client'
 
+import aircraft from '@mylder/perron/icons/aircraft.svg'
 import info from '@mylder/perron/icons/info.svg'
 import pause from '@mylder/perron/icons/pause.svg'
 import play from '@mylder/perron/icons/play.svg'
@@ -8,7 +9,7 @@ import { urlOf, type Asset } from '../map/asset'
 import styles from './PerronIcon.module.css'
 
 /** The icons from Perron's icons/ folder that the screens draw. */
-const ICONS = { info, pause, play } satisfies Record<string, Asset>
+const ICONS = { aircraft, info, pause, play } satisfies Record<string, Asset>
 
 export type PerronIconName = keyof typeof ICONS
 

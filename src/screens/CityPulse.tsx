@@ -31,6 +31,7 @@ const colourOf = ({ count, total }: Share) =>
   count / total >= 0.7 ? 'success' : count / total >= 0.4 ? 'warning' : 'danger'
 
 interface FigureProps {
+  primary?: boolean
   label: string
   /** The figure, or none when the data can't back it. */
   value?: string
@@ -39,12 +40,23 @@ interface FigureProps {
 }
 
 /** A key figure and the line under it, one group named by its label. */
-function Figure({ label, value, children }: FigureProps) {
+function Figure({ primary, label, value, children }: FigureProps) {
   const id = useId()
   return (
-    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a figure and its sub-line, named by its label: no form fieldset
-    <div role="group" aria-labelledby={id} className={styles.figure}>
-      <Stat label={label} slotProps={{ label: { id } }}>
+    <div
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a figure and its sub-line, named by its label: no form fieldset
+      role="group"
+      aria-labelledby={id}
+      className={styles.figure}
+      data-primary={primary || undefined}
+    >
+      {primary ? <RouteMotif /> : null}
+      <Stat
+        size={primary ? 'large' : 'small'}
+        inheritColor={primary}
+        label={label}
+        slotProps={{ label: { id } }}
+      >
         {value}
       </Stat>
       <Text variant="body-sm" emphasis="secondary" render={<p />} className={styles.line}>
@@ -177,7 +189,7 @@ export function CityPulse() {
         </Text>
       ) : null}
       <div className={styles.figures}>
-        <Figure label={words.onTheMove} value={grouped(pulse.moving)}>
+        <Figure primary label={words.onTheMove} value={grouped(pulse.moving)}>
           {fill(words.inService, { total: grouped(pulse.inService) })}
         </Figure>
         {typeof pulse.reported === 'number' ? (
@@ -257,5 +269,30 @@ function PlacedSource({ snapshot }: { snapshot: Snapshot }) {
       time={clockTime(updatedAt, timezone, { seconds: true })}
       paused={paused}
     />
+  )
+}
+
+/** Decorative route lines, kept separate from the data-bearing strip and meters. */
+function RouteMotif() {
+  return (
+    <svg
+      className={styles.motif}
+      aria-hidden="true"
+      viewBox="0 0 144 108"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="5"
+    >
+      <path d="M155 18H113Q105 18 98 25L47 76Q40 83 40 92V120" />
+      <path d="M155 31H117Q109 31 102 38L62 78Q55 85 55 94V120" opacity=".45" />
+      <path d="M48 -10V19Q48 27 55 34L101 80Q108 87 117 87H154" />
+      <g fill="var(--perron-color-surface-brand)" strokeWidth="4">
+        <circle cx="48" cy="12" r="6" />
+        <circle cx="119" cy="18" r="6" />
+        <circle cx="125" cy="87" r="6" />
+        <circle cx="40" cy="95" r="6" />
+        <rect x="68" y="46" width="14" height="27" rx="7" transform="rotate(-45 75 53)" />
+      </g>
+    </svg>
   )
 }

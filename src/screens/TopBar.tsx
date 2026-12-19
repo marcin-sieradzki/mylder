@@ -20,10 +20,11 @@ import { LanguageSwitch } from './LanguageSwitch'
 import { LatestNow } from './LatestNow'
 import { useLatestPlace } from './latestPlace'
 import { useMapTop } from './mapTop'
+import { ModeIcon } from './ModeIcon'
 import { PerronIcon } from './PerronIcon'
 import styles from './TopBar.module.css'
 import { useLatest } from './useLatest'
-import { usePhone } from './usePhone'
+import { usePhone, useTouchTargets } from './usePhone'
 
 const openAbout = (event: MouseEvent<HTMLButtonElement>) => aboutDialog.open(event.currentTarget)
 
@@ -71,6 +72,7 @@ export function TopBar() {
   const underway = underwayByMode(snapshot)
   const timezone = timezoneOf(network)
   const phone = usePhone()
+  const touch = useTouchTargets()
   const latest = useLatest()
   // The spotlight rings a trip only while the pill names one: once no trip is 3 min late, the
   // delays stop coming or none is known, it goes, and the panel stays open.
@@ -91,6 +93,10 @@ export function TopBar() {
   const planes =
     !aircraftOff && (aircraftCount !== undefined || aircraftHidden) ? (
       <FilterChip
+        className={styles.mode}
+        rectangular
+        touch={touch}
+        startIcon={<PerronIcon name="aircraft" />}
         selected={!aircraftHidden}
         onChange={showAircraft}
         count={aircraftHidden ? undefined : aircraftCount}
@@ -109,10 +115,15 @@ export function TopBar() {
   return (
     <header ref={header} className={styles.header}>
       <PerronTopBar
+        opaque
         size="responsive"
         slotProps={{
           identity: { ref: identity },
-          filters: { ref: filters, 'aria-busy': network || planes ? undefined : true },
+          filters: {
+            ref: filters,
+            className: styles.filters,
+            'aria-busy': network || planes ? undefined : true,
+          },
           tools: { ref: tools },
         }}
         brandHref={`/${lang}`}
@@ -132,7 +143,11 @@ export function TopBar() {
               {network
                 ? modesOf(network).map((mode) => (
                     <FilterChip
+                      className={styles.mode}
+                      rectangular
+                      touch={touch}
                       key={mode}
+                      startIcon={<ModeIcon mode={mode} />}
                       selected={!hidden.has(mode)}
                       onChange={(_event, shown) => show(mode, shown)}
                       count={underway.get(mode) ?? 0}
@@ -160,7 +175,12 @@ export function TopBar() {
               />
             ) : null}
             <LanguageSwitch />
-            <IconButton label={dictionary.topBar.about} size="large" onClick={openAbout}>
+            <IconButton
+              touch={touch}
+              label={dictionary.topBar.about}
+              size="large"
+              onClick={openAbout}
+            >
               <PerronIcon name="info" />
             </IconButton>
           </>

@@ -133,3 +133,20 @@ test('the top bar keeps one bar once the page has started, laid out for the widt
   await page.setViewportSize({ width: 1280, height: 800 })
   await expect.poll(() => identityFlow(banner)).toBe('row')
 })
+
+test('phone filters keep their names and counts inside each button', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('/en')
+  const modes = page.getByRole('group', { name: 'Filters' }).getByRole('button')
+  await expect(modes).toHaveCount(5)
+  await expect
+    .poll(() =>
+      modes.evaluateAll((buttons) =>
+        buttons.every(
+          (button) =>
+            button.scrollWidth <= button.clientWidth && button.getBoundingClientRect().height >= 44,
+        ),
+      ),
+    )
+    .toBe(true)
+})

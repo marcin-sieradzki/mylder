@@ -51,7 +51,7 @@
   padding-inline: 0;
 }
 
-/* A row of its own at the start under the top bar, the pill alone on glass, as wide as its words
+/* A row of its own at the start under the top bar, the pill alone, as wide as its words
    and never wider than the header, on a phone or wherever the bar has no room for it. */
 .row {
   display: flex;
@@ -83,7 +83,6 @@
    line: goes when Perron's Button has it. perron-stand-in: perron#198 */
 .row .pill {
   block-size: auto;
-  min-block-size: var(--perron-size-button-sm);
   padding-block: var(--perron-space-100);
 }
 

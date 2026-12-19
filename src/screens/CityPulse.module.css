@@ -6,22 +6,21 @@
   gap: var(--perron-space-500);
 }
 
-.figures {
-  display: flex;
-  flex-direction: column;
-  gap: var(--perron-space-400);
-}
-
 .figure {
   display: flex;
   flex-direction: column;
   gap: var(--perron-space-100);
+  padding: var(--perron-space-300);
+  border-radius: var(--perron-radius-lg);
+  background: var(--perron-color-surface-inset);
+  overflow-wrap: anywhere;
 }
 
 .meters {
   display: flex;
   flex-direction: column;
-  gap: var(--perron-space-300);
+  gap: var(--perron-space-400);
+  font-variant-numeric: tabular-nums;
 }
 
 .meter {
@@ -58,4 +57,33 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: var(--perron-space-200);
+}
+
+.figure[data-primary] {
+  grid-column: 1 / -1;
+  background: var(--perron-color-surface-brand);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-inline-end: 40%;
+  color: var(--perron-color-text-on-color-dark);
+}
+
+.figure[data-primary] .line {
+  color: inherit;
+}
+
+.motif {
+  position: absolute;
+  z-index: -1;
+  inset-inline-end: 0;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  inline-size: 43%;
 }

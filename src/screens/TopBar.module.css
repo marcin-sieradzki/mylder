@@ -11,6 +11,16 @@
   pointer-events: auto;
 }
 
+/* Scroll the phone's filter row as a unit so each mode keeps its full name and count. */
+.mode {
+  flex: none;
+}
+
+/* Leave room for the delay and stop beside the six modes in both languages. */
+.filters {
+  column-gap: var(--perron-space-100);
+}
+
 /* A filter chip's place while the timetable loads: a chip's height and pill shape, about as wide
    as "Metro" and its count. */
 .chipHeld {

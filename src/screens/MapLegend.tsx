@@ -1,5 +1,6 @@
 'use client'
 
+import { usePhone } from './usePhone'
 import { Surface, Text, VehicleDotLegend } from '@mylder/perron'
 import { useI18n } from '../i18n/useI18n'
 import { useAircraftLanded, useAircraftNoDataSince, useAircraftOff } from '../map/aircraft'
@@ -30,8 +31,9 @@ export function MapLegend() {
   // (docs/screens.md, "Loading without shifts").
   const aircraftAwaited = !aircraftLanded && !aircraftHidden && !aircraftOff
   return (
-    <Surface variant="glass" className={styles.legend}>
+    <Surface variant="opaque" className={styles.legend}>
       <VehicleDotLegend
+        compact={usePhone()}
         aria-label={dictionary.legend.label}
         aircraftVisible={aircraftShown}
         className={aircraftAwaited ? styles.awaited : undefined}

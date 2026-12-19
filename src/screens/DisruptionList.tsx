@@ -1,5 +1,6 @@
 'use client'
 
+import { useTouchTargets } from './usePhone'
 import {
   Accordion,
   AccordionItem,
@@ -126,6 +127,7 @@ interface MessageCardProps {
  * heading, its lead, and its full text behind "More" when it says more.
  */
 function MessageCard({ disruption, kind, clock, network }: MessageCardProps) {
+  const touch = useTouchTargets()
   const { dictionary } = useI18n()
   const words = dictionary.disruptions
   const { head, lead, text } = disruption.message
@@ -138,6 +140,7 @@ function MessageCard({ disruption, kind, clock, network }: MessageCardProps) {
   const namesStops = Boolean(affectedStops?.StopLocation.length || validFromStop || validToStop)
   const showOnMap = namesStops ? (
     <Button
+      touch={touch}
       variant="outline"
       size="small"
       disabled={!network || disruptionStops(network, disruption).length === 0}
