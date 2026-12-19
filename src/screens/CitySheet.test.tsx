@@ -214,10 +214,11 @@ describe("City pulse's first figure", () => {
     }
   })
 
-  it('shows "—" before the first snapshot lands', () => {
+  it('holds its place with a Skeleton before the first snapshot lands', () => {
     renderScreen('en')
-    const figure = within(sheet()).getByRole('group', { name: 'On the move' })
-    expect(figure).toHaveTextContent('—')
+    const label = within(sheet()).getByText('On the move')
+    const figure = label.closest('.pn-Stat')!
+    expect(figure.querySelector('.pn-Skeleton')).toHaveAttribute('aria-hidden', 'true')
     expect(figure).not.toHaveTextContent('in service')
   })
 

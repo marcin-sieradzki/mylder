@@ -133,6 +133,16 @@ export const metersPerPixelAt = (latitude: number, zoom: number): number =>
  * A camera with no map yet. Its moves ease, unless `reducedMotion` says the system asks for
  * reduced motion, when they jump.
  */
+/**
+ * A button's move of a map already on screen, the 3D toggle's, the compass's and reset's: a
+ * strong ease in and out, so it starts and lands with intent rather than MapLibre's default
+ * curve, which starts and ends as gently as CSS's `ease`.
+ */
+const ON_SCREEN: EaseToOptions = {
+  duration: 500,
+  easing: (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2),
+}
+
 export function cameraStore(reducedMotion: () => boolean = systemReducedMotion): Camera {
   let map: CameraMap | undefined
   let home: (() => Home) | undefined
@@ -227,15 +237,15 @@ export function cameraStore(reducedMotion: () => boolean = systemReducedMotion):
     turn: (by, input) => step({ bearing: by * TURN_STEP }, input),
     view3d(on) {
       rest()
-      move({ pitch: on ? VIEW_3D_PITCH : 0 }, undefined)
+      move({ pitch: on ? VIEW_3D_PITCH : 0 }, undefined, ON_SCREEN)
     },
     north() {
       rest()
-      move({ bearing: 0 }, undefined)
+      move({ bearing: 0 }, undefined, ON_SCREEN)
     },
     reset() {
       rest()
-      if (home) move({ ...home(), bearing: 0, pitch: 0 }, undefined)
+      if (home) move({ ...home(), bearing: 0, pitch: 0 }, undefined, ON_SCREEN)
     },
     holds: (element) => Boolean(map?.getContainer().contains(element)),
   }

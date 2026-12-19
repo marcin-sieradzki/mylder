@@ -1,0 +1,6 @@
+/* The aircraft credit's room, kept until the planes' provider is known (./MapCredit.tsx): drawn
+   by the CSS alone, so it is neither seen nor heard, and wraps as the credit itself would. */
+.awaited::before {
+  content: attr(data-room);
+  visibility: hidden;
+}

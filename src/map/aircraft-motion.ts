@@ -98,10 +98,12 @@ export function aircraftAt(motion: AircraftMotion, now: number): LonLat {
   const { from } = motion
   const since = from ? now - from.at : EASE_FOR
   if (!from || since >= EASE_FOR) return target
-  const share = smooth(Math.max(since, 0) / EASE_FOR)
+  // The gap to its own way closes, so the plane keeps its speed from the first frame of a glide.
+  const then = onWay(motion, from.at)
+  const left = 1 - smooth(Math.max(since, 0) / EASE_FOR)
   return [
-    from.point[0] + (target[0] - from.point[0]) * share,
-    from.point[1] + (target[1] - from.point[1]) * share,
+    target[0] + (from.point[0] - then[0]) * left,
+    target[1] + (from.point[1] - then[1]) * left,
   ]
 }
 

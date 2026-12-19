@@ -254,7 +254,7 @@ describe('How sure are we?', () => {
     expect(items.map((item) => item.textContent)).toEqual([
       'Live 7 Reported by the vehicle in the latest answers.',
       'Ageing 0 Last reported a few minutes ago; moving on along its path since.',
-      'Estimated 6 Placed from the timetable and a known delay, or computed by Rejseplanen.',
+      'Estimated 6 Worked out from passed stops and the timetable, or computed by Rejseplanen; not GPS.',
       'Timetable only 5 No realtime for this trip today; placed from the timetable.',
       'No signal 0 Had realtime, missing for 5 min; moving on the timetable and its last delay.',
     ])
@@ -284,7 +284,7 @@ describe('How sure are we?', () => {
     // A trip placed from the timetable is "placeret efter køreplanen", as everywhere in Danish.
     expect(key).toHaveTextContent('Ingen realtid for denne tur i dag; placeret efter køreplanen.')
     expect(key).toHaveTextContent(
-      'Placeret efter køreplanen og en kendt forsinkelse, eller beregnet af Rejseplanen.',
+      'Regnet ud fra passerede stop og køreplanen, eller beregnet af Rejseplanen; ikke GPS.',
     )
     expect(key).not.toHaveTextContent('placeret ud fra')
   })
@@ -316,5 +316,23 @@ describe('the budget line', () => {
   it('is absent while the budget is normal', () => {
     renderPulse('en', saved(MINUTE_6))
     expect(screen.queryByText(/data budget/)).not.toBeInTheDocument()
+  })
+})
+
+describe('City pulse before the first snapshot', () => {
+  it('holds the key figures with Skeletons and says it is loading once', () => {
+    render(
+      <Providers lang="en" dictionary={en}>
+        <CityPulse />
+      </Providers>,
+    )
+    expect(screen.getByRole('status')).toHaveTextContent("Loading the city's pulse…")
+    expect(screen.getByRole('status').closest('[aria-busy="true"]')).not.toBeNull()
+    for (const label of ['On the move', 'Reported this minute', 'Average delay'])
+      expect(screen.getByText(label)).toBeInTheDocument()
+    // Two Skeletons hold each figure and its line, and one the strip; none is heard.
+    const held = document.querySelectorAll('.pn-Skeleton')
+    expect(held).toHaveLength(7)
+    for (const each of held) expect(each).toHaveAttribute('aria-hidden', 'true')
   })
 })

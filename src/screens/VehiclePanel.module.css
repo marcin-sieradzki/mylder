@@ -6,6 +6,8 @@
   align-items: baseline;
   column-gap: var(--perron-space-200);
   row-gap: var(--perron-space-050);
+  /* "Reported 9 s ago" ticks every second: figures of one width keep it from twitching. */
+  font-variant-numeric: tabular-nums;
 }
 
 .state {

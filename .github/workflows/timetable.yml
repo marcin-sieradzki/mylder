@@ -25,9 +25,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      # The download source: the repository variable when set, else the Mobility Database's
-      # public copy of the latest Labs download. docs/timetable.md says how to switch to Labs.
-      GTFS_URL: ${{ vars.TIMETABLE_GTFS_URL || 'https://files.mobilitydatabase.org/mdb-1292/latest.zip' }}
+      # The download source: the repository variable when set, else Rejseplan Labs' own open
+      # download, which needs no account (docs/timetable.md, "The source setting").
+      GTFS_URL: ${{ vars.TIMETABLE_GTFS_URL || 'https://www.rejseplanen.info/labs/GTFS.zip' }}
       GTFS_USER: ${{ secrets.TIMETABLE_GTFS_USER }}
       GTFS_PASSWORD: ${{ secrets.TIMETABLE_GTFS_PASSWORD }}
     steps:

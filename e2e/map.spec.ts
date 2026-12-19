@@ -8,7 +8,9 @@ test('the map draws Copenhagen in a canvas named for it', async ({ page }) => {
     (response) => /\/api\/timetable\/[^/]+\/stops$/.test(response.url()) && response.ok(),
   )
   await page.goto('/en')
-  const map = page.getByRole('region', { name: 'Live map of Copenhagen' })
+  const map = page.getByRole('region', {
+    name: "Map of Copenhagen's transit, from timetables and delays",
+  })
   await expect(map).toBeVisible()
   expect(await map.evaluate((element) => element.tagName)).toBe('CANVAS')
   // The basemap's lines and stops come from the recording's timetable.
@@ -17,7 +19,11 @@ test('the map draws Copenhagen in a canvas named for it', async ({ page }) => {
 
 test('the canvas has its Danish name at /da', async ({ page }) => {
   await page.goto('/da')
-  await expect(page.getByRole('region', { name: 'Livekort over København' })).toBeVisible()
+  await expect(
+    page.getByRole('region', {
+      name: 'Kort over Københavns trafik, ud fra køreplaner og forsinkelser',
+    }),
+  ).toBeVisible()
 })
 
 test('the map draws as many vehicles as the snapshot it was served', async ({ page }) => {
@@ -77,7 +83,9 @@ test('switching language keeps the map where it was, its filters and the rest of
   await expect(bus).toHaveAttribute('aria-pressed', 'false')
 
   // The Danish map opened where the English one was: one step in from there keeps the centre.
-  await page.getByRole('region', { name: 'Livekort over København' }).focus()
+  await page
+    .getByRole('region', { name: 'Kort over Københavns trafik, ud fra køreplaner og forsinkelser' })
+    .focus()
   await page.keyboard.press('Equal')
   await expect(page).toHaveURL('/da?map=14.00/55.67600/12.56800&hide=bus&line=5C')
 

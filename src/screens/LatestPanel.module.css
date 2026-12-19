@@ -10,13 +10,14 @@
 /* The line badge and "to Hillerød", the destination wrapping beside the badge on a narrow panel. */
 .named {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--perron-space-200);
   min-inline-size: 0;
 }
 
 .headsign {
   margin: 0;
+  text-wrap: balance;
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }
@@ -71,7 +72,7 @@
 .row {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
+  align-items: first baseline;
   column-gap: var(--perron-space-200);
   padding-block: var(--perron-space-200);
   padding-inline: var(--perron-space-100);
@@ -86,4 +87,47 @@
   flex-direction: column;
   min-inline-size: 0;
   overflow-wrap: anywhere;
+}
+
+/* While the delays load: the status line, then a row's place for each trip the list will hold, a
+   badge's square beside its destination over its next stop, so the list lands where it was held. */
+.loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--perron-space-300);
+}
+
+.heldRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--perron-space-200);
+  padding-block: var(--perron-space-200);
+  padding-inline: var(--perron-space-100);
+}
+
+.heldRow + .heldRow {
+  border-block-start: 1px solid var(--perron-color-border-subtle);
+}
+
+.badgeHeld {
+  flex: none;
+  inline-size: var(--perron-size-badge);
+  block-size: var(--perron-size-badge);
+  min-block-size: 0;
+  border-radius: var(--perron-radius-sm);
+}
+
+.heldWords {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.headsignHeld {
+  inline-size: 55%;
+}
+
+.stopHeld {
+  inline-size: 80%;
 }

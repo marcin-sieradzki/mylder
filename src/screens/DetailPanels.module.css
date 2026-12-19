@@ -8,3 +8,13 @@
       var(--perron-size-panel-gap)
   );
 }
+
+/* On a phone the panel rises from the bottom on the detail layer, which is under the top bar's:
+   raised all the way, it stops below the page's header, as a side panel starts below it, rather
+   than sliding its own head and close button under the bar. Until the header is measured, the
+   bar's two rows on a phone (MapHighlight.module.css). */
+.bottom.bottom[data-anchor='bottom'] {
+  padding-block-start: calc(
+    var(--map-top, calc(var(--perron-space-300) + 114px)) + var(--perron-size-panel-gap)
+  );
+}

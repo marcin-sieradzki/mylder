@@ -29,8 +29,34 @@
   gap: var(--perron-space-050);
 }
 
+/* The sub-lines' counts change with every snapshot, under figures that are already tabular. */
 .line {
   margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* City pulse while the first snapshot loads: a figure's place as wide as two or three digits (in
+   lines of the figure's own type, since the figure is only as wide as what it holds), its
+   sub-line's as a short line, and the strip of states' as two lines of the key. */
+.figureHeld {
+  inline-size: 2lh;
+}
+
+.lineHeld {
+  inline-size: 60%;
+}
+
+.stripHeld {
+  block-size: 2lh;
+}
+
+.hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .figures {

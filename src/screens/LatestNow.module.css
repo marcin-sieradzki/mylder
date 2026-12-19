@@ -38,9 +38,17 @@
 }
 
 /* The pill's words when it names no trip: one line in the bar, which keeps it there only while the
-   whole line fits; on its row, wrapping at its spaces where the row is narrower. */
+   whole line fits; on its row, wrapping at its spaces where the row is narrower. In the bar's
+   tools, which Perron sets only space.100 apart, the words take the room a button's padding gives
+   its label, so they stand as clear of the language switch as it does of the About button; on its
+   row, the glass's own padding does that. */
 .line {
   margin: 0;
+  padding-inline: var(--perron-space-200);
+}
+
+.row > .line {
+  padding-inline: 0;
 }
 
 /* A row of its own at the start under the top bar, the pill alone, as wide as its words

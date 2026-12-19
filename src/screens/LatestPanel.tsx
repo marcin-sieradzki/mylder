@@ -6,6 +6,7 @@ import {
   FactList,
   LineBadge,
   Section,
+  Skeleton,
   Surface,
   Text,
   VehicleDotLabel,
@@ -70,9 +71,22 @@ export function LatestPanel({ frame }: LatestPanelProps) {
       {snapshot && network ? (
         <Body latest={latest} picked={picked} snapshot={snapshot} network={network} />
       ) : (
-        <Text variant="body-sm" emphasis="secondary" render={<output />}>
-          {words.loading}
-        </Text>
+        <div className={styles.loading} aria-busy="true">
+          <Text variant="body-sm" emphasis="secondary" render={<output />}>
+            {words.loading}
+          </Text>
+          <ul className={styles.list}>
+            {Array.from({ length: LISTED }, (_, index) => (
+              <li key={index} className={styles.heldRow}>
+                <Skeleton variant="rounded" className={styles.badgeHeld} />
+                <span className={styles.heldWords}>
+                  <Skeleton className={styles.headsignHeld} />
+                  <Skeleton className={styles.stopHeld} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </DetailPanel>
   )
@@ -154,7 +168,11 @@ function Body({ latest, picked, snapshot, network }: BodyProps) {
           <SourceLine
             sources={[
               {
-                label: fill(words.source, { count: grouped(latest.count) }),
+                // One trip reads "Of 1 trip with a delay", never "Of 1 trips".
+                label:
+                  latest.count === 1
+                    ? words.sourceOne
+                    : fill(words.source, { count: grouped(latest.count) }),
                 time: clockTime(updated, timezone, { seconds: true }),
               },
             ]}

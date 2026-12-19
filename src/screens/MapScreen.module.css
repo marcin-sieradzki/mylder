@@ -3,6 +3,7 @@
 .screen {
   position: relative;
   block-size: 100svh;
+  block-size: 100dvh;
   overflow: hidden;
   background: var(--perron-color-map-water);
 }

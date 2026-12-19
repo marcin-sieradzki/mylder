@@ -58,6 +58,7 @@
   padding-block-end: var(--perron-space-200);
   font: var(--perron-typography-data-sm);
   letter-spacing: var(--perron-typography-data-sm-tracking);
+  font-variant-numeric: tabular-nums;
   color: var(--perron-color-text-secondary);
   text-align: end;
 }

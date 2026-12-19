@@ -29,7 +29,12 @@ const SIDE: PanelFrame = {
   onClose: close,
   slotProps: { viewport: { className: styles.side } },
 }
-const PHONE_FRAME: PanelFrame = { anchor: 'bottom', opaque: true, onClose: close }
+const PHONE_FRAME: PanelFrame = {
+  opaque: true,
+  anchor: 'bottom',
+  onClose: close,
+  slotProps: { viewport: { className: styles.bottom } },
+}
 
 /**
  * The detail panel the address has open (docs/screens.md, "Vehicle detail", "Stop panel", "The

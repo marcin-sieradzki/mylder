@@ -1,7 +1,7 @@
 import '@mylder/perron/perron.css'
 import './globals.css'
 import { Analytics } from '@vercel/analytics/next'
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { isLang, langs } from '../../src/i18n/lang'
@@ -25,6 +25,18 @@ const SITE = process.env.VERCEL_PROJECT_PRODUCTION_URL
 
 /** Vercel Web Analytics counts visits only where Vercel serves the app, not on the Pages demo. */
 const ON_VERCEL = process.env.VERCEL === '1'
+
+/**
+ * The browser's own chrome takes the colour of the water the map opens on, Perron's
+ * `color.map.water` in either theme, so the status bar runs into the map rather than cutting
+ * across it in white.
+ */
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#C4D4DD' },
+    { media: '(prefers-color-scheme: dark)', color: '#0A1115' },
+  ],
+}
 
 // Only /en and /da exist; any other first segment is a 404.
 export const dynamicParams = false

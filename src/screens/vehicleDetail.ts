@@ -21,11 +21,19 @@ const EXPECTED_FROM = 60_000
  */
 export const runsToInterval = (detail: TripDetail): boolean => detail.runsToInterval === true
 
-/** The trip's expected calls, from the answer's times and cancellations. */
-export const expectedTripOf = (detail: TripDetail): ExpectedTrip =>
+/**
+ * The trip's expected calls, from the answer's times and cancellations, and the passed call and
+ * the call it waits at that the snapshot's trip gives it, which place its dot (`whereOf`).
+ */
+export const expectedTripOf = (
+  detail: TripDetail,
+  trip?: Pick<SnapshotTrip, 'passed' | 'waitsAt'>,
+): ExpectedTrip =>
   expectedTrip(detail.calls, {
     cancelled: detail.cancelled === true,
     cancelledCalls: detail.calls.flatMap((call) => (call.cancelled ? [call.index] : [])),
+    ...(trip?.passed === undefined ? {} : { passed: trip.passed }),
+    ...(trip?.waitsAt === undefined ? {} : { waitsAt: trip.waitsAt }),
   })
 
 /**
@@ -100,10 +108,15 @@ export function stateSentence(input: StateInput) {
 
 /**
  * The index of the trip's next call at `now` by the answer's expected calls: the first it still
- * serves that it hasn't left; none once it has arrived, and none for a cancelled trip.
+ * serves that it hasn't left; none once it has arrived, and none for a cancelled trip. With the
+ * snapshot's `trip` where its dot is placed along the answer's calls, never one up to its passed
+ * call nor past the call it waits at, so its Next stop and its place agree.
  */
-export const nextCallOf = (detail: TripDetail, now: number): number | undefined =>
-  expectedTripOf(detail).nextCall(now)
+export const nextCallOf = (
+  detail: TripDetail,
+  now: number,
+  trip?: Pick<SnapshotTrip, 'passed' | 'waitsAt'>,
+): number | undefined => expectedTripOf(detail, trip).nextCall(now)
 
 /** Where the trip is, in words, naming its stops as its calls do. */
 export function whereWords(where: Where, detail: TripDetail, timezone: string, words: Words) {

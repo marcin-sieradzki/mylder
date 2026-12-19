@@ -38,6 +38,11 @@ type Approach = 'ease' | 'hold' | 'fade'
 export interface Motion {
   readonly timeline: Timeline
   readonly length: number
+  /**
+   * The farthest along its path it goes: the stop of the call it waits at, for an Estimated trip
+   * with a passed call (docs/data-states.md, "Where a trip is drawn"); none for any other trip.
+   */
+  readonly upTo?: number
   readonly from?: Drawn & { readonly approach: Approach }
 }
 
@@ -66,15 +71,17 @@ export function motionOf(
   drawn?: Drawn,
 ): Motion {
   const timeline = timelineOf(trip, fetched, path)
-  return {
-    timeline,
-    length: path.length,
-    ...(drawn ? { from: approach(timeline, path, drawn) } : {}),
-  }
+  const upTo = trip.waitsAt === undefined ? undefined : path.stops[trip.waitsAt]
+  const motion: Motion = { timeline, length: path.length, ...(upTo === undefined ? {} : { upTo }) }
+  return drawn ? { ...motion, from: approach(motion, drawn) } : motion
 }
 
-function approach(timeline: Timeline, path: MeasuredPath, drawn: Drawn): Motion['from'] {
-  const step = progressAt(timeline, drawn.at, path.length) - drawn.progress
+/** Where a trip's timeline puts it at `now`, never past the stop it waits at. */
+export const targetAt = (motion: Motion, now: number): number =>
+  Math.min(progressAt(motion.timeline, now, motion.length), motion.upTo ?? Infinity)
+
+function approach(motion: Motion, drawn: Drawn): Motion['from'] {
+  const step = targetAt(motion, drawn.at) - drawn.progress
   const how: Approach =
     step < 0 && -step < JITTER_BEHIND ? 'hold' : Math.abs(step) < EASE_WITHIN ? 'ease' : 'fade'
   return { ...drawn, approach: how }
@@ -85,7 +92,7 @@ const smooth = (share: number) => share * share * (3 - 2 * share)
 
 /** Where a trip's dot is drawn at `now`. */
 export function placeAt(motion: Motion, now: number): Placement {
-  const target = progressAt(motion.timeline, now, motion.length)
+  const target = targetAt(motion, now)
   const { from } = motion
   if (!from) return { progress: target, opacity: 1 }
   const since = now - from.at
@@ -93,9 +100,13 @@ export function placeAt(motion: Motion, now: number): Placement {
     case 'hold':
       return { progress: Math.max(from.progress, target), opacity: 1 }
     case 'ease': {
+      // The gap between the drawn dot and the new timeline closes, not the dot's own move: it
+      // keeps the new timeline's pace from the first frame rather than stopping dead as each
+      // snapshot lands and then hurrying to catch up.
       if (since >= EASE_FOR) return { progress: target, opacity: 1 }
+      const gap = from.progress - progressAt(motion.timeline, from.at, motion.length)
       const share = smooth(Math.max(since, 0) / EASE_FOR)
-      return { progress: from.progress + (target - from.progress) * share, opacity: 1 }
+      return { progress: target + gap * (1 - share), opacity: 1 }
     }
     case 'fade': {
       const half = FADE_FOR / 2

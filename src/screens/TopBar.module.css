@@ -20,3 +20,12 @@
 .filters {
   column-gap: var(--perron-space-100);
 }
+
+/* A filter chip's place while the timetable loads: a chip's height and pill shape, about as wide
+   as "Metro" and its count. */
+.chipHeld {
+  flex: none;
+  inline-size: calc(var(--perron-size-control-height-sm) * 2.5);
+  block-size: var(--perron-size-control-height-sm);
+  border-radius: var(--perron-radius-full);
+}

@@ -82,18 +82,34 @@ export interface FlightStore {
   fly(key: string): void
   /** Hears each flight asked for, by its trip's key; returns the function that stops it. */
   subscribe(onFlight: (key: string) => void): () => void
+  /** Forgets a flight still waiting for a map, as a page that starts afresh does. */
+  clear(): void
 }
 
-/** Flights asked for, heard by the map that flies them (BaseMap.tsx); none kept for later. */
+/**
+ * Flights asked for, heard by the map that flies them (BaseMap.tsx). One asked for before any map
+ * listens, as a link's can be now that the page's data lands before the map's chunk has loaded, is
+ * kept, the latest only, and flown once the map listens; none is kept once a map has heard it.
+ */
 export function flightStore(): FlightStore {
   const listeners = new Set<(key: string) => void>()
+  let waiting: string | undefined
   return {
     fly(key) {
+      if (listeners.size === 0) waiting = key
       for (const listener of listeners) listener(key)
     },
     subscribe(onFlight) {
       listeners.add(onFlight)
+      if (waiting !== undefined) {
+        const key = waiting
+        waiting = undefined
+        onFlight(key)
+      }
       return () => listeners.delete(onFlight)
+    },
+    clear() {
+      waiting = undefined
     },
   }
 }
@@ -177,8 +193,18 @@ export function flyOnto(
 ): void {
   const { place } = aim(map, area, point, floating, Math.max(map.getZoom(), FIT_ZOOM))
   follow.stop()
-  map.flyTo({ center: place.centre, zoom: place.zoom })
+  map.flyTo({ center: place.centre, zoom: place.zoom, ...FLIGHT })
 }
+
+/**
+ * How a flight across the map moves: a third quicker than MapLibre's own pace, so a hop across the
+ * city holds the rider's map for less time. No `maxDuration`: with one, the e2e flight that a
+ * snapshot moves mid-air left its ring off the screen.
+ */
+export const FLIGHT = { speed: 1.6 } as const
+
+/** Fast out, settling gently into place: a strong ease-out for the camera's small corrections. */
+export const easeOut = (t: number) => 1 - (1 - t) ** 3
 
 /** The part of MapLibre's map a flight to a trip moves, reads and listens to. */
 export type FlightCamera = FlightMap &
@@ -200,7 +226,7 @@ export interface FlightDeps {
 const SETTLE = Math.max(EASE_FOR, FADE_FOR)
 
 /** How long a re-aim eases, in ms. */
-const REAIM_FOR = 600
+const REAIM_FOR = 400
 
 /** The most re-aims one flight makes, so a dot that keeps moving never holds the camera. */
 const REAIMS = 3
@@ -279,7 +305,9 @@ export function flyToTrip(
     const { padding, place } = aim(map, size, at, floating(), map.getZoom())
     if (inRoom(map.project(at), size, padding) || reaims >= REAIMS) return end()
     reaims++
-    own(() => map.easeTo({ center: place.centre, zoom: place.zoom, duration: REAIM_FOR }))
+    own(() =>
+      map.easeTo({ center: place.centre, zoom: place.zoom, duration: REAIM_FOR, easing: easeOut }),
+    )
   }
   // A move the flight didn't start, such as an arrow key's pan, takes the map from it.
   function onMoveStart() {
