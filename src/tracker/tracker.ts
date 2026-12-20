@@ -5,9 +5,8 @@
 // join the answer to the timetable and the stored
 // history, run the domain rules for every trip on the map, store the snapshot and the history,
 // and return the snapshot. A failed or empty call keeps every trip's history, so trips age by the
-// clock. The stop and trip answers are answers.ts's, from the stored snapshot, or an on-demand
-// call's (`stop-board.ts`, `trip-detail.ts`); a trip's detail can correct the join
-// (`corrections.ts`), which the next run and every stop's board read.
+// clock. The stop and trip answers are answers.ts's, from the timetable and the stored snapshot
+// (`stop-board.ts`), whatever the source: they never call Rejseplanen.
 import 'server-only'
 import { Clock, Context, Effect, Layer, Result } from 'effect'
 import { feedFresh, updatesContext } from '../domain/data-state.ts'
@@ -18,16 +17,14 @@ import { serviceDayStart } from '../timetable/time.ts'
 import {
   findStop,
   plannedTrip,
-  serviceDaysAhead,
+  tripDetailOf,
+  tripsByKey,
   type StopArrivals,
   type StopDepartures,
   type TripDetail,
 } from './answers.ts'
 import { MIN_CDN_SECONDS } from './caching.ts'
-import { onDemand, type OnDemand } from './on-demand.ts'
 import { stopAnswer, stopArrivalsAnswer } from './stop-board.ts'
-import { tripAnswer } from './trip-detail.ts'
-import { correctionsIn } from './corrections.ts'
 import {
   buildTrips,
   expectedUnderway,
@@ -137,9 +134,6 @@ const QUOTA_SECONDS = 32 * 86_400
 const latest = (a: number | undefined, b: number | undefined) =>
   a === undefined ? b : b === undefined ? a : Math.max(a, b)
 
-/** Asks for nothing: the timetable source's opened stops and trips answer from the timetable. */
-const neverAsk: OnDemand = () => Effect.succeed({})
-
 export const layer: Layer.Layer<
   Tracker,
   never,
@@ -168,7 +162,6 @@ export const layer: Layer.Layer<
     const storedHistory = store
       .get(key('history'))
       .pipe(Effect.map((value) => value as History | undefined))
-    const corrections = correctionsIn(store, key)
     const storedDisruptions = store
       .get(key('disruptions'))
       .pipe(Effect.map((value) => value as DisruptionList | undefined))
@@ -224,7 +217,6 @@ export const layer: Layer.Layer<
           now,
           answer: outcome.answer,
           history: yield* storedHistory,
-          corrections: yield* corrections.read(timetable.serviceDaysAt(now)),
           updates: joined.trips,
           context: {
             health: api,
@@ -422,21 +414,6 @@ export const layer: Layer.Layer<
       return snapshot
     })
 
-    /** The on-demand calls opened stops and trips make, cached and limited in the store. */
-    const ask = calling
-      ? onDemand({
-          store,
-          key,
-          pace: paceAt,
-          failed: (error, pace) => noteFailure(error, pace, 'On-demand call'),
-        })
-      : neverAsk
-
-    // A board's rows join as the run's journeys do, corrections and all.
-    const correctionsNow = Clock.currentTimeMillis.pipe(
-      Effect.flatMap((now) => corrections.read(serviceDaysAhead(timetable, now))),
-    )
-
     // An unknown stop or trip answers without a run.
     const getStopDepartures = (stopId: string) =>
       Effect.gen(function* () {
@@ -445,49 +422,25 @@ export const layer: Layer.Layer<
         const snapshot = yield* getSnapshot
         const history = yield* storedHistory
         const list = yield* storedDisruptions
-        const board = rejseplanen.multiDepartureBoard
-        const arrivalBoard = rejseplanen.multiArrivalBoard
-        return yield* stopAnswer(
-          {
-            timetable,
-            snapshot,
-            history,
-            list,
-            ask,
-            board,
-            arrivalBoard,
-            corrections: correctionsNow,
-          },
-          found,
-        )
+        return yield* stopAnswer({ timetable, snapshot, history, list }, found)
       })
 
-    // From the stop's arrival board, under its own cache beside the departure board's.
     const getStopArrivals = (stopId: string) =>
       Effect.gen(function* () {
         const found = findStop(timetable, stopId)
         if (!found) return undefined
         const snapshot = yield* getSnapshot
         const list = yield* storedDisruptions
-        const arrivalBoard = rejseplanen.multiArrivalBoard
-        return yield* stopArrivalsAnswer(
-          { timetable, snapshot, list, ask, arrivalBoard, corrections: correctionsNow },
-          found,
-        )
+        return stopArrivalsAnswer({ timetable, snapshot, list }, found)
       })
-
-    /** A trip's journey reference, from the history, once an answer has carried it. */
-    const refOf = (tripKey: string) =>
-      storedHistory.pipe(Effect.map((history) => history?.[tripKey]?.ref))
 
     const getTripDetail = (tripKey: string) =>
       Effect.gen(function* () {
         const now = yield* Clock.currentTimeMillis
-        if (!plannedTrip(timetable, tripKey, now)) return undefined
+        const trip = plannedTrip(timetable, tripKey, now)
+        if (!trip) return undefined
         const snapshot = yield* getSnapshot
-        const detail = rejseplanen.journeyDetail
-        const correct = corrections.keep
-        return yield* tripAnswer({ timetable, snapshot, ask, detail, refOf, correct }, tripKey)
+        return tripDetailOf(timetable, snapshot, trip, tripsByKey(snapshot).get(trip.key), now)
       })
 
     /** The disruption list, due again at the next fetch its budget level allows. */

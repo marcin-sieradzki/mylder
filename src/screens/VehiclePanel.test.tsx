@@ -17,8 +17,8 @@ import { Providers } from './Providers'
 // trip route's answers saved at the start of its second minute, 07:21:00 in Copenhagen. jsdom has
 // no server: the routes answer from those files, and a test changes one where the run shows no
 // such case, such as a delay from SIRI-ET. Each state is the one the browser's clock gives the
-// snapshot's trip. Rejseplanen's reported and computed positions, its trip details and its
-// journeys' corrections come from the weekday recording's same minute instead.
+// snapshot's trip. Rejseplanen's reported and computed positions come from the weekday
+// recording's same minute instead.
 const ON_TIMETABLE = join(process.cwd(), 'recordings', 'timetable-source')
 const WEEKDAY = join(process.cwd(), 'recordings', 'weekday')
 const read = (path: string, folder = ON_TIMETABLE): unknown =>

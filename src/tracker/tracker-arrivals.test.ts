@@ -1,6 +1,5 @@
 import { describe, expect, it } from '@effect/vitest'
 import { Effect } from 'effect'
-import { pacing } from './budget'
 import { TestClock } from 'effect/testing'
 import type { Service } from './rejseplanen/answers'
 import { callsKey } from './rejseplanen/client'
@@ -10,12 +9,9 @@ import { Store } from './store'
 import { fixtureTimetable } from './testing'
 import { Tracker } from './tracker'
 
-// A stop's arrivals (docs/screens.md, "Stop panel"; docs/live-data.md, "The budget"): the trips
-// arriving at its platforms in the next 30 minutes, from one `multiArrivalBoard` call for the
-// stop's platforms when the budget allows it, cached a minute, else from the timetable plus the
-// snapshot's delays, on the weekday recording from 07:20 in Copenhagen on Tuesday 2026-06-16. The
-// recording keeps one stop's arrival board, København Syd St.'s, asked at 07:22; any other stop's
-// call fails, as an unknown call to Rejseplanen does.
+// A stop's arrivals (docs/screens.md, "Stop panel"): the trips arriving at its platforms in the
+// next 30 minutes, from the timetable plus the snapshot's delays, on the weekday recording from
+// 07:20 in Copenhagen on Tuesday 2026-06-16, which asks Rejseplanen for positions and nothing else.
 const timetable = await fixtureTimetable()
 const recording = readSource('recording:weekday')
 const prefix = keyPrefixOf(recording)
@@ -49,7 +45,7 @@ const callsTo = (service: Service) =>
     return typeof calls === 'number' ? calls : 0
   })
 
-/** København Syd St., whose arrival board the recording keeps, asked at 07:22. */
+/** København Syd St., where trains arrive in the next half hour. */
 const KOBENHAVN_SYD = '8600783'
 
 /** Nørreport St., where buses and S-tog arrive in the next half hour. */
@@ -252,98 +248,31 @@ describe('the trips arriving at a stop', () => {
   )
 })
 
-describe('a stop’s arrivals from its arrival board', () => {
-  it.effect(
-    'makes one multiArrivalBoard call for the stop, and gives its expected times and tracks',
-    () =>
-      Effect.gen(function* () {
-        yield* playTo(22)
-        const answer = (yield* arrivalsAt(KOBENHAVN_SYD))!
-        expect(answer.source).toEqual({ kind: 'rejseplanen', at: at(7, 22) })
-        expect(yield* callsTo('multiArrivalBoard')).toBe(1)
-        expect(answer.arrivals.length).toBeGreaterThan(0)
-        // The simulation gives trains a made-up track, and an expected time with their prognosis.
-        const trains = answer.arrivals.filter((row) => ['s-tog', 'train'].includes(row.mode))
-        expect(trains.length).toBeGreaterThan(0)
-        for (const row of trains) {
-          expect(row.track).toMatch(/^[1-8]$/)
-          expect(row.expected).toBeDefined()
-          expect(row.origin).not.toBe('København Syd St.')
-        }
-        // Due again when the board's minute runs out, if the snapshot isn't due sooner.
-        expect(answer.nextDue).toBeLessThanOrEqual(at(7, 23))
-      }).pipe(Effect.provide(onTheRecording)),
-  )
-
-  it.effect('makes no second call when the stop’s Arrivals open again within the minute', () =>
+describe('a stop’s arrivals, on a source that asks Rejseplanen for positions', () => {
+  it.effect('make no call', () =>
     Effect.gen(function* () {
       yield* playTo(22)
-      yield* arrivalsAt(KOBENHAVN_SYD)
-      yield* TestClock.adjust('30 seconds')
-      const again = (yield* arrivalsAt(KOBENHAVN_SYD))!
-      expect(again.source).toEqual({ kind: 'rejseplanen', at: at(7, 22) })
-      expect(yield* callsTo('multiArrivalBoard')).toBe(1)
-    }).pipe(Effect.provide(onTheRecording)),
-  )
-
-  it.effect('keeps the arrival board’s cache apart from the departure board’s', () =>
-    Effect.gen(function* () {
-      yield* playTo(22)
-      const departures = (yield* (yield* Tracker).getStopDepartures(KOBENHAVN_SYD))!
-      expect(departures.source.kind).toBe('rejseplanen')
-      // Departures alone spend no arrival call.
+      const answer = (yield* arrivalsAt(KOBENHAVN_SYD))!
+      expect(answer.source).toEqual({ kind: 'timetable' })
+      expect(answer.arrivals.length).toBeGreaterThan(0)
       expect(yield* callsTo('multiArrivalBoard')).toBe(0)
-      expect(yield* callsTo('multiDepartureBoard')).toBe(1)
-      expect((yield* arrivalsAt(KOBENHAVN_SYD))!.source.kind).toBe('rejseplanen')
-      expect(yield* callsTo('multiArrivalBoard')).toBe(1)
-      expect(yield* callsTo('multiDepartureBoard')).toBe(1)
+      expect(yield* callsTo('multiDepartureBoard')).toBe(0)
     }).pipe(Effect.provide(onTheRecording)),
   )
 
-  it.effect(
-    'answers from the timetable with the snapshot’s states when on-demand calls are stopped',
-    () =>
-      Effect.gen(function* () {
-        yield* playTo(22)
-        // 50 calls under the line: normal, but inside the cushion of 100.
-        const { line } = pacing({ calls: 0, now: at(7, 22), timezone: 'Europe/Copenhagen' })
-        yield* (yield* Store).set(callsKey(prefix, '2026-06'), Math.ceil(line) - 50)
-        const answer = (yield* arrivalsAt(NORREPORT))!
-        expect(answer.source).toEqual({ kind: 'timetable' })
-        expect(yield* callsTo('multiArrivalBoard')).toBe(0)
-        const { trips } = yield* (yield* Tracker).getSnapshot
-        expect(answer.arrivals.length).toBeGreaterThan(0)
-        for (const row of answer.arrivals) {
-          const trip = trips.find((each) => each.key === row.trip)
-          expect(row.state).toBe(trip?.state ?? 'timetable-only')
-        }
-      }).pipe(Effect.provide(onTheRecording)),
-  )
-
-  it.effect('answers from the timetable when the call fails', () =>
+  it.effect('carry the snapshot’s delays and states', () =>
     Effect.gen(function* () {
-      yield* playTo(21)
-      // The recording has no arrival board for Nørreport St.: Rejseplanen refuses the call.
+      yield* playTo(22)
       const answer = (yield* arrivalsAt(NORREPORT))!
       expect(answer.source).toEqual({ kind: 'timetable' })
-      expect(yield* callsTo('multiArrivalBoard')).toBe(1)
-      expect(answer.arrivals[0]).toMatchObject({
-        line: 'E',
-        origin: 'Holte St.',
-        scheduled: at(7, 27),
-        state: 'timetable-only',
-      })
-      expect(answer.arrivals[0].expected).toBeUndefined()
-    }).pipe(Effect.provide(onTheRecording)),
-  )
-
-  it.effect('makes no call at a stop where only the Metro arrives', () =>
-    Effect.gen(function* () {
-      yield* playTo(21)
-      const answer = (yield* arrivalsAt(BELLA_CENTER))!
-      expect(answer.intervals.map(({ line }) => line)).toEqual(['M1'])
-      expect(answer.source).toEqual({ kind: 'timetable' })
-      expect(yield* callsTo('multiArrivalBoard')).toBe(0)
+      const { trips } = yield* (yield* Tracker).getSnapshot
+      const late = answer.arrivals.filter((row) => row.expected !== undefined)
+      expect(late.length).toBeGreaterThan(0)
+      for (const row of late) {
+        const trip = trips.find((each) => each.key === row.trip)!
+        expect(row.expected! - row.scheduled).toBe(trip.delay! * 1000)
+        expect(row.state).toBe(trip.state)
+      }
     }).pipe(Effect.provide(onTheRecording)),
   )
 })

@@ -3,8 +3,7 @@
 // A trip stands at a call between its shown arrival and its shown departure there, the times its
 // data state shows (docs/data-states.md); at its first stop from 5 minutes before it leaves, as a
 // Waiting trip; and at its last for 2 minutes after its shown arrival, since no source says when it
-// leaves the platform. Where the stop's departure board is in hand, its expected times and tracks
-// win over the snapshot's. The Metro is left out, so 20-second stops don't flicker in and out, and
+// leaves the platform. The Metro is left out, so 20-second stops don't flicker in and out, and
 // so is a cancelled trip or call. Soonest shown departure first.
 import 'server-only'
 import type { DataState } from '../domain/data-state.ts'
@@ -26,11 +25,11 @@ export interface StandingTrip {
   readonly colour: string
   readonly headsign: string
   readonly platform: string
-  /** The platform's track or stand, when the stop's board gives one. */
+  /** The platform's track or stand, as the departure rows' field; no answer sets it now. */
   readonly track?: string
   /**
-   * Its departure here, timetabled, and expected where the board or the snapshot's delay gives
-   * one, as a departure row takes them; none for a trip that ends here.
+   * Its departure here, timetabled, and expected where the snapshot's delay gives one, as a
+   * departure row takes them; none for a trip that ends here.
    */
   readonly scheduled?: number
   readonly expected?: number
@@ -41,36 +40,12 @@ export interface StandingTrip {
   readonly state: DataState
 }
 
-/** What a stop's departure board says of one of its departures, joined to its trip's call. */
-export interface BoardCall {
-  readonly expected?: number
-  readonly track?: string
-  readonly cancelled?: true
-  /** The trip's state once the board's realtime is counted. */
-  readonly state: DataState
-}
-
-/** A call's key among a stop's calls: its trip's key and the call's index. */
-export const callKey = (trip: PlannedTrip, index: number) => `${trip.key} ${index}`
-
-/** The trip's times at one call, expected and timetabled, from the board or the snapshot. */
+/** The trip's times at one call, expected and timetabled. */
 interface CallTimes {
   readonly arrival: number
   readonly departure: number
   readonly expectedArrival?: number
   readonly expectedDeparture?: number
-}
-
-/**
- * A call's times as the board gives them: its expected departure, and the arrival late by as
- * much, never after it.
- */
-function fromBoard(trip: PlannedTrip, index: number, board: BoardCall): CallTimes {
-  const { arrival, departure } = trip.calls[index]
-  const { expected } = board
-  if (expected === undefined) return { arrival, departure }
-  const expectedArrival = Math.min(arrival + (expected - departure), expected)
-  return { arrival, departure, expectedArrival, expectedDeparture: expected }
 }
 
 /** A call's times as the trip's expected calls give them, when anything known times them. */
@@ -90,8 +65,6 @@ function fromExpected(trip: PlannedTrip, index: number, expectedTrip: ExpectedTr
 export interface StandingInput {
   /** The moment they stand at: the clock's, which may run past the snapshot's. */
   readonly now: number
-  /** The stop's departure board's word on its calls, by `callKey`, when the board is in hand. */
-  readonly board?: ReadonlyMap<string, BoardCall>
   /**
    * What the tracker remembers of each trip, which keeps the delay, steps and cancellations of one
    * not yet drawn, or of one that has arrived at its last stop and left the map while it stands
@@ -110,7 +83,7 @@ export function standingAt(
   timetable: Timetable,
   snapshot: SnapshotDelays,
   stopIndex: number,
-  { now, board, history }: StandingInput,
+  { now, history }: StandingInput,
 ): StandingTrip[] {
   const { platforms } = timetable.stops
   const onMap = new Map(snapshot.trips.map((trip) => [trip.key, trip]))
@@ -133,11 +106,9 @@ export function standingAt(
         // Timed by SIRI-ET's steps where it has them, as the map moves it.
         expected ??= expectedTrip(trip.calls, live ?? history?.[trip.key])
         if (expected.skips(index)) return
-        const word = index < last ? board?.get(callKey(trip, index)) : undefined
-        if (word?.cancelled) return
-        const times = word ? fromBoard(trip, index, word) : fromExpected(trip, index, expected)
+        const times = fromExpected(trip, index, expected)
         const off = expected.expected ? 'estimated' : 'timetable-only'
-        const state = word?.state ?? live?.state ?? off
+        const state = live?.state ?? off
         const arrives = followsExpected(state)
           ? (times.expectedArrival ?? times.arrival)
           : times.arrival
@@ -158,7 +129,6 @@ export function standingAt(
             colour,
             headsign: trip.headsign,
             platform: platforms[call.platform].id,
-            ...(word?.track === undefined ? {} : { track: word.track }),
             ...(index === last
               ? { ends: true as const }
               : {

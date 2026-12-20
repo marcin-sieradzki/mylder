@@ -1,17 +1,12 @@
 import { describe, expect, it } from '@effect/vitest'
 import { Effect, References } from 'effect'
 import { TestClock } from 'effect/testing'
-import { clockMoment, clockTime } from '../timetable/time'
 import { departuresAt, findStop, stopDeparturesFrom, type SnapshotDelays } from './answers'
-import { pacing } from './budget'
 import type { History } from './build'
-import * as Http from './http'
-import type { DepartureBoardAnswer } from './rejseplanen/answers'
 import { callsKey } from './rejseplanen/client'
 import { keyPrefixOf, timetableDirOf, trackerLayer } from './runtime'
 import type { SnapshotTrip } from './snapshot'
 import { readSource } from './source'
-import { simulatedClient } from './simulation/layer'
 import { Store } from './store'
 import type { PlannedTrip } from '../timetable/trips'
 import { fixtureTimetable } from './testing'
@@ -23,16 +18,12 @@ import { stoppedCpu } from './report'
 
 // The trips standing at a stop's platforms now (docs/screens.md, "Stop panel"), worked out from
 // the stop's calls in the timetable and the snapshot, on the weekday recording from 07:20 in
-// Copenhagen on Tuesday 2026-06-16. The recording's one departure board is København Syd St.'s,
-// asked at 07:22, so every other stop there answers from the timetable plus the snapshot's
-// delays; a board in hand elsewhere is the simulation's, and an order the fixture never shows is
-// a snapshot made by hand.
+// Copenhagen on Tuesday 2026-06-16, every stop from the timetable plus the snapshot's delays; an
+// order the fixture never shows is a snapshot made by hand.
 const timetable = await fixtureTimetable()
 const recording = readSource('recording:weekday')
 
 const onTheRecording = trackerLayer({ timetable, source: recording, positionMode: 'CALC_REPORT' })
-
-const ZONE = 'Europe/Copenhagen'
 
 /** A moment on the recording's day, by its Copenhagen clock time. */
 const at = (hours: number, minutes: number, seconds = 0) =>
@@ -56,9 +47,6 @@ const A_0707 = 's-tog.A.0bc307e3eb.20260616.0707'
 
 /** København Syd St., where the RE to Næstved stands from 07:22 to 07:23 on the recording. */
 const KOBENHAVN_SYD = '8600783'
-
-/** Nørreport St., which the recording has no board for. */
-const NORREPORT = '27532'
 
 /** Bella Center St., where M1 stands from 07:22 to 07:23; Vestamager St., where it ends at 07:26. */
 const BELLA_CENTER = '8603313'
@@ -98,22 +86,15 @@ describe('the trips standing at a stop', () => {
     }).pipe(Effect.provide(onTheRecording)),
   )
 
-  it.effect('shows the track of the train standing at the stop the recording has a board for', () =>
+  it.effect('stands the RE at København Syd St. by the snapshot, with no track', () =>
     Effect.gen(function* () {
       yield* TestClock.setTime(at(7, 22, 30))
-      const tracker = yield* Tracker
-      const answer = (yield* tracker.getStopDepartures(KOBENHAVN_SYD))!
-      expect(answer.source.kind).toBe('rejseplanen')
+      const answer = (yield* (yield* Tracker).getStopDepartures(KOBENHAVN_SYD))!
+      expect(answer.source).toEqual({ kind: 'timetable' })
       expect(answer.standing).toEqual([
-        expect.objectContaining({
-          line: 'RE',
-          headsign: 'Næstved St.',
-          track: expect.stringMatching(/^[1-8]$/),
-          departs: at(7, 23),
-        }),
+        expect.objectContaining({ line: 'RE', headsign: 'Næstved St.', departs: at(7, 23) }),
       ])
-      // Any other stop has no board on the recording, and answers from the timetable.
-      expect((yield* tracker.getStopDepartures(NORREPORT))!.source).toEqual({ kind: 'timetable' })
+      expect(answer.standing[0]).not.toHaveProperty('track')
     }).pipe(Effect.provide(onTheRecording)),
   )
 
@@ -250,82 +231,21 @@ const callsTo = (service: 'multiDepartureBoard' | 'journeyDetail') =>
     return typeof calls === 'number' ? calls : 0
   })
 
-/**
- * The simulated Rejseplanen, its departure boards putting the S-tog to Køge 90 s behind the
- * timetable at track 5, where its positions have it a minute late.
- */
-const boardSaysOtherwise = (() => {
-  const simulation = simulatedClient({ timetable })
-  return Http.layer(
-    Http.client((request, url) =>
-      Effect.gen(function* () {
-        const response = yield* simulation.execute(request)
-        if (!url.pathname.endsWith('multiDepartureBoard')) return response
-        const answer = (yield* response.json) as DepartureBoardAnswer
-        const Departure = answer.Departure?.map((departure) => {
-          if (departure.direction !== 'Køge St.') return departure
-          const planned = clockMoment(departure.date, departure.time, ZONE)!
-          const late = clockTime(planned + 90_000, ZONE, { seconds: true })
-          return { ...departure, rtTime: late, rtTrack: '5' }
-        })
-        return Http.json(request, 200, { ...answer, Departure })
-      }).pipe(Effect.orDie),
-    ),
-  )
-})()
-
-describe('the trips standing at a stop, with its board in hand', () => {
-  const onTheSimulation = (http?: typeof boardSaysOtherwise) =>
-    trackerLayer({
-      timetable,
-      source: simulated,
-      positionMode: 'CALC_REPORT',
-      ...(http ? { http } : {}),
-    })
-
-  it.effect('shows the board’s expected time and track over the snapshot’s', () =>
-    Effect.gen(function* () {
-      yield* TestClock.setTime(at(7, 32, 45))
-      const answer = (yield* (yield* Tracker).getStopDepartures(KOBENHAVN_H))!
-      expect(answer.source.kind).toBe('rejseplanen')
-      expect(answer.standing).toEqual([
-        expect.objectContaining({
-          line: 'E',
-          headsign: 'Køge St.',
-          track: '5',
-          scheduled: at(7, 32),
-          expected: at(7, 33, 30),
-          departs: at(7, 33, 30),
-          state: 'estimated',
-        }),
-      ])
-    }).pipe(Effect.provide(onTheSimulation(boardSaysOtherwise))),
-  )
-
-  it.effect('spends no call of its own beside the stop’s one board call', () =>
+describe('the trips standing at a stop, on a source that asks Rejseplanen for positions', () => {
+  it.effect('stand by the snapshot’s times, and spend no call', () =>
     Effect.gen(function* () {
       yield* TestClock.setTime(at(7, 32, 30))
-      const answer = (yield* (yield* Tracker).getStopDepartures(KOBENHAVN_H))!
-      expect(answer.standing.map(({ line, track }) => [line, track])).toEqual([['E', '8']])
-      expect(yield* callsTo('multiDepartureBoard')).toBe(1)
-      expect(yield* callsTo('journeyDetail')).toBe(0)
-    }).pipe(Effect.provide(onTheSimulation())),
-  )
-
-  it.effect('is there when on-demand calls are stopped, and spends none', () =>
-    Effect.gen(function* () {
-      yield* TestClock.setTime(at(7, 32, 30))
-      // 50 calls under the line: normal, but inside the cushion of 100, so no on-demand calls.
-      const pace = pacing({ calls: 0, now: at(7, 32, 30), timezone: ZONE })
-      yield* (yield* Store).set(callsKey(prefix, '2026-06'), Math.ceil(pace.line) - 50)
       const answer = (yield* (yield* Tracker).getStopDepartures(KOBENHAVN_H))!
       expect(answer.source).toEqual({ kind: 'timetable' })
       expect(answer.standing.map(({ line, departs }) => [line, departs])).toEqual([
         ['A', at(7, 33)],
       ])
+      expect(answer.standing[0]).not.toHaveProperty('track')
       expect(yield* callsTo('multiDepartureBoard')).toBe(0)
       expect(yield* callsTo('journeyDetail')).toBe(0)
-    }).pipe(Effect.provide(onTheSimulation())),
+    }).pipe(
+      Effect.provide(trackerLayer({ timetable, source: simulated, positionMode: 'CALC_REPORT' })),
+    ),
   )
 })
 
