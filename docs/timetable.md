@@ -4,15 +4,15 @@ Mylder's realtime comes from Rejseplanen API 2.0 alone, on a budget of about one
 
 ## Why there is one
 
-| Use                                                       | Could the API alone do it within the budget?                                                                                         |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Draw line paths and move dots along them between polls    | No. `journeyPos` gives a point and a progress between two stops, not geometry; `journeyDetail` gives one trip's polyline per call.   |
-| Name and place stops                                      | No. Stop lookups cost a call each.                                                                                                   |
-| Show Timetable only trips, including the Metro            | No. `CALC` mode would place them for a call a minute, which the position poll already spends, and a computed position is never Live. |
-| Show Waiting trips from 5 min before departure            | No. No call reports a trip that hasn't started.                                                                                      |
-| Fill a stop's departures without a call                   | No. `multiDepartureBoard` costs a call per opening; the timetable plus the snapshot's delay costs nothing.                           |
-| Give the Metro its "every 3 min" text                     | No. Worked out from the planned times for that hour.                                                                                 |
-| Keep a stable key for a trip across polls and deployments | No. The API's `ZI@DA` is stable for a day; Mylder's key is built from the timetable.                                                 |
+| Use                                                       | Could the API alone do it within the budget?                                                                                       |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Draw line paths and move dots along them between polls    | No. `journeyPos` gives a point and a progress between two stops, not geometry; `journeyDetail` gives one trip's polyline per call. |
+| Name and place stops                                      | No. Stop lookups cost a call each.                                                                                                 |
+| Show Timetable only trips, including the Metro            | No. `CALC` mode would place them for a call a minute, which the position poll already spends.                                      |
+| Show Waiting trips from 5 min before departure            | No. No call reports a trip that hasn't started.                                                                                    |
+| Fill a stop's departures without a call                   | No. `multiDepartureBoard` costs a call per opening; the timetable plus the snapshot's delay costs nothing.                         |
+| Give the Metro its "every 3 min" text                     | No. Worked out from the planned times for that hour.                                                                               |
+| Keep a stable key for a trip across polls and deployments | No. The API's `ZI@DA` is stable for a day; Mylder's key is built from the timetable.                                               |
 
 So Mylder has a timetable. It is read-only data, prepared outside the app.
 

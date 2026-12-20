@@ -1,11 +1,11 @@
 # Vehicle detail
 
-A panel for one trip: line badge and destination, its data state with one line of explanation, delay, last seen and next stop, where it is, its next stops, Follow and Show whole line, and a source line. It is kept in the address as `?trip=<key>`.
+A panel for one trip: line badge and destination, its data state with one line of explanation, delay and next stop, where it is, its next stops, Follow and Show whole line, and a source line. It is kept in the address as `?trip=<key>`.
 
 ## Sub-features
 
 - `trip-open` opens from a dot, a Vehicles list row, a standing trip's card in a stop's panel, or a shared link.
-- `trip-facts` shows state, delay, last seen, next stop and the next stops.
+- `trip-facts` shows state, delay, next stop and the next stops; no Last seen, since no vehicle reports its position.
 - `trip-follow` keeps the camera on the dot, at the map's tilt and heading, until the rider pans, the panel closes or the trip reaches its last stop, or a press on the Latest now pill or a row of the Latest right now panel flies the map to a trip (`latest-spotlight` in [`latest-right-now.md`](./latest-right-now.md)).
 - `trip-line` fits the whole line clear of the top bar, the notices and the legend, at the map's tilt and heading, and raises the highlight chip.
 - `trip-close` closes with Esc or the close button and drops `?trip=`.
@@ -27,7 +27,7 @@ Preconditions:
 
 - **From the list.** `page.goto('/en')`, `page.getByRole('dialog', { name: 'Overview' }).getByRole('tab', { name: /^Vehicles/ }).click()`, then the first row's link in `getByRole('table', { name: 'Vehicles' })`. A dialog named `/ to <destination>/` opens and the address has `?trip=`.
 - **From a dot.** Centre the map on a trip's `position` from `/api/snapshot` with `?map=15.00/<lat>/<lon>` and tap the middle until the dialog named `/to <headsign>/` is visible.
-- **Facts.** The panel shows the mode, the state word, `Delay`, `Last seen`, `Next stop`, and `getByRole('list', { name: 'Stops' })`; its source line reads `Timetable and Rejseplanen's delays · updated <time>` for a trip with an update and `Timetable · placed <time>` for one without.
+- **Facts.** The panel shows the mode, the state word, `Delay`, `Next stop` (no `Last seen`), and `getByRole('list', { name: 'Stops' })`; its source line reads `Timetable and Rejseplanen's delays · updated <time>` for a trip with an update and `Timetable · placed <time>` for one without.
 - **Follow and line.** `panel.getByRole('button', { name: 'Follow' })`; `panel.getByRole('button', { name: 'Show whole line' })` raises `page.getByRole('button', { name: /^Showing: line .* · Clear$/ })`, whose click takes it down.
 - **Follow and line, tilted.** Open `/en?map=14.00/<lat>/<lon>/-30.0/50.0&trip=<key>` on a trip's `position` from `/api/snapshot`. After Follow, hovering the viewport's middle shows the trip's card for seconds while `[data-vehicles]` keeps `data-tilt="50"` and `data-heading="-30"`. After Show whole line, once the address's zoom has dropped, it still ends `/-30.0/50.0`, and the screenshot shows the whole line between the top bar's chip and the legend, clear of the sheet and the panel.
 - **Close.** `page.keyboard.press('Escape')`; the panel is hidden and `?trip=` gone.
