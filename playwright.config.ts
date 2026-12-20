@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 import {
   API_RECORDING,
+  API_URL,
   CROWDED,
   CROWDED_PORT,
   DEFAULT_PORT,
@@ -71,7 +72,9 @@ export default defineConfig({
     },
     {
       command: `npm start -- --port ${E2E_PORTS.weekday}`,
-      port: E2E_PORTS.weekday,
+      // Ready once its first run is made, so the first journey that opens it meets the recording's
+      // disruption messages, not the first request's run on the timetable alone.
+      url: `${API_URL}/api/snapshot`,
       env: {
         MYLDER_SOURCE: `recording:${API_RECORDING}`,
         MYLDER_AIRCRAFT_SOURCE: `recording:${API_RECORDING}`,
