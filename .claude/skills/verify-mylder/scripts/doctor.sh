@@ -28,7 +28,7 @@ recording=$(cat "$dir/recording" 2>/dev/null || echo updates:siri-et)
 # The timetable source runs at the real time and never runs out; on a saved folder it runs on
 # from the folder's moment, through its service day, as at the real time. The snapshot, not the
 # launch's argument, says which source answers: a checkout older than the timetable default runs
-# the simulation with MYLDER_SOURCE unset.
+# another source with MYLDER_SOURCE unset.
 if [ "${recording%%:*}" = timetable ]; then
   echo "$body" | grep -q '"source":{"kind":"timetable"}' ||
     fail "launched as $recording, but the snapshot's source is $(echo "$body" | grep -o '"source":{[^}]*}'); this checkout predates the timetable source or its default"
@@ -54,9 +54,4 @@ if [ "${recording#updates:}" != "$recording" ]; then
   echo "healthy: http://localhost:$port/en, commit $(git rev-parse --short HEAD), the timetable source with SIRI-ET's updates from recordings/${recording#updates:}, minute $((age / 60))"
   exit 0
 fi
-minutes=$(ls "recordings/$recording/snapshots" | wc -l | tr -d ' ')
-age=$(($(date +%s) - $(cat "$dir/started")))
-if [ "$age" -gt $(((minutes - 1) * 60)) ]; then
-  fail "the server has run ${age} s; the $recording recording holds $minutes minutes, after which it repeats its last answer. Clean up and relaunch with VERIFY_SKIP_BUILD=1"
-fi
-echo "healthy: http://localhost:$port/en, commit $(git rev-parse --short HEAD), $recording recording minute $((age / 60)) of $minutes"
+fail "launched as $recording, which is not timetable, timetable:<folder> or updates:<folder>"
