@@ -5,12 +5,7 @@
 // drawn. Times are on the server's clock, in milliseconds since the epoch; distances are metres
 // along the pattern's path.
 import 'client-only'
-import {
-  progressAt,
-  timelineFrom,
-  type MeasuredPath,
-  type Timeline,
-} from '../domain/trip-motion.ts'
+import { progressAt, type MeasuredPath, type Timeline } from '../domain/trip-motion.ts'
 import type { SnapshotTrip } from '../tracker/index.ts'
 
 /** A new target this near the drawn dot, along the path, is eased to rather than jumped to. */
@@ -52,10 +47,32 @@ export interface Placement {
   readonly opacity: number
 }
 
-/** A trip's timeline from a snapshot fetched at `fetched`, along its pattern's `path`. */
+/**
+ * How far a snapshot's progress can lie past the point it stands for: the snapshot gives it in
+ * whole metres, so a trip standing at a stop can be up to half a metre past it.
+ */
+const ROUNDED = 1
+
+/**
+ * A trip's timeline from a snapshot fetched at `fetched`, along its pattern's `path`: at each next
+ * call's stop from its arrival to its departure. A stop the snapshot's rounded progress lies just
+ * past is still ahead of it, so a trip standing there stays until it leaves.
+ */
 function timelineOf(trip: SnapshotTrip, fetched: number, path: MeasuredPath): Timeline {
-  const calls = trip.next.map((call) => ({ time: call.time, progress: path.stops[call.index] }))
-  return timelineFrom(calls, { time: fetched, progress: trip.progress })
+  const start = { time: fetched, progress: trip.progress }
+  const calls = trip.next.flatMap(({ index, arrival, time }) => {
+    const progress = path.stops[index]
+    return arrival === undefined
+      ? [{ time, progress }]
+      : [
+          { time: arrival, progress },
+          { time, progress },
+        ]
+  })
+  const ahead = calls
+    .filter((call) => call.time > fetched && call.progress >= start.progress - ROUNDED)
+    .map((call) => ({ ...call, progress: Math.max(call.progress, start.progress) }))
+  return [start, ...ahead]
 }
 
 /**

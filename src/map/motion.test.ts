@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { readNetwork } from '../timetable/network.ts'
@@ -60,11 +60,13 @@ describe('where a dot is drawn between polls', () => {
   })
 
   it('holds a Waiting trip at its first stop until it leaves', () => {
-    // The 991 waits at its first stop (0 m) until 300 s, then runs 2,724 m to its next by 1,680 s.
+    // The 991 waits at its first stop (0 m) until 300 s, then runs 2,724 m to its next, arriving
+    // at 1,320 s and standing there until 1,680 s.
     const waiting = motion(WAITING)
     expect(progressAt(waiting, s(0))).toBe(0)
     expect(progressAt(waiting, s(299))).toBe(0)
-    expect(progressAt(waiting, s(990))).toBe(1362)
+    expect(progressAt(waiting, s(990))).toBe(1843)
+    expect(progressAt(waiting, s(1500))).toBe(2724)
   })
 
   it('carries the last speed on past the last next call until the next snapshot', () => {
@@ -77,6 +79,83 @@ describe('where a dot is drawn between polls', () => {
     const m1 = motion(M1_LAST_LEG)
     expect(progressAt(m1, s(60))).toBe(13743)
     expect(progressAt(m1, s(600))).toBe(13743)
+  })
+})
+
+describe('a trip standing at a stop', () => {
+  // A on its own path, given a call it stands at by hand: it arrives at its stop 5 (at 60 s) and
+  // leaves it at 120 s, then reaches its stop 6 at 240 s.
+  const path = network.pathOf(tripOf(minute6, A_LIVE).pattern)
+  const at = (index: number) => path.stops[index]
+  const standing = (progress: number, arrival: number, departure: number) =>
+    motion(A_LIVE, minute6, undefined, {
+      progress,
+      next: [
+        { index: 5, stop: 'A5', arrival: s(arrival), time: s(departure) },
+        { index: 6, stop: 'A6', time: s(240) },
+      ],
+    })
+
+  it('stands at the stop from its arrival to its departure, then runs on', () => {
+    const before = at(5) - 600
+    const moving = standing(before, 60, 120)
+    expect(placeAt(moving, s(30)).progress).toBeCloseTo(at(5) - 300, 0)
+    expect(placeAt(moving, s(60)).progress).toBeCloseTo(at(5), 0)
+    expect(placeAt(moving, s(90)).progress).toBeCloseTo(at(5), 0)
+    expect(placeAt(moving, s(120)).progress).toBeCloseTo(at(5), 0)
+    expect(placeAt(moving, s(180)).progress).toBeCloseTo((at(5) + at(6)) / 2, 0)
+  })
+
+  it('stays at the stop it stands at when the snapshot rounded its progress past it', () => {
+    // Standing at stop 5 since -30 s; the snapshot carries its progress in whole metres, up to
+    // half a metre past the stop.
+    const moving = standing(at(5) + 0.5, -30, 30)
+    for (const second of [0, 10, 20, 30]) {
+      expect(Math.abs(placeAt(moving, s(second)).progress - at(5))).toBeLessThan(1)
+    }
+    expect(placeAt(moving, s(135)).progress).toBeCloseTo((at(5) + at(6)) / 2, 0)
+  })
+})
+
+describe('the timetable alone, from one snapshot to the next', () => {
+  // The timetable source's six saved minutes: no realtime, so each snapshot only carries on what
+  // the one before said, and no dot should move when it lands.
+  const folder = join(process.cwd(), 'recordings', 'timetable-source')
+  const readIn = (path: string): unknown => JSON.parse(readFileSync(join(folder, path), 'utf8'))
+  const files = readIn('timetable/manifest.json') as { files: Record<string, string> }
+  const ownNetwork = readNetwork({
+    manifest: files,
+    stops: readIn(`timetable/${files.files.stops}`),
+    patterns: readIn(`timetable/${files.files.patterns}`),
+    paths: readIn(`timetable/${files.files.paths}`),
+  })
+  const minutes = readdirSync(join(folder, 'snapshots'))
+    .toSorted()
+    .map((file) => readIn(`snapshots/${file}`) as Snapshot)
+
+  it('puts every dot where the snapshot before had it, within a metre', () => {
+    let compared = 0
+    for (const [i, landed] of minutes.slice(1).entries()) {
+      const before = minutes[i]
+      for (const trip of landed.trips) {
+        const was = before.trips.find((each) => each.key === trip.key)
+        if (!was || was.pattern !== trip.pattern || was.waiting || trip.waiting) continue
+        const path = ownNetwork.pathOf(trip.pattern)
+        const drawn = placeAt(motionOf(was, before.fetched, path), landed.fetched).progress
+        const target = placeAt(motionOf(trip, landed.fetched, path), landed.fetched).progress
+        expect({
+          trip: trip.key,
+          at: landed.fetched,
+          gap: Math.abs(target - drawn) > 1 ? Math.round(target - drawn) : 0,
+        }).toEqual({
+          trip: trip.key,
+          at: landed.fetched,
+          gap: 0,
+        })
+        compared++
+      }
+    }
+    expect(compared).toBeGreaterThan(50)
   })
 })
 

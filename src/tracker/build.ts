@@ -306,7 +306,12 @@ export function buildTrips({
       const next = placed
         .ahead(now)
         .slice(0, NEXT_CALLS)
-        .map(({ index, time }) => ({ index, stop: platforms[trip.calls[index].platform].id, time }))
+        .map(({ index, time, arrival }) => ({
+          index,
+          stop: platforms[trip.calls[index].platform].id,
+          ...(arrival === undefined ? {} : { arrival }),
+          time,
+        }))
       const delayAtNext = placed.delayAtNext(now)
       trips.push({
         key: trip.key,

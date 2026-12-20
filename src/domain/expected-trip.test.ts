@@ -270,7 +270,8 @@ describe('a trip’s expected calls', () => {
   it('lists the calls ahead, cancelled or not, at the time each is shown: the departure, the last’s arrival', () => {
     const trip = expectedTrip(planned, { steps: [[1, 120]], cancelledCalls: [1] })
     expect(trip.ahead(minutes(3))).toEqual([
-      { index: 1, time: minutes(13) },
+      // It stands at stop 1 from 12 to 13 minutes, so the call carries its arrival too.
+      { index: 1, arrival: minutes(12), time: minutes(13) },
       { index: 2, time: minutes(17) },
     ])
     expect(trip.nextCall(minutes(3))).toBe(2)
