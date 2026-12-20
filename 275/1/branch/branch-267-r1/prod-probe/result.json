@@ -1,0 +1,9 @@
+{
+  "journey": "prod-probe",
+  "pass": true,
+  "steps": [
+    "01-demo-opened: demo opened (http://localhost:4307/en)",
+    "02-about-dialog: about dialog (http://localhost:4307/en)",
+    "03-vehicles-list: vehicles list (http://localhost:4307/en?tab=vehicles)"
+  ]
+}

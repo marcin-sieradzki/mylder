@@ -1,0 +1,12 @@
+FAIL like-production: 1 steps in .verify/main-267-r1-demo/like-production/
+expect(locator).toBeVisible() failed
+
+Locator: getByRole('status').filter({ hasText: /^Planes:/ })
+Expected: visible
+Timeout: 30000ms
+Error: element(s) not found
+
+Call log:
+  - Expect "toBeVisible" getByRole('status').filter({ hasText: /^Planes:/ }) with timeout 30000ms
+  - waiting for getByRole('status').filter({ hasText: /^Planes:/ })
+

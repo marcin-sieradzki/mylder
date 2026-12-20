@@ -1,0 +1,12 @@
+FAIL estimated-delays: 2 steps in .verify/main-267-r1-demo/estimated-delays/
+expect(locator).toBeVisible() failed
+
+Locator: getByRole('banner').getByText(/^Updated 09:[0-5]\d:\d\d$/)
+Expected: visible
+Timeout: 5000ms
+Error: element(s) not found
+
+Call log:
+  - Expect "toBeVisible" getByRole('banner').getByText(/^Updated 09:[0-5]\d:\d\d$/) with timeout 5000ms
+  - waiting for getByRole('banner').getByText(/^Updated 09:[0-5]\d:\d\d$/)
+

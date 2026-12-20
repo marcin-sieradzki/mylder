@@ -1,0 +1,9 @@
+{
+  "journey": "planes-loop",
+  "pass": true,
+  "steps": [
+    "01-planes-drawn-at-start: planes drawn at start (http://localhost:4175/mylder/en)",
+    "02-planes-at-the-3-minute-mark: planes at the 3 minute mark (http://localhost:4175/mylder/en)",
+    "03-planes-still-drawn-in-the-second-pass: planes still drawn in the second pass (http://localhost:4175/mylder/en)"
+  ]
+}

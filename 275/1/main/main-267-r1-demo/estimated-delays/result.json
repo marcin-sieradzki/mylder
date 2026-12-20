@@ -1,0 +1,9 @@
+{
+  "journey": "estimated-delays",
+  "pass": false,
+  "error": "expect(locator).toBeVisible() failed\n\nLocator: getByRole('banner').getByText(/^Updated 09:[0-5]\\d:\\d\\d$/)\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByRole('banner').getByText(/^Updated 09:[0-5]\\d:\\d\\d$/) with timeout 5000ms\n  - waiting for getByRole('banner').getByText(/^Updated 09:[0-5]\\d:\\d\\d$/)\n",
+  "steps": [
+    "01-demo-map-loaded: demo map loaded (http://localhost:4175/mylder/en)",
+    "02-failure: failure (http://localhost:4175/mylder/en)"
+  ]
+}

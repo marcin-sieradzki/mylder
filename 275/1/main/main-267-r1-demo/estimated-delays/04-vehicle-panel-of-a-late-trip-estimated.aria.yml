@@ -1,0 +1,816 @@
+- main:
+  - heading "Mylder" [level=1]
+  - region "Map of Copenhagen's transit, from timetables and delays"
+- banner:
+  - link "Mylder":
+    - /url: /en
+  - time: Updated 14:50:02
+  - group "Filters":
+    - button "Bus 377" [pressed]
+    - button "Metro 38" [pressed]
+    - button "S-tog 45" [pressed]
+    - button "Train 97" [pressed]
+    - button "Light rail 14" [pressed]
+    - button "Planes 8" [pressed]
+  - navigation "Language":
+    - link "Dansk":
+      - /url: /mylder/da?map=15.00/55.69607/12.54708&trip=bus.388.99f16b96e6.20261220.1328
+  - button "About Mylder"
+  - button "Latest now 5C 7 min late at Stefansgade (Nørrebrogade)"
+  - text: 5C to Sundbyvester Plads, between Stefansgade (Nørrebrogade) and Nørrebros Runddel St. (Nørrebrogade)
+- status: "Simulated data: vehicles and times are made up from the timetable. Planes: recorded adsb.lol data."
+- list "Data states":
+  - listitem: Live
+  - listitem: Ageing
+  - listitem: Estimated
+  - listitem: Timetable only
+  - listitem: No signal
+  - listitem: Planes
+- text: Scale 100 m
+- toolbar "Map controls":
+  - button "Zoom in"
+  - button "Zoom out"
+  - separator
+  - button "Centre the map"
+  - separator
+  - button "3D view"
+  - button "Reset to north"
+  - separator
+  - button "Pause"
+- text: "Transit data:"
+- link "Rejseplanen":
+  - /url: https://www.rejseplanen.dk/
+- text: (
+- link "CC BY 4.0":
+  - /url: https://creativecommons.org/licenses/by/4.0/
+- text: ") · Aircraft:"
+- link "© adsb.lol contributors":
+  - /url: https://adsb.lol/
+- text: under the
+- link "ODbL":
+  - /url: https://opendatacommons.org/licenses/odbl/
+- text: ·
+- link "© OpenStreetMap contributors":
+  - /url: https://www.openstreetmap.org/copyright
+- text: ·
+- link "© OpenMapTiles":
+  - /url: https://openmaptiles.org/
+- text: ·
+- link "OpenFreeMap":
+  - /url: https://openfreemap.org/
+- dialog "Overview":
+  - heading "Overview" [level=2]
+  - button "Close"
+  - tablist "Overview":
+    - tab "City pulse" [selected]
+    - tab "Vehicles 644"
+    - tab "Disruptions 2"
+  - tabpanel "City pulse":
+    - group "On the move":
+      - text: On the move 571
+      - paragraph: of 644 in service
+    - group "Reported this minute":
+      - text: Reported this minute 0
+      - paragraph: vehicles that reported their position
+    - group "Average delay":
+      - text: Average delay +1.2
+      - paragraph: min, vehicles with a known delay, Metro left out
+    - list "On the map now":
+      - listitem: Live 0
+      - listitem: Ageing 0
+      - listitem: Estimated 484
+      - listitem: Timetable only 160
+      - listitem: No signal 0
+    - region "Reporting live, by mode":
+      - heading "Reporting live, by mode" [level=3]
+      - meter "Bus": Bus x
+      - paragraph: 0/377 · Movia
+      - meter "Metro": Metro x
+      - paragraph: No realtime from the Metro; placed from the timetable
+      - meter "S-tog": S-tog x
+      - paragraph: 0/45 · DSB
+      - meter "Train": Train x
+      - paragraph: 0/97 · DSB
+      - meter "Light rail": Light rail x
+      - paragraph: 0/14 · Hovedstadens Letbane
+    - status
+    - figure "Vehicles in service today Planned, from today's timetable":
+      - text: Vehicles in service today Planned, from today's timetable
+      - group "Vehicles in service today Planned, from today's timetable":
+        - list:
+          - listitem:
+            - time: 00:00
+            - text: "347"
+          - listitem:
+            - time: 00:15
+            - text: "309"
+          - listitem:
+            - time: 00:30
+            - text: "266"
+          - listitem:
+            - time: 00:45
+            - text: "219"
+          - listitem:
+            - time: 01:00
+            - text: "171"
+          - listitem:
+            - time: 01:15
+            - text: "157"
+          - listitem:
+            - time: 01:30
+            - text: "140"
+          - listitem:
+            - time: 01:45
+            - text: "127"
+          - listitem:
+            - time: 02:00
+            - text: "118"
+          - listitem:
+            - time: 02:15
+            - text: "117"
+          - listitem:
+            - time: 02:30
+            - text: "124"
+          - listitem:
+            - time: 02:45
+            - text: "122"
+          - listitem:
+            - time: 03:00
+            - text: "116"
+          - listitem:
+            - time: 03:15
+            - text: "116"
+          - listitem:
+            - time: 03:30
+            - text: "119"
+          - listitem:
+            - time: 03:45
+            - text: "113"
+          - listitem:
+            - time: 04:00
+            - text: "109"
+          - listitem:
+            - time: 04:15
+            - text: "107"
+          - listitem:
+            - time: 04:30
+            - text: "117"
+          - listitem:
+            - time: 04:45
+            - text: "115"
+          - listitem:
+            - time: 05:00
+            - text: "112"
+          - listitem:
+            - time: 05:15
+            - text: "127"
+          - listitem:
+            - time: 05:30
+            - text: "138"
+          - listitem:
+            - time: 05:45
+            - text: "154"
+          - listitem:
+            - time: 06:00
+            - text: "158"
+          - listitem:
+            - time: 06:15
+            - text: "186"
+          - listitem:
+            - time: 06:30
+            - text: "232"
+          - listitem:
+            - time: 06:45
+            - text: "244"
+          - listitem:
+            - time: 07:00
+            - text: "265"
+          - listitem:
+            - time: 07:15
+            - text: "311"
+          - listitem:
+            - time: 07:30
+            - text: "339"
+          - listitem:
+            - time: 07:45
+            - text: "349"
+          - listitem:
+            - time: 08:00
+            - text: "370"
+          - listitem:
+            - time: 08:15
+            - text: "394"
+          - listitem:
+            - time: 08:30
+            - text: "398"
+          - listitem:
+            - time: 08:45
+            - text: "411"
+          - listitem:
+            - time: 09:00
+            - text: "435"
+          - listitem:
+            - time: 09:15
+            - text: "466"
+          - listitem:
+            - time: 09:30
+            - text: "470"
+          - listitem:
+            - time: 09:45
+            - text: "479"
+          - listitem:
+            - time: 10:00
+            - text: "506"
+          - listitem:
+            - time: 10:15
+            - text: "536"
+          - listitem:
+            - time: 10:30
+            - text: "539"
+          - listitem:
+            - time: 10:45
+            - text: "549"
+          - listitem:
+            - time: 11:00
+            - text: "559"
+          - listitem:
+            - time: 11:15
+            - text: "576"
+          - listitem:
+            - time: 11:30
+            - text: "566"
+          - listitem:
+            - time: 11:45
+            - text: "570"
+          - listitem:
+            - time: 12:00
+            - text: "579"
+          - listitem:
+            - time: 12:15
+            - text: "591"
+          - listitem:
+            - time: 12:30
+            - text: "570"
+          - listitem:
+            - time: 12:45
+            - text: "580"
+          - listitem:
+            - time: 13:00
+            - text: "584"
+          - listitem:
+            - time: 13:15
+            - text: "594"
+          - listitem:
+            - time: 13:30
+            - text: "576"
+          - listitem:
+            - time: 13:45
+            - text: "581"
+          - listitem:
+            - time: 14:00
+            - text: "579"
+          - listitem:
+            - time: 14:15
+            - text: "594"
+          - listitem:
+            - time: 14:30
+            - text: "570"
+          - listitem:
+            - time: 14:45
+            - text: "581"
+          - listitem:
+            - time: 15:00
+            - text: "582"
+          - listitem:
+            - time: 15:15
+            - text: "591"
+          - listitem:
+            - time: 15:30
+            - text: "568"
+          - listitem:
+            - time: 15:45
+            - text: "579"
+          - listitem:
+            - time: 16:00
+            - text: "582"
+          - listitem:
+            - time: 16:15
+            - text: "592"
+          - listitem:
+            - time: 16:30
+            - text: "570"
+          - listitem:
+            - time: 16:45
+            - text: "578"
+          - listitem:
+            - time: 17:00
+            - text: "572"
+          - listitem:
+            - time: 17:15
+            - text: "574"
+          - listitem:
+            - time: 17:30
+            - text: "551"
+          - listitem:
+            - time: 17:45
+            - text: "557"
+          - listitem:
+            - time: 18:00
+            - text: "555"
+          - listitem:
+            - time: 18:15
+            - text: "543"
+          - listitem:
+            - time: 18:30
+            - text: "530"
+          - listitem:
+            - time: 18:45
+            - text: "514"
+          - listitem:
+            - time: 19:00
+            - text: "506"
+          - listitem:
+            - time: 19:15
+            - text: "488"
+          - listitem:
+            - time: 19:30
+            - text: "483"
+          - listitem:
+            - time: 19:45
+            - text: "473"
+          - listitem:
+            - time: 20:00
+            - text: "461"
+          - listitem:
+            - time: 20:15
+            - text: "449"
+          - listitem:
+            - time: 20:30
+            - text: "454"
+          - listitem:
+            - time: 20:45
+            - text: "440"
+          - listitem:
+            - time: 21:00
+            - text: "443"
+          - listitem:
+            - time: 21:15
+            - text: "434"
+          - listitem:
+            - time: 21:30
+            - text: "436"
+          - listitem:
+            - time: 21:45
+            - text: "427"
+          - listitem:
+            - time: 22:00
+            - text: "427"
+          - listitem:
+            - time: 22:15
+            - text: "421"
+          - listitem:
+            - time: 22:30
+            - text: "423"
+          - listitem:
+            - time: 22:45
+            - text: "412"
+          - listitem:
+            - time: 23:00
+            - text: "409"
+          - listitem:
+            - time: 23:15
+            - text: "399"
+          - listitem:
+            - time: 23:30
+            - text: "387"
+          - listitem:
+            - time: 23:45
+            - text: "364"
+    - paragraph: Peak 594 at 13:15
+    - region "How sure are we?":
+      - heading "How sure are we?" [level=3]
+      - list "How sure are we?":
+        - listitem: Live 0 Reported by the vehicle in the latest answers.
+        - listitem: Ageing 0 Last reported a few minutes ago; moving on along its path since.
+        - listitem: Estimated 484 Worked out from passed stops and the timetable, or computed by Rejseplanen; not GPS.
+        - listitem: Timetable only 160 No realtime for this trip today; placed from the timetable.
+        - listitem: No signal 0 Had realtime, missing for 5 min; moving on the timetable and its last delay.
+- dialog "388 to Lyngby St.":
+  - heading "388 to Lyngby St." [level=2]
+  - text: Bus
+  - button "Follow"
+  - button "Show whole line"
+  - button "Close"
+  - text: Estimated
+  - paragraph: Position computed by Rejseplanen
+  - term: Delay
+  - definition: 6 min late
+  - term: Last seen
+  - definition: Unknown
+  - term: Next stop
+  - definition: Lyngby Centrum (Klampenborgvej)
+  - paragraph: At Firskovvej (Klampenborgvej)
+  - list "Stops":
+    - listitem:
+      - text: Helsingør St. Passed
+      - time: 13:28
+      - text: Expected 13:31 3 min late
+    - listitem:
+      - text: Stengade (Kongevejen) Passed
+      - time: 13:28
+      - text: Expected 13:31 3 min late
+    - listitem:
+      - text: Flynderborgvej (Stubbedamsvej) Passed
+      - time: 13:29
+      - text: Expected 13:33 4 min late
+    - listitem:
+      - text: Trykkerdammen (Søndre Strandvej) Passed
+      - time: 13:30
+      - text: Expected 13:34 4 min late
+    - listitem:
+      - text: Skansørevej (Strandvejen) Passed
+      - time: 13:30
+      - text: Expected 13:34 4 min late
+    - listitem:
+      - text: Bergmansdalsvej (Søndre Strandvej) Passed
+      - time: 13:31
+      - text: Expected 13:35 4 min late
+    - listitem:
+      - text: Bøgebakken (Søndre Strandvej) Passed
+      - time: 13:32
+      - text: Expected 13:36 4 min late
+    - listitem:
+      - text: Stubbedamsvej (Strandvejen) Passed
+      - time: 13:32
+      - text: Expected 13:36 4 min late
+    - listitem:
+      - text: Kystens Perle (Strandvejen) Passed
+      - time: 13:33
+      - text: Expected 13:37 4 min late
+    - listitem:
+      - text: Snekkersten Havn (Strandvejen) Passed
+      - time: 13:34
+      - text: Expected 13:38 4 min late
+    - listitem:
+      - text: Snekkersten Stationsvej (Strandvejen) Passed
+      - time: 13:35
+      - text: Expected 13:39 4 min late
+    - listitem:
+      - text: Lindahlstien (Strandvejen) Passed
+      - time: 13:35
+      - text: Expected 13:39 4 min late
+    - listitem:
+      - text: Klostermosevej (Strandvejen) Passed
+      - time: 13:36
+      - text: Expected 13:40 4 min late
+    - listitem:
+      - text: Ved 38 km Stenen (Strandvejen) Passed
+      - time: 13:36
+      - text: Expected 13:40 4 min late
+    - listitem:
+      - text: Strandvejen 127 (Strandvejen) Passed
+      - time: 13:37
+      - text: Expected 13:42 5 min late
+    - listitem:
+      - text: Strandvejen 141 (Strandvejen) Passed
+      - time: 13:38
+      - text: Expected 13:43 5 min late
+    - listitem:
+      - text: Egebæksvang Kirke (Strandvejen) Passed
+      - time: 13:39
+      - text: Expected 13:43 4 min late
+    - listitem:
+      - text: Espergærde Havn (Strandvejen) Passed
+      - time: 13:40
+      - text: Expected 13:45 5 min late
+    - listitem:
+      - text: Kildestien (Strandvejen) Passed
+      - time: 13:40
+      - text: Expected 13:45 5 min late
+    - listitem:
+      - text: Bakkegårdsvej (Ny Strandvej) Passed
+      - time: 13:41
+      - text: Expected 13:46 5 min late
+    - listitem:
+      - text: Tibberup Møllevej (Humlebæk Strandvej) Passed
+      - time: 13:42
+      - text: Expected 13:47 5 min late
+    - listitem:
+      - text: Tibberupgårdsvej (Humlebæk Strandvej) Passed
+      - time: 13:42
+      - text: Expected 13:47 5 min late
+    - listitem:
+      - text: Kullabergvej (Humlebæk Strandvej) Passed
+      - time: 13:43
+      - text: Expected 13:48 5 min late
+    - listitem:
+      - text: Krogerupvej (Humlebæk Strandvej) Passed
+      - time: 13:44
+      - text: Expected 13:49 5 min late
+    - listitem:
+      - text: Louisiana (Humlebæk Strandvej) Passed
+      - time: 13:45
+      - text: Expected 13:49 4 min late
+    - listitem:
+      - text: Hejreskov Allé (Humlebæk Strandvej) Passed
+      - time: 13:46
+      - text: Expected 13:50 4 min late
+    - listitem:
+      - text: Humlebæk St. Øst (Humlebæk Strandvej) Passed
+      - time: 13:47
+      - text: Expected 13:51 4 min late
+    - listitem:
+      - text: Jernbane Allé (Humlebæk Strandvej) Passed
+      - time: 13:47
+      - text: Expected 13:51 4 min late
+    - listitem:
+      - text: Øresundsvej (Humlebæk Strandvej) Passed
+      - time: 13:48
+      - text: Expected 13:52 4 min late
+    - listitem:
+      - text: Solvangsvej (Humlebæk Strandvej) Passed
+      - time: 13:48
+      - text: Expected 13:52 4 min late
+    - listitem:
+      - text: Dageløkkevej (Humlebæk Strandvej) Passed
+      - time: 13:49
+      - text: Expected 13:53 4 min late
+    - listitem:
+      - text: Sørens Allé (Humlebæk Strandvej) Passed
+      - time: 13:49
+      - text: Expected 13:53 4 min late
+    - listitem:
+      - text: Gammel Strandvej (Humlebæk Strandvej) Passed
+      - time: 13:51
+      - text: Expected 13:55 4 min late
+    - listitem:
+      - text: Nivå Havn (Gammel Strandvej) Passed
+      - time: 13:52
+      - text: Expected 13:56 4 min late
+    - listitem:
+      - text: Sølyst Allé (Gammel Strandvej) Passed
+      - time: 13:52
+      - text: Expected 13:56 4 min late
+    - listitem:
+      - text: Vibevej (Gammel Strandvej) Passed
+      - time: 13:53
+      - text: Expected 13:57 4 min late
+    - listitem:
+      - text: Nivåvej (Gammel Strandvej) Passed
+      - time: 13:54
+      - text: Expected 13:58 4 min late
+    - listitem:
+      - text: Vinkelvej, Nivå St. (Gammel Strandvej) Passed
+      - time: 13:55
+      - text: Expected 13:59 4 min late
+    - listitem:
+      - text: Nivågaards Malerisamling (Gammel Strandvej) Passed
+      - time: 13:55
+      - text: Expected 13:59 4 min late
+    - listitem:
+      - text: Kildehøj Allé (Gammel Strandvej) Passed
+      - time: 13:56
+      - text: Expected 14:00 4 min late
+    - listitem:
+      - text: Lågegyde (Strandvejen) Passed
+      - time: 13:58
+      - text: Expected 14:02 4 min late
+    - listitem:
+      - text: Mikkelborg Park Nord (Rungsted Strandvej) Passed
+      - time: 13:58
+      - text: Expected 14:02 4 min late
+    - listitem:
+      - text: Mikkelborg Park Syd (Rungsted Strandvej) Passed
+      - time: 13:59
+      - text: Expected 14:04 5 min late
+    - listitem:
+      - text: Lange Müllers Allé (Rungsted Strandvej) Passed
+      - time: 14:02
+      - text: Expected 14:07 5 min late
+    - listitem:
+      - text: Bukkeballevej (Rungsted Strandvej) Passed
+      - time: 14:02
+      - text: Expected 14:07 5 min late
+    - listitem:
+      - text: Højagervej (Rungsted Strandvej) Passed
+      - time: 14:03
+      - text: Expected 14:08 5 min late
+    - listitem:
+      - text: Fugmannsvej (Rungsted Strandvej) Passed
+      - time: 14:04
+      - text: Expected 14:09 5 min late
+    - listitem:
+      - text: Bolbrovej (Rungstedvej) Passed
+      - time: 14:05
+      - text: Expected 14:10 5 min late
+    - listitem:
+      - text: Rungsted Skole (Rungstedvej) Passed
+      - time: 14:06
+      - text: Expected 14:11 5 min late
+    - listitem:
+      - text: Rungsted Kyst St., Øst (Østre Stationsvej) Passed
+      - time: 14:07
+      - text: Expected 14:12 5 min late
+    - listitem:
+      - text: Rungsted Skole (Rungstedvej) Passed
+      - time: 14:07
+      - text: Expected 14:12 5 min late
+    - listitem:
+      - text: Bolbrovej (Rungstedvej) Passed
+      - time: 14:08
+      - text: Expected 14:13 5 min late
+    - listitem:
+      - text: Rungsted Havn (Rungsted Strandvej) Passed
+      - time: 14:08
+      - text: Expected 14:13 5 min late
+    - listitem:
+      - text: Linstowsvej (Rungsted Strandvej) Passed
+      - time: 14:09
+      - text: Expected 14:14 5 min late
+    - listitem:
+      - text: Hannelundsvej (Rungsted Strandvej) Passed
+      - time: 14:10
+      - text: Expected 14:15 5 min late
+    - listitem:
+      - text: Christiansgave (Rungsted Strandvej) Passed
+      - time: 14:11
+      - text: Expected 14:16 5 min late
+    - listitem:
+      - text: Smidstrupørevej (Rungsted Strandvej) Passed
+      - time: 14:11
+      - text: Expected 14:16 5 min late
+    - listitem:
+      - text: Kong Georgs Vej (Rungsted Strandvej) Passed
+      - time: 14:12
+      - text: Expected 14:17 5 min late
+    - listitem:
+      - text: Poulsvej (Vedbæk Strandvej) Passed
+      - time: 14:13
+      - text: Expected 14:18 5 min late
+    - listitem:
+      - text: Ellesø Allé (Vedbæk Strandvej) Passed
+      - time: 14:14
+      - text: Expected 14:19 5 min late
+    - listitem:
+      - text: Vedbæk Stationsvej (Vedbæk Strandvej) Passed
+      - time: 14:15
+      - text: Expected 14:20 5 min late
+    - listitem:
+      - text: Vedbæk Havn, Gøngehusvej (Vedbæk Strandvej) Passed
+      - time: 14:16
+      - text: Expected 14:21 5 min late
+    - listitem:
+      - text: Trørødvej, Bakkehuset (Vedbæk Strandvej) Passed
+      - time: 14:16
+      - text: Expected 14:21 5 min late
+    - listitem:
+      - text: Enrumdammen (Vedbæk Strandvej) Passed
+      - time: 14:17
+      - text: Expected 14:22 5 min late
+    - listitem:
+      - text: Enrumvej (Skodsborg Strandvej) Passed
+      - time: 14:18
+      - text: Expected 14:23 5 min late
+    - listitem:
+      - text: Aggershvile Allé (Skodsborg Strandvej) Passed
+      - time: 14:18
+      - text: Expected 14:23 5 min late
+    - listitem:
+      - text: Skovbakken (Skodsborg Strandvej) Passed
+      - time: 14:19
+      - text: Expected 14:24 5 min late
+    - listitem:
+      - text: Høje Skodsborgvej (Skodsborg Strandvej) Passed
+      - time: 14:20
+      - text: Expected 14:25 5 min late
+    - listitem:
+      - text: Skodsborgparken (Skodsborg Strandvej) Passed
+      - time: 14:21
+      - text: Expected 14:26 5 min late
+    - listitem:
+      - text: Skodsborgvej (Skodsborg Strandvej) Passed
+      - time: 14:22
+      - text: Expected 14:26 4 min late
+    - listitem:
+      - text: Skodsborg Sundhedscenter (Skodsborg Strandvej) Passed
+      - time: 14:22
+      - text: Expected 14:26 4 min late
+    - listitem:
+      - text: Strandhøj (Skodsborg Strandvej) Passed
+      - time: 14:23
+      - text: Expected 14:27 4 min late
+    - listitem:
+      - text: Strandmøllevej (Skodsborg Strandvej) Passed
+      - time: 14:24
+      - text: Expected 14:28 4 min late
+    - listitem:
+      - text: Strandmølle Kro (Strandvejen) Passed
+      - time: 14:24
+      - text: Expected 14:28 4 min late
+    - listitem:
+      - text: Springforbivej (Strandvejen) Passed
+      - time: 14:25
+      - text: Expected 14:30 5 min late
+    - listitem:
+      - text: Ved 13 km Stenen (Strandvejen) Passed
+      - time: 14:26
+      - text: Expected 14:31 5 min late
+    - listitem:
+      - text: Øst for Rødkløvervej (Strandvejen) Passed
+      - time: 14:26
+      - text: Expected 14:31 5 min late
+    - listitem:
+      - text: Eremitagevej (Strandvejen) Passed
+      - time: 14:27
+      - text: Expected 14:32 5 min late
+    - listitem:
+      - text: Kirkevej (Taarbæk Strandvej) Passed
+      - time: 14:28
+      - text: Expected 14:33 5 min late
+    - listitem:
+      - text: Taarbæk Havn (Taarbæk Strandvej) Passed
+      - time: 14:29
+      - text: Expected 14:34 5 min late
+    - listitem:
+      - text: Bødkerbakken (Taarbæk Strandvej) Passed
+      - time: 14:29
+      - text: Expected 14:34 5 min late
+    - listitem:
+      - text: Cottageparken (Taarbæk Strandvej) Passed
+      - time: 14:30
+      - text: Expected 14:35 5 min late
+    - listitem:
+      - text: Strandvejen (Dyrehavevej) Passed
+      - time: 14:31
+      - text: Expected 14:36 5 min late
+    - listitem:
+      - text: Klampenborg St. (Dyrehavevej) Passed
+      - time: 14:33
+      - text: Expected 14:38 5 min late
+    - listitem:
+      - text: Dyrehaven (Dyrehavevej) Passed
+      - time: 14:33
+      - text: Expected 14:38 5 min late
+    - listitem:
+      - text: Bloksbjerget (Klampenborgvej) Passed
+      - time: 14:34
+      - text: Expected 14:39 5 min late
+    - listitem:
+      - text: Krathusvej (Klampenborgvej) Passed
+      - time: 14:34
+      - text: Expected 14:39 5 min late
+    - listitem:
+      - text: Ordrup Krat (Klampenborgvej) Passed
+      - time: 14:35
+      - text: Expected 14:40 5 min late
+    - listitem:
+      - text: Vilvordevej, Ordrupgaard (Klampenborgvej) Passed
+      - time: 14:35
+      - text: Expected 14:40 5 min late
+    - listitem:
+      - text: Rødeport (Klampenborgvej) Passed
+      - time: 14:36
+      - text: Expected 14:42 6 min late
+    - listitem:
+      - text: Ermelundsvej (Klampenborgvej) Passed
+      - time: 14:38
+      - text: Expected 14:44 6 min late
+    - listitem:
+      - text: Ved Fortunen (Klampenborgvej) Passed
+      - time: 14:40
+      - text: Expected 14:46 6 min late
+    - listitem:
+      - text: Hvidegårdsparken (Klampenborgvej) Passed
+      - time: 14:41
+      - text: Expected 14:46 5 min late
+    - listitem:
+      - text: Helsingørmotorvejen (Klampenborgvej) Passed
+      - time: 14:42
+      - text: Expected 14:48 6 min late
+    - listitem:
+      - text: Sorgenfrigårdsvej (Klampenborgvej) Passed
+      - time: 14:44
+      - text: Expected 14:49 5 min late
+    - listitem:
+      - text: Firskovvej (Klampenborgvej) Passed
+      - time: 14:45
+      - text: Expected 14:50 5 min late
+    - listitem:
+      - text: Lyngby Centrum (Klampenborgvej) Next stop
+      - time: 14:47
+      - text: Expected 14:53 6 min late
+    - listitem:
+      - text: Via - Lyngby Torv
+      - time: 14:48
+      - text: Expected 14:54 6 min late
+    - listitem:
+      - text: Lyngby St. (Jernbanepladsen)
+      - time: 14:49
+      - text: Expected 14:55 6 min late
+  - paragraph:
+    - text: Rejseplanen ·
+    - time: position 14:50:02
+    - text: ·
+    - time: times 14:50:13
+- alert
+- region "Notifications"

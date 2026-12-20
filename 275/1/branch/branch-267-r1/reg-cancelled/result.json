@@ -1,0 +1,9 @@
+{
+  "journey": "reg-cancelled",
+  "pass": true,
+  "steps": [
+    "01-f-ndediget-102a-cancelled: fændediget 102A cancelled (http://localhost:4307/en?stop=5344)",
+    "02-bus-68-skipped-stop-cancelled: bus 68 skipped stop cancelled (http://localhost:4307/en?trip=bus.68.bb4e5908a5.20261031.0916)",
+    "03-disruptions-tab: disruptions tab (http://localhost:4307/en?tab=disruptions)"
+  ]
+}

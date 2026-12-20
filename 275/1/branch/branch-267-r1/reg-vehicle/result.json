@@ -1,0 +1,8 @@
+{
+  "journey": "reg-vehicle",
+  "pass": true,
+  "steps": [
+    "01-vehicles-list: vehicles list (http://localhost:4307/en?tab=vehicles)",
+    "02-estimated-bus-panel: estimated bus panel (http://localhost:4307/en?trip=bus.1A.48c080f3c1.20261031.0855)"
+  ]
+}

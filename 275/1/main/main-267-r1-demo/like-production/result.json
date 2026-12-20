@@ -1,0 +1,8 @@
+{
+  "journey": "like-production",
+  "pass": false,
+  "error": "expect(locator).toBeVisible() failed\n\nLocator: getByRole('status').filter({ hasText: /^Planes:/ })\nExpected: visible\nTimeout: 30000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByRole('status').filter({ hasText: /^Planes:/ }) with timeout 30000ms\n  - waiting for getByRole('status').filter({ hasText: /^Planes:/ })\n",
+  "steps": [
+    "01-failure: failure (http://localhost:4175/mylder/en)"
+  ]
+}

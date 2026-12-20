@@ -1,0 +1,9 @@
+{
+  "journey": "like-production",
+  "pass": true,
+  "steps": [
+    "01-demo-opened: demo opened (http://localhost:4175/mylder/en)",
+    "02-about-dialog: about dialog (http://localhost:4175/mylder/en)",
+    "03-vehicles-list-source-line: vehicles list source line (http://localhost:4175/mylder/en?tab=vehicles)"
+  ]
+}

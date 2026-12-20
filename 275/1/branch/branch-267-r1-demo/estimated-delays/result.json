@@ -1,0 +1,12 @@
+{
+  "journey": "estimated-delays",
+  "pass": true,
+  "steps": [
+    "01-demo-map-loaded: demo map loaded (http://localhost:4175/mylder/en)",
+    "02-first-minute: first minute (http://localhost:4175/mylder/en)",
+    "03-latest-now-pill-names-a-late-trip: latest now pill names a late trip (http://localhost:4175/mylder/en)",
+    "04-latest-right-now-panel-estimated-trip-with-delay: latest right now panel, estimated trip with delay (http://localhost:4175/mylder/en?latest=now&map=15.00/55.67064/12.33983)",
+    "05-vehicle-panel-of-a-late-trip-estimated: vehicle panel of a late trip, Estimated (http://localhost:4175/mylder/en?map=15.00/55.65569/12.26633&trip=bus.123.be52df473f.20261031.0830)",
+    "06-vehicles-list-with-estimated-trips: vehicles list with Estimated trips (http://localhost:4175/mylder/en?tab=vehicles)"
+  ]
+}

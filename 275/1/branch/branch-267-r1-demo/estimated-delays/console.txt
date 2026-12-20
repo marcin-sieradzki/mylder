@@ -1,0 +1,7 @@
+warning: [.WebGL-0x23ec00e39800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+warning: [.WebGL-0x23ec00e3f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+warning: [.WebGL-0x23ec00e39800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+warning: [.WebGL-0x23ec00e3f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+log: [08:00:04.111] INFO (#11): Tracker run {source: Object, positionMode: none, budget: Object, store: ok, updates: Object}
+log: [08:01:07.577] INFO (#38): Tracker run {source: Object, positionMode: none, budget: Object, store: ok, updates: Object}
+log: [08:00:04.487] INFO (#11): Tracker run {source: Object, positionMode: none, budget: Object, store: ok, updates: Object}

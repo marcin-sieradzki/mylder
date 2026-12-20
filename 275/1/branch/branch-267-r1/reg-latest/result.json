@@ -1,0 +1,9 @@
+{
+  "journey": "reg-latest",
+  "pass": true,
+  "steps": [
+    "01-pill-names-the-latest-trip: pill names the latest trip (http://localhost:4307/en)",
+    "02-panel-open-spotlight-on-the-latest: panel open, spotlight on the latest (http://localhost:4307/en?latest=now&map=15.00/55.64449/12.37100)",
+    "03-row-picked-its-vehicle-panel-and-ring: row picked, its vehicle panel and ring (http://localhost:4307/en?map=15.00/55.66152/12.61689&trip=bus.8A.3b9d7ef130.20261031.0841)"
+  ]
+}
