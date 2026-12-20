@@ -1,5 +1,7 @@
 # Mylder goes public on the timetable and SIRI-ET, and adds the Rejseplanen API when the key arrives
 
+> Superseded by [ADR 0020](0020-mylder-drops-the-rejseplanen-api.md): the key is not coming, so the API never joins; Mylder runs on the timetable and SIRI-ET only.
+
 Mylder's first public version no longer waits for the Rejseplanen API 2.0 key (#23). It runs on what needs no key: the Labs GTFS timetable, which the daily job prepares from the Mobility Database's public copy (ADR 0010), as the default source (#144), and Rejseplanen's SIRI-ET datasets on Dataudveksleren, which bring every trip's expected times and cancellations for Movia, DSB, the S-tog and Lokaltog about an hour ahead (#146). When the key arrives, the API joins on top as #35 describes: `journeyPos` brings reported positions, so Live and Ageing dots, and `himsearch` brings disruption messages, under the call budget of ADR 0009. This amends ADR 0002: the API is no longer the only realtime source, and SIRI-ET is no longer dropped.
 
 ## Considered Options

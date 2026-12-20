@@ -1,5 +1,7 @@
 # A static demo on GitHub Pages runs the simulated tracker in the browser
 
+> Amended by [ADR 0020](0020-mylder-drops-the-rejseplanen-api.md): the demo's worker runs the tracker on the timetable source with the SIRI-ET reader over the `siri-et` recording's messages, looped, instead of the simulated Rejseplanen, and keeps looping the recorded aircraft.
+
 Until the Rejseplanen key arrives, and after it, Mylder needs a public demo anyone can open that costs nothing and spends no calls. GitHub Pages serves static files only, while the tracker runs behind Next.js route handlers. So `npm run demo` builds a second target from the same code: Next.js's static export under the repository's path (`/mylder`), with no route handlers and no proxy, and the tracker itself, on the simulated Rejseplanen, bundled with Vite into one Web Worker script beside the pages. The browser's asks for the routes (`src/map/routes.ts`) go to that worker instead of the server, which answers each as the route would, with the same answers and the same date header (`src/demo/`). Every page still shows the simulated banner, because the snapshot names its source.
 
 This amends ADR 0011 for the demo only: Effect runs in the demo's worker, never in the pages' own bundle, and the production build is unchanged.
