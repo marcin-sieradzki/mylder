@@ -1,20 +1,23 @@
 #!/usr/bin/env bash
 # Builds this checkout and starts it on a recording, or on the timetable source, for one
 # verification run.
-# Usage: launch.sh <run-id> [port] [recording|timetable|timetable:<folder>|updates:<folder>[/<moment>]]. The port defaults to
-# 4300 and the recording to weekday; `timetable` starts it with MYLDER_SOURCE unset instead, the
-# default, which is the timetable source on the deployed timetable at the real time, and `timetable:<folder>` on the timetable source with a
-# saved folder's timetable and clock (MYLDER_TIMETABLE_FROM), such as `timetable-ending`, the
-# timetable's last week. `updates:<folder>` starts the timetable source with SIRI-ET's updates
-# from a SIRI-ET recording (MYLDER_UPDATES=recording:<folder>), such as `siri-et`, on its timetable
-# from its clock, or from a saved moment's clock in it, such as `siri-et/quiet`. The aircraft are always the weekday recording's. Prints the URL once the
-# map's snapshot answers with vehicles. VERIFY_SKIP_BUILD=1 reuses a build of the same commit.
+# Usage: launch.sh <run-id> [port] [updates:<folder>[/<moment>]|timetable|timetable:<folder>|recording].
+# The port defaults to 4300 and the third argument to updates:siri-et, as production runs: the
+# timetable source, MYLDER_SOURCE unset, with SIRI-ET's updates from a SIRI-ET recording
+# (MYLDER_UPDATES=recording:<folder>), on its timetable from its clock, or from a saved moment's
+# clock in it, such as `siri-et/quiet`. `timetable` starts it with updates off too, on the deployed
+# timetable at the real time, and `timetable:<folder>` on the timetable source with a saved
+# folder's timetable and clock (MYLDER_TIMETABLE_FROM), such as `timetable-ending`, the
+# timetable's last week. A bare name is a recording of Rejseplanen's answers
+# (MYLDER_SOURCE=recording:<name>), such as `weekday` or `crowded`, which go with the API. The
+# aircraft are always the weekday recording's. Prints the URL once the map's snapshot answers with
+# vehicles. VERIFY_SKIP_BUILD=1 reuses a build of the same commit.
 set -euo pipefail
 set -m # the server gets a process group of its own, so cleanup.sh stops all of it
 
-run=${1:?usage: launch.sh <run-id> [port] [recording|timetable|timetable:<folder>|updates:<folder>[/<moment>]]}
+run=${1:?usage: launch.sh <run-id> [port] [updates:<folder>[/<moment>]|timetable|timetable:<folder>|recording]}
 port=${2:-4300}
-recording=${3:-weekday}
+recording=${3:-updates:siri-et}
 dir=".verify/$run"
 url="http://localhost:$port"
 
@@ -44,7 +47,7 @@ elif [ -f "recordings/$recording/clock.json" ]; then
   source=recording:$recording
   on="recording $recording"
 else
-  echo "No recording named $recording in recordings/, and not timetable." >&2
+  echo "No recording named $recording in recordings/, and not timetable or updates:<folder>." >&2
   exit 1
 fi
 if curl -s -o /dev/null "$url"; then

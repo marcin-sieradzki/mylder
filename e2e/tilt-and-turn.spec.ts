@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from './recording'
 
-// The 3D view's camera on the weekday recording: the keys, a right-drag and the 3D toggle tilt and
+// The 3D view's camera on the SIRI-ET recording: the keys, a right-drag and the 3D toggle tilt and
 // turn the map, the scale bar hides while it is tilted, every vehicle is still drawn, the compass
 // turns it back to north, and reset brings it back flat. The scale bar is found by the distance it
 // shows; the camera's tilt and heading at rest are on the map's container, beside the vehicles it

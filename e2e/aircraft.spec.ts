@@ -1,4 +1,4 @@
-import { expect, savedAircraft, serveAircraft, SIMULATED_URL, test } from './recording'
+import { expect, savedAircraft, serveAircraft, UPDATES_URL, test } from './recording'
 
 // The aircraft on the weekday recording's aircraft folder, which the server replays one answer
 // per call (playwright.config.ts).
@@ -101,7 +101,7 @@ test('with the aircraft off, the route answers 404 and the map draws none', asyn
   const asked = page.waitForResponse(
     (response) => new URL(response.url()).pathname === '/api/aircraft',
   )
-  await page.goto(`${SIMULATED_URL}/en`)
+  await page.goto(`${UPDATES_URL}/en`)
   expect((await asked).status()).toBe(404)
   await expect(page.locator('[data-vehicles]')).toBeAttached()
   await expect(page.locator('[data-aircraft]')).toHaveCount(0)

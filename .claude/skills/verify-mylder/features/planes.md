@@ -19,7 +19,7 @@ Aircraft over Copenhagen drawn with the plane glyph, each with its data state, a
 
 Preconditions:
 
-- Baseline; the aircraft recording, one answer every 10 s from launch.
+- Baseline; the weekday recording's aircraft, one answer every 10 s from launch, whatever the launch.
 
 - **Draw.** `expect.poll(() => page.locator('[data-aircraft]').getAttribute('data-aircraft'))` is above 0, and the Planes chip `/^Planes/` shows a count.
 - **Card.** Read a plane's `lat` and `lon` from `await (await page.request.get('/api/aircraft')).json()`, open `/en?map=15.00/<lat>/<lon>`, and tap the middle until a dialog named by its callsign or hex is visible; the address has `?aircraft=`.
@@ -29,4 +29,4 @@ Preconditions:
 ## Gotchas
 
 - Planes move fast: read the position and open the page right away, and tap inside `toPass()`.
-- Aircraft answers come every 10 s, apart from the transit minute; the banner says "Planes: recorded adsb.lol data."
+- Aircraft answers come every 10 s, apart from the transit minute; a notice says "Planes: recorded adsb.lol data."
