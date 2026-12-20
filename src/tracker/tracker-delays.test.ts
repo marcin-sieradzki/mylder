@@ -98,16 +98,14 @@ describe('SIRI-ET’s delays in the opened vehicle and stop', () => {
 
   it.effect('gives a trip’s delay at its next call, the one its panel gives', () =>
     Effect.gen(function* () {
-      // Bus 2A of 08:57 at 09:22: 6 min late at Aksel Møllers Have St., its next call, though its
-      // update has it 4 min late at its last step, Refshaleøen. It last passed Ndr. Fasanvej
-      // (708), so it waits at Aksel Møllers Have St. (27518), expected away at 09:21, until a
-      // message records it.
+      // Bus 2A of 08:57 at 09:22: 6 min late at its next call (711), though its update has it 4
+      // min late at its last step, Refshaleøen. It last passed Ndr. Fasanvej (708) and, by its
+      // delay, left Aksel Møllers Have St. (27518) at 09:21, before any message records it there.
       const snapshot = yield* snapshotAt('09:22:00')
       const bus = tripOf(snapshot, '2A', '08:57')
       const calls = planned(bus)
-      expect(bus.waitsAt).toBe(17)
-      expect(bus.next[0].index).toBe(17)
-      expect(bus.next[0].time - calls[17].departure).toBe(360_000)
+      expect(bus.next[0].index).toBe(18)
+      expect(bus.next[0].time - calls[18].departure).toBe(360_000)
       expect(bus.delay).toBe(360)
       const detail = (yield* (yield* Tracker).getTripDetail(bus.key))!
       expect(detail.delay).toBe(360)

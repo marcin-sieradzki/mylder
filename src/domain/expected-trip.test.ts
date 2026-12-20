@@ -229,13 +229,13 @@ describe('a trip’s expected calls', () => {
       },
     ],
     [
-      'that passed A waits at B as its next call, however long ago its times have it leave',
+      'that passed A has C next once its times have it leave B, with no stop recorded since',
       {
-        known: { passed: 0, waitsAt: 1 },
+        known: { passed: 0 },
         at: 13,
         times: undefined,
         skips: [],
-        next: 1,
+        next: 2,
         delayAtNext: undefined,
         latestDelay: undefined,
       },
@@ -277,9 +277,10 @@ describe('a trip’s expected calls', () => {
     expect(trip.nextCall(minutes(3))).toBe(2)
   })
 
-  it('lists the call it waits at and every call after as ahead, and none up to its passed call', () => {
-    const trip = expectedTrip(planned, { passed: 0, waitsAt: 1 })
-    expect(trip.ahead(minutes(16)).map(({ index }) => index)).toEqual([1, 2])
+  it('lists the calls after its passed call by their times, and none up to it', () => {
+    const trip = expectedTrip(planned, { passed: 0 })
+    expect(trip.ahead(minutes(5)).map(({ index }) => index)).toEqual([1, 2])
+    expect(trip.ahead(minutes(12)).map(({ index }) => index)).toEqual([2])
     expect(expectedTrip(planned, { passed: 1 }).ahead(minutes(-1))).toEqual([
       { index: 2, time: minutes(15) },
     ])

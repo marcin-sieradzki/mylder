@@ -18,10 +18,9 @@ import { Providers } from './Providers'
 // The Latest now pill in the top bar (docs/screens.md, "Latest now"; spec #237, #238), on the
 // timetable source with `MYLDER_UPDATES=recording:siri-et`, saved in recordings/siri-et: its second
 // minute, 09:22:00 in Copenhagen on Saturday 31 October 2026, the delays' last message at
-// 09:21:52. The trip furthest behind its timetable is the 950R to Hillerød, 78 min late at
-// Slotspavillonen St., the call after its passed one, where it waits until a message records it;
-// then the 144 to Vallensbæk St., 22 min late, waiting the same way at Korsagergård
-// (Vejlegårdsvej). Read off the snapshot's trips and their patterns' stops in the recording's
+// 09:21:52. The trip furthest behind its timetable is the 950R to Hillerød, 77 min late, last
+// passed at Slotspavillonen St. and between it and Hillerød St. by its delay; then the 144 to
+// Vallensbæk St., 22 min late, at Idræts Allé (Vejlegårdsvej). Read off the snapshot's trips and their patterns' stops in the recording's
 // timetable.
 const folder = join(process.cwd(), 'recordings', 'siri-et')
 const saved = (name: string) =>
@@ -121,15 +120,17 @@ describe('the Latest now pill', () => {
   it('names the trip running latest, its delay and the stop it last passed', async () => {
     await open('en')
     const pill = within(banner()).getByRole('button', { name: /^Latest now [^+—]/ })
-    expect(pill).toHaveAccessibleName('Latest now 950R 78 min late at Slotspavillonen St.')
-    expect(pill).toHaveAccessibleDescription('950R to Hillerød, at Slotspavillonen St.')
+    expect(pill).toHaveAccessibleName('Latest now 950R 77 min late at Slotspavillonen St.')
+    expect(pill).toHaveAccessibleDescription(
+      '950R to Hillerød, between Slotspavillonen St. and Hillerød St.',
+    )
     expect(within(pill).getByText('Latest now')).toBeInTheDocument()
     // A regional train's badge, in the regional trains' colours.
     expect(within(pill).getByText('950R')).toHaveAttribute('data-line', 'regional')
-    // Perron's Delay, a late one's "+78 min", its words heard as "78 min late".
+    // Perron's Delay, a late one's "+77 min", its words heard as "77 min late".
     const delay = pill.querySelector('.pn-Delay')!
     expect(delay).toHaveAttribute('data-delay', 'late')
-    expect(delay).toHaveTextContent(/^\+78 min/)
+    expect(delay).toHaveTextContent(/^\+77 min/)
     expect(pill.querySelector('[data-latest-where]')).toHaveTextContent(/^at Slotspavillonen St\.$/)
   })
 
@@ -137,9 +138,11 @@ describe('the Latest now pill', () => {
     await open('da')
     const pill = within(banner()).getByRole('button', { name: /^Mest forsinket nu [^+—]/ })
     expect(pill).toHaveAccessibleName(
-      'Mest forsinket nu 950R 78 min forsinket ved Slotspavillonen St.',
+      'Mest forsinket nu 950R 77 min forsinket ved Slotspavillonen St.',
     )
-    expect(pill).toHaveAccessibleDescription('950R mod Hillerød, ved Slotspavillonen St.')
+    expect(pill).toHaveAccessibleDescription(
+      '950R mod Hillerød, mellem Slotspavillonen St. og Hillerød St.',
+    )
     expect(within(pill).getByText('Mest forsinket nu')).toBeInTheDocument()
     expect(pill.querySelector('[data-latest-where]')).toHaveTextContent(
       /^ved Slotspavillonen St\.$/,
@@ -166,14 +169,14 @@ describe('the Latest now pill', () => {
       ),
     }
     act(() => liveSnapshot.update({ snapshot: next, clockOffset: 0 }))
-    // The 950R now 1 min late, the 144 leads; it waits at the call after its passed one, so it is at it, not between.
+    // The 950R now 1 min late, the 144 leads, at the stop its delay has it at.
     const pill = within(banner()).getByRole('button', { name: /^Latest now [^+—]/ })
-    expect(pill).toHaveAccessibleName('Latest now 144 22 min late at Korsagergård (Vejlegårdsvej)')
+    expect(pill).toHaveAccessibleName('Latest now 144 22 min late at Idræts Allé (Vejlegårdsvej)')
     expect(pill).toHaveAccessibleDescription(
-      '144 to Vallensbæk St., at Korsagergård (Vejlegårdsvej)',
+      '144 to Vallensbæk St., at Idræts Allé (Vejlegårdsvej)',
     )
     expect(pill.querySelector('[data-latest-where]')).toHaveTextContent(
-      /^at Korsagergård \(Vejlegårdsvej\)$/,
+      /^at Idræts Allé \(Vejlegårdsvej\)$/,
     )
   })
 

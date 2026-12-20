@@ -137,7 +137,7 @@ The first call of a trip that it still serves and hasn't yet left on its expecte
 _Avoid_: Next stop (in code), upcoming call, current stop
 
 **Passed call**:
-The last call of a journey that SIRI-ET has sent as a `RecordedCall`: a stop its vehicle has already passed. A later `EstimatedCall` at the same stop and aimed time never undoes it. An Estimated trip with one is drawn between it and the next call the journey holds, and waits at that call until an update passes it.
+The last call of a journey that SIRI-ET has sent as a `RecordedCall`: a stop its vehicle has already passed. A later `EstimatedCall` at the same stop and aimed time never undoes it. An Estimated trip with one is never drawn before it, and runs on its times past it.
 _Avoid_: Last stop (that is a trip's final call), current stop, recorded stop
 
 **Position**:

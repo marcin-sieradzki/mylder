@@ -30,12 +30,6 @@ export interface Known {
    * no call up to it is ahead of it, whatever its times say.
    */
   readonly passed?: number
-  /**
-   * The index of the call after its passed one that it waits at until a later update passes it:
-   * it is ahead of the trip, and its next call when no call before it is, however long ago its
-   * times say the trip left it.
-   */
-  readonly waitsAt?: number
 }
 
 /**
@@ -94,7 +88,7 @@ export interface ExpectedTrip {
  * them, and what else is `known` of it.
  */
 export function expectedTrip(calls: readonly Call[], known: Known = {}): ExpectedTrip {
-  const { steps, delay, cancelled = false, cancelledCalls = [], passed = -1, waitsAt } = known
+  const { steps, delay, cancelled = false, cancelledCalls = [], passed = -1 } = known
   const last = calls.length - 1
   let timed: { readonly times: readonly TimedCall[]; readonly latest?: number } | undefined
   const timing = () => (timed ??= timesOf(calls, steps, delay))
@@ -103,7 +97,7 @@ export function expectedTrip(calls: readonly Call[], known: Known = {}): Expecte
     index === last ? times[index].arrival : times[index].departure
   /** Whether the call at `index` is ahead of the trip at `now`, by its passed call and its times. */
   const isAhead = (times: readonly TimedCall[], index: number, now: number) =>
-    index > passed && ((waitsAt !== undefined && index >= waitsAt) || shownAt(times, index) > now)
+    index > passed && shownAt(times, index) > now
   const trip: ExpectedTrip = {
     get times() {
       return timing().times
