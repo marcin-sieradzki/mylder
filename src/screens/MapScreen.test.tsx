@@ -21,7 +21,7 @@ import { Providers } from './Providers'
 // The map itself draws with WebGL, which jsdom lacks; the end-to-end test sees its canvas.
 
 /** A saved snapshot of a recording: the weekday's, or one where the month's calls ran out. */
-const saved = (name: string, recording = 'weekday'): Snapshot =>
+const saved = (name: string, recording = 'timetable-source'): Snapshot =>
   JSON.parse(
     readFileSync(join(process.cwd(), 'recordings', recording, 'snapshots', name), 'utf8'),
   ) as Snapshot

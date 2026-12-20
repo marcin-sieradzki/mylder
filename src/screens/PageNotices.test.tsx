@@ -17,14 +17,14 @@ import { Providers } from './Providers'
 // recordings. The server's clock is set through the offset the poll would have read from the
 // answer's date header, so each notice is seen at a chosen moment of the recording.
 
-const saved = (name: string, recording = 'weekday'): Snapshot =>
+const saved = (name: string, recording = 'timetable-source'): Snapshot =>
   JSON.parse(
     readFileSync(join(process.cwd(), 'recordings', recording, 'snapshots', name), 'utf8'),
   ) as Snapshot
 
 /** The timetable routes as the server answers them on the weekday recording. */
 const timetableRoutes = async (input: RequestInfo | URL): Promise<Response> => {
-  const folder = join(process.cwd(), 'recordings', 'weekday', 'timetable')
+  const folder = join(process.cwd(), 'recordings', 'timetable-source', 'timetable')
   const manifest = JSON.parse(readFileSync(join(folder, 'manifest.json'), 'utf8')) as {
     version: string
     files: Record<string, string>
