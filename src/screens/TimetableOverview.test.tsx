@@ -40,9 +40,6 @@ function open(lang: Lang, tab: string, snapshot: Snapshot = minute6, after = 20_
 
 const panel = () => within(screen.getByRole('dialog')).getByRole('tabpanel')
 const figure = (name: string) => within(panel()).getByRole('group', { name })
-const meter = (name: string) => within(panel()).getByRole('meter', { name })
-/** A meter's line, under it. */
-const meterLine = (name: string) => meter(name).parentElement!.parentElement!.textContent
 
 /** A count of the by-mode list, by its mode's name. */
 const countOf = (list: HTMLElement, mode: string) =>
@@ -59,8 +56,6 @@ afterEach(() => {
 })
 
 describe('City pulse on the timetable source', () => {
-  const NO_LIVE = 'No live positions yet; placed from the timetable'
-
   it('counts the vehicles on the move, and by mode', () => {
     open('en', '')
     expect(figure('On the move')).toHaveTextContent(/^On the move17of 18 in service$/)
@@ -72,21 +67,12 @@ describe('City pulse on the timetable source', () => {
     expect(countOf(byMode, 'Train')).toBe('1')
   })
 
-  it('reads "—" where a figure needs live positions, and says none are connected yet', () => {
+  it('has no figure or meters for vehicles reporting live, which none can', () => {
     open('en', '')
-    expect(figure('Reported this minute')).toHaveTextContent(
-      new RegExp(`^Reported this minute—Unknown\\s*${NO_LIVE}$`),
-    )
-    expect(figure('Reporting live')).toHaveTextContent(
-      new RegExp(`^Reporting live—Unknown\\s*${NO_LIVE}$`),
-    )
-    for (const mode of ['Bus', 'S-tog', 'Train']) {
-      expect(meter(mode)).toHaveAttribute('aria-valuetext', 'Unknown')
-      expect(meter(mode)).toHaveAttribute('data-color', 'neutral')
-      expect(meterLine(mode)).toContain(NO_LIVE)
-    }
-    // The Metro is an interval line on every source, and says so.
-    expect(meterLine('Metro')).toContain('No realtime from the Metro; placed from the timetable')
+    expect(within(panel()).getAllByRole('group')).toHaveLength(1)
+    expect(within(panel()).queryByRole('group', { name: 'Reported this minute' })).toBeNull()
+    expect(within(panel()).queryByRole('group', { name: 'Reporting live' })).toBeNull()
+    expect(within(panel()).queryByRole('meter')).toBeNull()
     expect(panel()).not.toHaveTextContent('paused')
   })
 
@@ -136,11 +122,8 @@ describe('City pulse on the timetable source', () => {
     })
     expect(countOf(byMode, 'Bus')).toBe('6')
     expect(countOf(byMode, 'Tog')).toBe('1')
-    expect(figure('Meldt i dette minut')).toHaveTextContent(NO_LIVE_DA)
-    expect(figure('Melder live')).toHaveTextContent(NO_LIVE_DA)
-    expect(meterLine('Bus')).toContain(NO_LIVE_DA)
-    // The Metro's line, shared with the other sources, places its trains in the same words.
-    expect(meterLine('Metro')).toContain('Ingen realtid fra Metroen; placeret efter køreplanen')
+    expect(within(panel()).queryByRole('group', { name: 'Meldt i dette minut' })).toBeNull()
+    expect(within(panel()).queryByRole('group', { name: 'Melder live' })).toBeNull()
     expect(panel()).not.toHaveTextContent('placeret ud fra')
     expect(within(panel()).getByRole('list', { name: 'Hvor sikre er vi?' })).toHaveTextContent(
       `Kun køreplan 18 ${NO_LIVE_DA}.`,
@@ -162,8 +145,7 @@ describe('City pulse on the timetable source', () => {
     ).not.toBeInTheDocument()
     expect(panel()).not.toHaveTextContent('No live positions yet')
     expect(panel()).not.toHaveTextContent('placed 07:25:00')
-    // Position mode none with no timetable source: positions are paused from the start.
-    expect(figure('Reported this minute')).toHaveTextContent('Positions are paused')
+    expect(within(panel()).queryByRole('group', { name: 'Reported this minute' })).toBeNull()
   })
 })
 

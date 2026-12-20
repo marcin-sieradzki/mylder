@@ -51,7 +51,6 @@
       "pattern": 0,
       "headsign": "Hillerød St.",
       "state": "timetable-only",
-      "source": "timetable",
       "hadRealtime": false,
       "position": [
         55.67276,
@@ -84,7 +83,6 @@
       "pattern": 0,
       "headsign": "Hillerød St.",
       "state": "timetable-only",
-      "source": "timetable",
       "hadRealtime": false,
       "position": [
         55.67276,
@@ -117,7 +115,6 @@
       "pattern": 1,
       "headsign": "Hundige St.",
       "state": "timetable-only",
-      "source": "timetable",
       "hadRealtime": false,
       "position": [
         55.67276,
@@ -150,7 +147,6 @@
       "pattern": 2,
       "headsign": "Holte St.",
       "state": "timetable-only",
-      "source": "timetable",
       "hadRealtime": false,
       "position": [
         55.67276,
@@ -183,7 +179,6 @@
       "pattern": 3,
       "headsign": "Køge St.",
       "state": "timetable-only",
-      "source": "timetable",
       "hadRealtime": false,
       "position": [
         55.67276,
@@ -216,7 +211,6 @@
       "pattern": 4,
       "headsign": "Næstved St.",
       "state": "timetable-only",
-      "source": "timetable",
       "hadRealtime": false,
       "position": [
         55.67276,

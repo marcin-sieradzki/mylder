@@ -217,7 +217,6 @@ function Lead({ trip, snapshot, network }: LeadProps) {
     state,
     fetched: snapshot.fetched,
     path: network.pathOf(trip.pattern),
-    calls: [],
     now,
   })
   const place =
@@ -228,7 +227,7 @@ function Lead({ trip, snapshot, network }: LeadProps) {
         : fill(where.kind === 'near' ? tripWords.near : tripWords.at, { stop: name(where.stop) })
   const known = DELAY_KNOWN.has(state) && trip.delay !== undefined
   const next = trip.next[0]
-  const sent = trip.updated ?? trip.seen
+  const sent = trip.updated
   return (
     <Surface
       variant="raised"

@@ -37,7 +37,6 @@ export function vehicleTokens(): string[] {
     `${DOT}-timetable-dash`,
     `${DOT}-no-signal-cut-width`,
     `${STATE}-no-signal`,
-    `${STATE}-outline`,
     `${STATE}-halo`,
   ]
 }
@@ -55,8 +54,6 @@ export interface Look {
     readonly dash: readonly [number, number]
   }
   readonly noSignal: { readonly cut: number; readonly grey: RGBA }
-  /** The hairline round a light colour on the light map; transparent on the dark. */
-  readonly outline: RGBA
 }
 
 const TRANSPARENT: RGBA = [0, 0, 0, 0]
@@ -86,7 +83,6 @@ export function lookOf(paint: Paint): Look {
       dash: [on, off],
     },
     noSignal: { cut: size('no-signal-cut-width'), grey: colour('no-signal') },
-    outline: colour('outline'),
   }
 }
 
@@ -113,20 +109,6 @@ export function glyphOf(state: DataState, mode: Mode, colour: RGBA, look: Look):
   const r = look.radius[mode]
   const plain = { fill: colour, line: colour, dash: NO_DASH, cut: 0 }
   switch (state) {
-    case 'live': {
-      // A light colour on the light map gets a hairline, inside the dot's own size.
-      const hair = look.outline[3] > 0 && luminance(colour) > 0.4
-      return hair
-        ? { ...plain, radius: r - 0.5, lineWidth: 1, line: look.outline }
-        : { ...plain, radius: r, lineWidth: 0 }
-    }
-    case 'ageing':
-      return {
-        ...plain,
-        fill: withAlpha(colour, look.ageing.fillOpacity * 255),
-        radius: r - look.ageing.inset,
-        lineWidth: look.ageing.stroke,
-      }
     case 'estimated':
       return {
         ...plain,
@@ -186,13 +168,4 @@ export function parseColour(css: string): RGBA | undefined {
   const alpha = parts[3]
   const a = alpha === undefined ? 1 : parseFloat(alpha) / (alpha.endsWith('%') ? 100 : 1)
   return [r, g, b, Math.round(a * 255)]
-}
-
-/** Relative luminance, 0 to 1, for the hairline rule. */
-function luminance([r, g, b]: RGBA): number {
-  const linear = (channel: number) => {
-    const v = channel / 255
-    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
-  }
-  return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
 }

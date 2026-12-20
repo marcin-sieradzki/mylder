@@ -53,7 +53,6 @@
       "pattern": 0,
       "headsign": "Husum Torv",
       "state": "timetable-only",
-      "source": "timetable",
       "hadRealtime": false,
       "position": [
         55.66971,
@@ -85,7 +84,6 @@
       "pattern": 0,
       "headsign": "Husum Torv",
       "state": "timetable-only",
-      "source": "timetable",
       "hadRealtime": false,
       "position": [
         55.66584,
@@ -117,7 +115,6 @@
       "pattern": 1,
       "headsign": "Sundbyvester Plads",
       "state": "timetable-only",
-      "source": "timetable",
       "hadRealtime": false,
       "position": [
         55.70664,
@@ -149,7 +146,6 @@
       "pattern": 2,
       "headsign": "Sundbyvester Plads",
       "state": "timetable-only",
-      "source": "timetable",
       "hadRealtime": false,
       "position": [
         55.70203354855969,
@@ -181,7 +177,6 @@
       "pattern": 2,
       "headsign": "Sundbyvester Plads",
       "state": "timetable-only",
-      "source": "timetable",
       "hadRealtime": false,
       "position": [
         55.71391934104641,
@@ -213,7 +208,6 @@
       "pattern": 3,
       "headsign": "Teglholmen",
       "state": "timetable-only",
-      "source": "timetable",
       "hadRealtime": false,
       "position": [
         55.69021243968428,
@@ -245,7 +239,6 @@
       "pattern": 3,
       "headsign": "Teglholmen",
       "state": "timetable-only",
-      "source": "timetable",
       "hadRealtime": false,
       "position": [
         55.71171,
@@ -279,7 +272,6 @@
       "pattern": 4,
       "headsign": "Vestamager St. (Metro)",
       "state": "timetable-only",
-      "source": "timetable",
       "hadRealtime": false,
       "position": [
         55.62906,
@@ -301,7 +293,6 @@
       "pattern": 4,
       "headsign": "Vestamager St. (Metro)",
       "state": "timetable-only",
-      "source": "timetable",
       "hadRealtime": false,
       "position": [
         55.6452,
@@ -335,7 +326,6 @@
       "pattern": 5,
       "headsign": "Vanløse St. (Metro)",
       "state": "timetable-only",
-      "source": "timetable",
       "hadRealtime": false,
       "position": [
         55.686615499079764,
@@ -357,7 +347,6 @@
       "pattern": 5,
       "headsign": "Vanløse St. (Metro)",
       "state": "timetable-only",
-      "source": "timetable",
       "hadRealtime": false,
       "position": [
         55.68168,
@@ -390,7 +379,6 @@
       "pattern": 6,
       "headsign": "Hillerød St.",
       "state": "timetable-only",
-      "source": "timetable",
       "hadRealtime": false,
       "position": [
         55.65153,
@@ -423,7 +411,6 @@
       "pattern": 6,
       "headsign": "Hillerød St.",
       "state": "timetable-only",
-      "source": "timetable",
       "hadRealtime": false,
       "position": [
         55.62059021846862,
@@ -455,7 +442,6 @@
       "pattern": 7,
       "headsign": "Hundige St.",
       "state": "timetable-only",
-      "source": "timetable",
       "hadRealtime": false,
       "position": [
         55.76814,
@@ -487,7 +473,6 @@
       "pattern": 7,
       "headsign": "Hundige St.",
       "state": "timetable-only",
-      "source": "timetable",
       "hadRealtime": false,
       "position": [
         55.84039,
@@ -519,7 +504,6 @@
       "pattern": 9,
       "headsign": "Holte St.",
       "state": "timetable-only",
-      "source": "timetable",
       "hadRealtime": false,
       "position": [
         55.60283486015204,
@@ -551,7 +535,6 @@
       "pattern": 10,
       "headsign": "Køge St.",
       "state": "timetable-only",
-      "source": "timetable",
       "hadRealtime": false,
       "position": [
         55.69267,
@@ -584,7 +567,6 @@
       "pattern": 11,
       "headsign": "Næstved St.",
       "state": "timetable-only",
-      "source": "timetable",
       "hadRealtime": false,
       "position": [
         55.63996195411511,

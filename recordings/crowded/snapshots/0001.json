@@ -58,7 +58,7 @@
       "train": 1
     },
     "states": {
-      "estimated": 6
+      "timetable-only": 6
     },
     "cpuMs": 0,
     "timetable": {
@@ -75,11 +75,8 @@
       "mode": "s-tog",
       "pattern": 0,
       "headsign": "Hillerød St.",
-      "state": "estimated",
-      "source": "computed",
-      "seen": 1781587200000,
-      "hadRealtime": true,
-      "delay": 0,
+      "state": "timetable-only",
+      "hadRealtime": false,
       "position": [
         55.67276,
         12.56489
@@ -112,11 +109,8 @@
       "mode": "s-tog",
       "pattern": 0,
       "headsign": "Hillerød St.",
-      "state": "estimated",
-      "source": "computed",
-      "seen": 1781587200000,
-      "hadRealtime": true,
-      "delay": 0,
+      "state": "timetable-only",
+      "hadRealtime": false,
       "position": [
         55.67276,
         12.56489
@@ -149,11 +143,8 @@
       "mode": "s-tog",
       "pattern": 1,
       "headsign": "Hundige St.",
-      "state": "estimated",
-      "source": "computed",
-      "seen": 1781587200000,
-      "hadRealtime": true,
-      "delay": 0,
+      "state": "timetable-only",
+      "hadRealtime": false,
       "position": [
         55.67276,
         12.56489
@@ -186,11 +177,8 @@
       "mode": "s-tog",
       "pattern": 2,
       "headsign": "Holte St.",
-      "state": "estimated",
-      "source": "computed",
-      "seen": 1781587200000,
-      "hadRealtime": true,
-      "delay": 0,
+      "state": "timetable-only",
+      "hadRealtime": false,
       "position": [
         55.67276,
         12.56489
@@ -223,11 +211,8 @@
       "mode": "s-tog",
       "pattern": 3,
       "headsign": "Køge St.",
-      "state": "estimated",
-      "source": "computed",
-      "seen": 1781587200000,
-      "hadRealtime": true,
-      "delay": 0,
+      "state": "timetable-only",
+      "hadRealtime": false,
       "position": [
         55.67276,
         12.56489
@@ -260,11 +245,8 @@
       "mode": "train",
       "pattern": 4,
       "headsign": "Næstved St.",
-      "state": "estimated",
-      "source": "computed",
-      "seen": 1781587200000,
-      "hadRealtime": true,
-      "delay": 0,
+      "state": "timetable-only",
+      "hadRealtime": false,
       "position": [
         55.67276,
         12.56489

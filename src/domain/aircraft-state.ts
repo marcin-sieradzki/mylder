@@ -5,10 +5,11 @@
 // from the same fields and the clock. Times are milliseconds since the epoch; ages and the poll
 // interval are seconds, as the aircraft snapshot carries them. The thresholds hold against the
 // feed as recorded on 26 October 2026 (docs/aircraft.md, "Measured").
-import type { DataState } from './data-state.ts'
-
-/** An aircraft's data state: the trips' states but Timetable only, which never applies to it. */
-export type AircraftState = Exclude<DataState, 'timetable-only'>
+/**
+ * An aircraft's data state: Live and Ageing from its own broadcast, which no vehicle has, then
+ * the trips' Estimated and No signal; never Timetable only, which never applies to it.
+ */
+export type AircraftState = 'live' | 'ageing' | 'estimated' | 'no-signal'
 
 /**
  * How the position was found: broadcast by the aircraft itself (ADS-B, ADS-R or ADS-C), worked

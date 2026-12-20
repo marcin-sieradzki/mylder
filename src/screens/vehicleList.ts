@@ -42,13 +42,7 @@ export interface ListRow {
 const MODE_ORDER: readonly Mode[] = ['metro', 's-tog', 'train', 'light-rail', 'bus']
 
 /** The states from the freshest position to the least sure, as the key lists them. */
-const STATE_ORDER: readonly DataState[] = [
-  'live',
-  'ageing',
-  'estimated',
-  'timetable-only',
-  'no-signal',
-]
+const STATE_ORDER: readonly DataState[] = ['estimated', 'timetable-only', 'no-signal']
 
 /** The rows of the trips on the map with the filters `hidden`, each in its state by the clock. */
 export function rowsOf(
@@ -104,10 +98,10 @@ const byLine: Compare = (a, b) =>
 
 const byDestination: Compare = (a, b) => collator.compare(a.trip.headsign, b.trip.headsign)
 
-/** State order, then within a state the one reported, or else seen, most recently first. */
+/** State order, then within a state the one updated most recently first. */
 const byPosition: Compare = (a, b) =>
   STATE_ORDER.indexOf(a.state) - STATE_ORDER.indexOf(b.state) ||
-  (b.trip.reported ?? b.trip.seen ?? 0) - (a.trip.reported ?? a.trip.seen ?? 0)
+  (b.trip.updated ?? 0) - (a.trip.updated ?? 0)
 
 const COMPARE: Readonly<Record<Exclude<ListColumn, 'delay'>, Compare>> = {
   line: byLine,

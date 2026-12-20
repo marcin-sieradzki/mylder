@@ -19,17 +19,15 @@ Trip planners like Rejseplanen, Citymapper and Google Maps tell you how to get s
 
 ## Honest data states
 
-Live transit data is patchy: some vehicles report their position, some are only estimated, some have no realtime at all, and answers stop coming. Mylder never hides which is which. Every vehicle and departure carries one of these states:
+Live transit data is patchy: some trips send delays, some have no realtime at all, and feeds go quiet. Mylder never hides which is which. Every vehicle and departure carries one of these states:
 
-| State          | Meaning                                                                          | Example label                                 |
-| -------------- | -------------------------------------------------------------------------------- | --------------------------------------------- |
-| Live           | Reported by the vehicle, within about two polls                                  | "Reported 20 s ago"                           |
-| Ageing         | Reported, but older than that and under 5 min                                    | "Last seen 3 min ago"                         |
-| Estimated      | Computed by Rejseplanen, or worked out by Mylder from the timetable and realtime | "Estimated from stops and timetable, not GPS" |
-| Timetable only | No realtime for this trip today, like every Metro train                          | "Timetable only"                              |
-| No signal      | Had realtime, then missing for 5 min                                             | "No signal since 10:42"                       |
+| State          | Meaning                                                            | Example label                                 |
+| -------------- | ------------------------------------------------------------------ | --------------------------------------------- |
+| Estimated      | Worked out by Mylder from the timetable and SIRI-ET's latest delay | "Estimated from stops and timetable, not GPS" |
+| Timetable only | No realtime for this trip today, like every Metro train            | "Timetable only"                              |
+| No signal      | Had realtime, then SIRI-ET's feed sent nothing for 5 min           | "No signal since 10:42"                       |
 
-On the map, reported positions are solid dots and estimated ones are hollow. A position Rejseplanen computes is never shown as Live. Thresholds are first guesses until real coverage is measured. The full rules are in [`docs/data-states.md`](docs/data-states.md), and the words in [`GLOSSARY.md`](GLOSSARY.md).
+No vehicle reports its position to Mylder, so none is shown as Live or Ageing: those two states belong to the planes alone. Thresholds are first guesses until real coverage is measured. The full rules are in [`docs/data-states.md`](docs/data-states.md), and the words in [`GLOSSARY.md`](GLOSSARY.md).
 
 ## How it works
 
@@ -40,7 +38,7 @@ Rejseplanen API ──▶ one Next.js app ──────────CDN─�
   disruptions)       to the Labs GTFS timetable     along their paths
 ```
 
-The free Rejseplanen key allows about one call a minute, so browsers never call the API. The app's server makes that call only while someone is watching, joins the answer to a timetable prepared from Rejseplan Labs GTFS, decides each trip's data state, and serves one snapshot of the whole city through the CDN. Every browser polls that snapshot and moves each vehicle along its path until the next one. Until the key arrives, Mylder runs on the timetable source: it makes no call, places every vehicle where its timetable says it should be, marks each one Timetable only, and says so on every screen ([ADR 0018](docs/adr/0018-mylder-goes-public-on-the-timetable-and-siri-et-and-adds-the-api-with-the-key.md)). A simulated Rejseplanen, which builds the API's answers from the timetable so every data state shows, is there to choose for development and the recordings. One environment variable, `MYLDER_SOURCE`, picks the timetable (the default), the simulation, a recording or the real API ([`docs/testing-seams.md`](docs/testing-seams.md)). The planes overhead come from adsb.lol, which needs no key, on a snapshot of their own that browsers poll every 10 s ([`docs/aircraft.md`](docs/aircraft.md)). The decisions and their reasons are in [`docs/adr/`](docs/adr/); the plumbing in [`docs/live-data.md`](docs/live-data.md), [`docs/timetable.md`](docs/timetable.md) and [`docs/screens.md`](docs/screens.md).
+The free Rejseplanen key allows about one call a minute, so browsers never call the API. The app's server makes that call only while someone is watching, joins the answer to a timetable prepared from Rejseplan Labs GTFS, decides each trip's data state, and serves one snapshot of the whole city through the CDN. Every browser polls that snapshot and moves each vehicle along its path until the next one. Until the key arrives, Mylder runs on the timetable source: it makes no call, places every vehicle where its timetable says it should be, marks each one Timetable only, and says so on every screen ([ADR 0018](docs/adr/0018-mylder-goes-public-on-the-timetable-and-siri-et-and-adds-the-api-with-the-key.md)). A simulated Rejseplanen, which builds the API's answers from the timetable, is there to choose for development and the recordings. One environment variable, `MYLDER_SOURCE`, picks the timetable (the default), the simulation, a recording or the real API ([`docs/testing-seams.md`](docs/testing-seams.md)). The planes overhead come from adsb.lol, which needs no key, on a snapshot of their own that browsers poll every 10 s ([`docs/aircraft.md`](docs/aircraft.md)). The decisions and their reasons are in [`docs/adr/`](docs/adr/); the plumbing in [`docs/live-data.md`](docs/live-data.md), [`docs/timetable.md`](docs/timetable.md) and [`docs/screens.md`](docs/screens.md).
 
 ## Roadmap
 
@@ -87,7 +85,7 @@ npm install
 npm run dev
 ```
 
-It runs on the timetable source, as production does, so no API key is needed: every vehicle is placed where its timetable says it should be, and nothing is invented. To see the simulated Rejseplanen instead, with every data state from Live to No signal, start it with `MYLDER_SOURCE=simulated npm run dev` (or `simulated:<scenario>`, a scenario in `src/tracker/simulation/scenarios.ts`). The interface lives at `/en` and `/da`; `/` sends a visit to the language its browser asks for, English when it asks for neither.
+It runs on the timetable source, as production does, so no API key is needed: every vehicle is placed where its timetable says it should be, and nothing is invented. To see the simulated Rejseplanen instead, start it with `MYLDER_SOURCE=simulated npm run dev` (or `simulated:<scenario>`, a scenario in `src/tracker/simulation/scenarios.ts`). The interface lives at `/en` and `/da`; `/` sends a visit to the language its browser asks for, English when it asks for neither.
 
 Before the first e2e run, install a browser with `npx playwright install chromium`.
 

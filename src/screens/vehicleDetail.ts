@@ -83,16 +83,7 @@ export function stateSentence(input: StateInput) {
   const at = (moment: number | undefined, seconds = false) =>
     moment === undefined ? undefined : clockTime(moment, timezone, { seconds })
   switch (state) {
-    case 'live': {
-      const time = at(trip?.reported, true)
-      return time === undefined ? undefined : fill(words.live, { time })
-    }
-    case 'ageing': {
-      const time = at(trip?.reported)
-      return time === undefined ? undefined : fill(words.ageing, { time })
-    }
     case 'estimated': {
-      if (trip?.source === 'computed') return words.computed
       const delay = shownDelayOf(detail, trip, next) ?? 0
       return fill(words.estimatedDelay, { delay: signedMinutes(delay, words) })
     }

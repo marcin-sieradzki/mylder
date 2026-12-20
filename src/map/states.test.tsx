@@ -119,9 +119,9 @@ describe('an Estimated trip, by the clock', () => {
   })
 })
 
-describe("a reported trip's data state, by the clock", () => {
-  // Rejseplanen's reported positions: the weekday recording's sixth minute reports every other
-  // poll of 60 s, so a report keeps a trip Live for 240 s.
+describe("a trip on Rejseplanen's positions, by the clock", () => {
+  // Rejseplanen's position answers: the weekday recording's sixth minute, whose positions name
+  // trips and place none, so no trip is Live or Ageing, then or later.
   const minute6 = saved('weekday', '0006.json')
   const keys = { A: 's-tog.A.0bc307e3eb.20260616.0707', M1: 'metro.M1.7f21f99145.20260616.0703' }
 
@@ -140,17 +140,13 @@ describe("a reported trip's data state, by the clock", () => {
     }
   })
 
-  it('turns a Live trip Ageing at the Live limit and No signal after 5 minutes, with no poll', () => {
+  it('keeps a trip its answer carried Timetable only, minute after minute, with no poll', () => {
     openOn(minute6, keys, 10)
-    expect(screen.getByText('A: live')).toBeInTheDocument()
-    waitUntil(minute6, 239)
-    expect(screen.getByText('A: live')).toBeInTheDocument()
+    expect(screen.getByText('A: timetable-only')).toBeInTheDocument()
     waitUntil(minute6, 240)
-    expect(screen.getByText('A: ageing')).toBeInTheDocument()
-    waitUntil(minute6, 299)
-    expect(screen.getByText('A: ageing')).toBeInTheDocument()
-    waitUntil(minute6, 300)
-    expect(screen.getByText('A: no-signal')).toBeInTheDocument()
+    expect(screen.getByText('A: timetable-only')).toBeInTheDocument()
+    waitUntil(minute6, 600)
+    expect(screen.getByText('A: timetable-only')).toBeInTheDocument()
     expect(screen.getByText('M1: timetable-only')).toBeInTheDocument()
   })
 })

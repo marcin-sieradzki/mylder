@@ -212,15 +212,13 @@ export const layer: Layer.Layer<
         const table = yield* feed.table(now)
         const joined = table ? joinTable(timetable, table) : NO_UPDATES
         const lastMessage = latest(table?.lastMessageAt, previous?.updates.lastMessage)
-        const { trips, unmatched, history } = buildTrips({
+        const { trips, unmatched, carried, history } = buildTrips({
           timetable,
           now,
           answer: outcome.answer,
           history: yield* storedHistory,
           updates: joined.trips,
           context: {
-            pollInterval: pace.pollInterval,
-            positionMode,
             health: api,
             ...updatesContext({ kind: feed.updates.kind, lastMessage }),
           },
@@ -245,7 +243,8 @@ export const layer: Layer.Layer<
           },
           store: 'ok',
           lastSeen: lastSeenByMode(
-            trips,
+            carried,
+            now,
             previous?.lastSeen,
             serviceDayStart(timetable.serviceDaysAt(now)[0], timezone),
           ),
