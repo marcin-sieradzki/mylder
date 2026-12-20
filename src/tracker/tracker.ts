@@ -406,6 +406,10 @@ export const layer: Layer.Layer<
         )
         return { ...snapshot, nextDue: now + MIN_CDN_SECONDS * 1000 }
       }
+      // A request slowed between its read and the lease may take it after the lease ran out on
+      // a run that already stored its snapshot: then that snapshot is served, not run again.
+      const storedSince = yield* stored
+      if (storedSince && storedSince.nextDue !== previous?.nextDue) return storedSince
       const { snapshot, history } = yield* run(now, previous)
       yield* store.set(key('snapshot'), snapshot, SNAPSHOT_SECONDS)
       yield* store.set(key('history'), history, SNAPSHOT_SECONDS)

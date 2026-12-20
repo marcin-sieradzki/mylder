@@ -63,10 +63,10 @@ interface FakeLink {
 }
 
 /** Entra ID and the app, answering as they would, and what each was sent. */
-function stubs() {
+function stubs(hold = false) {
   const sent = { tokens: [] as string[], app: [] as string[] }
   /** Entra ID up or refusing, and, while `hold` is set, answering only when `release` says. */
-  const stub = { entraUp: true, hold: false, held: [] as (() => void)[] }
+  const stub = { entraUp: true, hold, held: [] as (() => void)[] }
   const fetch = (async (input: string | URL | Request, init?: RequestInit) => {
     const url = String(input)
     if (url === `https://login.microsoftonline.com/${TENANT_ID}/oauth2/v2.0/token`) {
@@ -91,8 +91,8 @@ function stubs() {
   return { fetch, sent, stub }
 }
 
-/** The listener started on the fake links, with every line it logs. */
-function started() {
+/** The listener started on the fake links, with every line it logs; `hold` holds Entra ID's answers from the start. */
+function started(hold = false) {
   const links: FakeLink[] = []
   const connect: Connect = (to, clientId, token, events) => {
     const link: FakeLink = {
@@ -116,7 +116,7 @@ function started() {
     }
   }
   const lines: LogLine[] = []
-  const { fetch, sent, stub } = stubs()
+  const { fetch, sent, stub } = stubs(hold)
   const running = startListener({
     config,
     connect,
@@ -151,8 +151,8 @@ afterEach(() => {
 })
 
 /** Starts the listener for a test, and stops it after. */
-function run() {
-  const listener = started()
+function run(hold = false) {
+  const listener = started(hold)
   stop = listener.running.stop
   return listener
 }
@@ -299,6 +299,35 @@ describe('the listener’s loop', () => {
       // The 09:20 reopen's link, on the last token Entra ID gave.
       expect(open(dataset)[0]).toBe(opened(dataset).at(-1))
     }
+  })
+
+  it('stops every timer when stopped while its first token is on its way', async () => {
+    const { running, stub, sent, opened } = run(true)
+    await settle()
+    expect(stub.held).toHaveLength(1)
+    running.stop()
+    for (const answer of stub.held.splice(0)) answer()
+    await settle()
+    expect(vi.getTimerCount()).toBe(0)
+    await vi.advanceTimersByTimeAsync(60 * 60_000)
+    expect(sent.tokens).toHaveLength(1)
+    expect(opened('788')).toEqual([])
+  })
+
+  it('stops every timer when stopped while a renewed token is on its way', async () => {
+    vi.setSystemTime(cph('02:00:00'))
+    const { running, stub, sent } = run()
+    await settle()
+    stub.hold = true
+    await vi.advanceTimersByTimeAsync(15 * 60_000)
+    expect(stub.held).toHaveLength(1)
+    running.stop()
+    stub.hold = false
+    for (const answer of stub.held.splice(0)) answer()
+    await settle()
+    expect(vi.getTimerCount()).toBe(0)
+    await vi.advanceTimersByTimeAsync(60 * 60_000)
+    expect(sent.tokens).toHaveLength(2)
   })
 
   it('reopens a link that can’t take its new token, and logs it', async () => {
