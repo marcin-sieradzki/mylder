@@ -74,7 +74,7 @@ Perron's `vehicle-dot.live-threshold` and `vehicle-dot.ageing-threshold` tokens 
 - **Cancelled calls:** a trip that skips some stops is drawn, and those calls are marked Cancelled.
 - **Extra trip:** a trip an answer adds that the timetable lacks. It shows in departure lists, and on the map only if its stops match a known pattern.
 - **Inside the box only:** Mylder asks for positions in one box around Greater Copenhagen (`docs/live-data.md`), and the timetable is cut to the same box. A trip whose path leaves the box leaves the map at its edge, and while its timetable puts it outside the box, its absence from position answers means nothing.
-- **Beyond the cap:** a position answer that holds exactly as many trips as it may hold (1,000) is incomplete. A trip missing from such an answer is not treated as missing: it keeps its last position and state, aged by the clock, as if that answer had not come. The server records that the cap bit, so the box can be split into halves polled on alternate minutes (#18).
+- **Beyond the cap:** a position answer that holds exactly as many trips as it may hold (1,000) is incomplete. A trip missing from such an answer loses nothing that places it or sets its state, since no answer does either (ADR 0020). The server records that the cap bit, so the box can be split into halves polled on alternate minutes (#18).
 
 ## The Metro
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@effect/vitest'
-import { Effect } from 'effect'
+import { Effect, References } from 'effect'
 import { TestClock } from 'effect/testing'
 import type { Service } from './rejseplanen/answers'
 import { callsKey } from './rejseplanen/client'
@@ -8,6 +8,10 @@ import { readSource } from './source'
 import { Store } from './store'
 import { fixtureTimetable } from './testing'
 import { Tracker } from './tracker'
+import { join } from 'node:path'
+import { recordingDir } from './recording/layer'
+import { stoppedCpu } from './report'
+import { loadTimetable } from './timetable'
 
 // A stop's arrivals (docs/screens.md, "Stop panel"): the trips arriving at its platforms in the
 // next 30 minutes, from the timetable plus the snapshot's delays, on the weekday recording from
@@ -15,6 +19,7 @@ import { Tracker } from './tracker'
 const timetable = await fixtureTimetable()
 const recording = readSource('recording:weekday')
 const prefix = keyPrefixOf(recording)
+const siriTimetable = await loadTimetable(join(recordingDir('siri-et'), 'timetable'))
 
 // As the recording was frozen: its position mode, and a run each minute from 07:20.
 const onTheRecording = trackerLayer({ timetable, source: recording })
@@ -259,20 +264,36 @@ describe('a stop’s arrivals, on a source that asks Rejseplanen for positions',
       expect(yield* callsTo('multiDepartureBoard')).toBe(0)
     }).pipe(Effect.provide(onTheRecording)),
   )
+})
+
+describe('a stop’s arrivals, on SIRI-ET’s delays', () => {
+  // The timetable source with `MYLDER_UPDATES=recording:siri-et`, on Saturday 31 October 2026, at
+  // 09:30 in Copenhagen: København H, where an IC arrives 7 min late.
+  const onDelays = trackerLayer({
+    timetable: siriTimetable,
+    source: { kind: 'timetable' },
+    updates: { kind: 'recording', folder: 'siri-et' },
+    cpu: stoppedCpu,
+  })
 
   it.effect('carry the snapshot’s delays and states', () =>
     Effect.gen(function* () {
-      yield* playTo(22)
-      const answer = (yield* arrivalsAt(NORREPORT))!
-      expect(answer.source).toEqual({ kind: 'timetable' })
-      const { trips } = yield* (yield* Tracker).getSnapshot
-      const late = answer.arrivals.filter((row) => row.expected !== undefined)
-      expect(late.length).toBeGreaterThan(0)
-      for (const row of late) {
-        const trip = trips.find((each) => each.key === row.trip)!
-        expect(row.expected! - row.scheduled).toBe(trip.delay! * 1000)
+      yield* TestClock.setTime(Date.parse('2026-10-31T09:30:00+01:00'))
+      const tracker = yield* Tracker
+      const { trips } = yield* tracker.getSnapshot
+      const answer = (yield* tracker.getStopArrivals(KOBENHAVN_H))!
+      expect(answer.source.kind).toBe('timetable')
+      // Each Estimated trip arriving whose next calls the snapshot times here, at the time it gives.
+      const timed = answer.arrivals.flatMap((row) => {
+        const trip = trips.find((each) => each.key === row.trip)
+        const call = trip?.next.find((each) => each.stop === KOBENHAVN_H)
+        return trip?.state === 'estimated' && call ? [{ row, trip, call }] : []
+      })
+      expect(timed.some(({ call, row }) => (call.arrival ?? call.time) > row.scheduled)).toBe(true)
+      for (const { row, trip, call } of timed) {
+        expect(row.expected).toBe(call.arrival ?? call.time)
         expect(row.state).toBe(trip.state)
       }
-    }).pipe(Effect.provide(onTheRecording)),
+    }).pipe(Effect.provideService(References.MinimumLogLevel, 'Warn'), Effect.provide(onDelays)),
   )
 })
