@@ -23,10 +23,11 @@ import { MapScreen } from './MapScreen'
 import { Providers } from './Providers'
 import { BOARD_GRACE } from './StopPanel'
 
-// A stop's departures panel from the stop route's answers saved with the weekday recording, at
-// the start of its second minute, 07:21:00 in Copenhagen. jsdom has no server: the route answers
-// from those files, and a test changes one where the recording shows no such case.
-const saved = (stop: string, recording = 'weekday'): StopDepartures =>
+// A stop's departures panel from the stop route's answers saved with the timetable source's run,
+// at the start of its second minute, 07:21:00 in Copenhagen. jsdom has no server: the route
+// answers from those files, and a test changes one where the run shows no such case, such as a
+// delay from SIRI-ET.
+const saved = (stop: string, recording = 'timetable-source'): StopDepartures =>
   JSON.parse(
     readFileSync(
       join(process.cwd(), 'recordings', recording, 'answers', 'stops', `${stop}.json`),
@@ -34,28 +35,70 @@ const saved = (stop: string, recording = 'weekday'): StopDepartures =>
     ),
   ) as StopDepartures
 
-/** Nørreport St.: Live and Estimated departures by bus and S-tog. */
-const NORREPORT = saved('27532')
+const E_TO_KOGE = 's-tog.E.e8dc141a28.20260616.0702'
+const BUS_TO_HUSUM = 'bus.5C.32331e0e20.20260616.0707'
+
+/**
+ * `answer` with each trip `delays` names Estimated, late by its seconds, as an update from SIRI-ET
+ * makes it.
+ */
+const updatedBy = (answer: StopDepartures, delays: Record<string, number>): StopDepartures => ({
+  ...answer,
+  departures: answer.departures.map((row) =>
+    row.trip in delays
+      ? { ...row, state: 'estimated', expected: row.scheduled + delays[row.trip] * 1000 }
+      : row,
+  ),
+})
+
+/**
+ * Nørreport St.: departures by bus and S-tog, line E to Køge St. and the 5C to Husum Torv each
+ * 2 min late by its update, the rest on their timetable.
+ */
+const NORREPORT = updatedBy(saved('27532'), { [E_TO_KOGE]: 120, [BUS_TO_HUSUM]: 120 })
 /** Orientkaj St.: one Timetable only bus. */
 const ORIENTKAJ = saved('54307')
 /** Hillerød St.: none in the next 30 minutes. */
 const HILLEROD = saved('8600683')
 /** Bella Center St.: the Metro alone, every 4 minutes towards Vestamager. */
 const BELLA_CENTER = saved('8603313')
-/** Refshaleøen: the 991 to Teglholmen standing at the stop until 07:23, Estimated. */
-const REFSHALEOEN = saved('48645')
+/** Refshaleøen: the 991 to Teglholmen standing at the stop until 07:23, on time by its update. */
+const REFSHALEOEN = ((answer: StopDepartures): StopDepartures => ({
+  ...answer,
+  standing: answer.standing.map((trip) => ({
+    ...trip,
+    state: 'estimated',
+    expected: trip.scheduled,
+  })),
+}))(saved('48645'))
 
 /** A stop's arrivals, saved with the recording beside its departures at the same moment. */
 const savedArrivals = (stop: string): StopArrivals =>
   JSON.parse(
     readFileSync(
-      join(process.cwd(), 'recordings', 'weekday', 'answers', 'arrivals', `${stop}.json`),
+      join(process.cwd(), 'recordings', 'timetable-source', 'answers', 'arrivals', `${stop}.json`),
       'utf8',
     ),
   ) as StopArrivals
 
-/** Nørreport St.'s arrivals: Live and Estimated buses and S-tog, each from where it comes. */
-const NORREPORT_ARRIVALS = savedArrivals('27532')
+/**
+ * Nørreport St.'s arrivals: buses and S-tog, each from where it comes; line E from Holte St. 2 min
+ * late by its update, and the 5C from Herlev Hospital on time by its own.
+ */
+const NORREPORT_ARRIVALS = ((answer: StopArrivals): StopArrivals => {
+  const delays: Record<string, number> = {
+    [E_TO_KOGE]: 120,
+    'bus.5C.b4936c5f43.20260616.0700': 0,
+  }
+  return {
+    ...answer,
+    arrivals: answer.arrivals.map((row) =>
+      row.trip in delays
+        ? { ...row, state: 'estimated', expected: row.scheduled! + delays[row.trip] * 1000 }
+        : row,
+    ),
+  }
+})(savedArrivals('27532'))
 /** Bella Center St.'s arrivals: the Metro alone, every 4 minutes from Vanløse. */
 const BELLA_CENTER_ARRIVALS = savedArrivals('8603313')
 /** Hillerød St.'s arrivals: none in the next 30 minutes. */
@@ -88,9 +131,6 @@ const withRow = (
   ...answer,
   departures: answer.departures.map((row) => (row.trip === trip ? { ...row, ...change } : row)),
 })
-
-const E_TO_KOGE = 's-tog.E.e8dc141a28.20260616.0702'
-const BUS_TO_HUSUM = 'bus.5C.32331e0e20.20260616.0707'
 
 function openStop(lang: Lang, search: string) {
   window.history.replaceState(null, '', `/${lang}${search}`)
@@ -179,12 +219,12 @@ describe("a stop's departures", () => {
     // The soonest: line E, two minutes late, its timetabled time struck beside the expected one.
     const first = within(departures).getAllByRole('listitem')[0]
     expect(first).toHaveTextContent('Køge St.')
-    expect(first).toHaveTextContent('Live')
-    expect(first).toHaveTextContent('8 min')
+    expect(first).toHaveTextContent('Estimated')
+    expect(first).toHaveTextContent('~8 min')
     expect(first).toHaveTextContent('+2')
     const timetabled = within(first).getByText('07:27')
     expect(getComputedStyle(timetabled).textDecorationLine).toBe('line-through')
-    expect(within(first).getByText('07:29')).toBeInTheDocument()
+    expect(within(first).getByText('07:29')).toHaveTextContent(/^~07:29$/)
   })
 
   it('reads an Estimated departure’s time with "~"', async () => {
@@ -200,7 +240,7 @@ describe("a stop's departures", () => {
     const stop = await panel('Nørreport St.')
     const koge = row(stop, 'Køge St.')
     expect(koge).toHaveTextContent('Cancelled')
-    expect(koge).not.toHaveTextContent('Live')
+    expect(koge).not.toHaveTextContent('Estimated')
     // The countdown's figure sits in the countdown, which the row strikes.
     const countdown = within(koge).getByText('8').parentElement!
     expect(getComputedStyle(countdown).textDecorationLine).toBe('line-through')
@@ -208,7 +248,7 @@ describe("a stop's departures", () => {
     expect(getComputedStyle(within(koge).getByText('07:27')).textDecorationLine).toBe(
       'line-through',
     )
-    expect(within(koge).queryByText('07:29')).not.toBeInTheDocument()
+    expect(within(koge).queryByText(/07:29/)).not.toBeInTheDocument()
     expect(within(stop).getByRole('list', { name: 'Departures' }).children).toHaveLength(10)
   })
 
@@ -235,7 +275,10 @@ describe("a stop's departures", () => {
   it('ages a row’s state with its trip on the map, and keeps the board’s realtime Estimated', async () => {
     // The page's snapshot of the answers' minute, where the bus to Husum has gone quiet.
     const page = JSON.parse(
-      readFileSync(join(process.cwd(), 'recordings', 'weekday', 'snapshots', '0002.json'), 'utf8'),
+      readFileSync(
+        join(process.cwd(), 'recordings', 'timetable-source', 'snapshots', '0002.json'),
+        'utf8',
+      ),
     ) as Snapshot
     const snapshot: Snapshot = {
       ...page,
@@ -696,9 +739,9 @@ describe('the trips standing at a stop’s platforms', () => {
     expect(all).toHaveTextContent('Show fewer')
   })
 
-  it('shows 4 of the six trains standing at København H on the crowded recording, and the rest on Show all', async () => {
-    // Its stop route's answer at 07:22:00, saved with the recording.
-    const crowded = saved('8600626', 'crowded')
+  it('shows 4 of the six trains standing at København H on the crowded timetable, and the rest on Show all', async () => {
+    // Its stop route's answer at 07:22:00, saved with the timetable source's run on it.
+    const crowded = saved('8600626', 'timetable-crowded')
     vi.setSystemTime(crowded.fetched)
     answers.set('8600626', crowded)
     openStop('en', '?stop=8600626')
@@ -842,13 +885,13 @@ describe('the Departures and Arrivals tabs', () => {
     expect(first).toHaveTextContent('E')
     expect(first).toHaveTextContent('From Holte St.')
     expect(first).not.toHaveTextContent('Køge St.')
-    expect(first).toHaveTextContent('Live')
-    expect(first).toHaveTextContent('8 min')
+    expect(first).toHaveTextContent('Estimated')
+    expect(first).toHaveTextContent('~8 min')
     expect(first).toHaveTextContent('+2')
     expect(getComputedStyle(within(first).getByText('07:27')).textDecorationLine).toBe(
       'line-through',
     )
-    expect(within(first).getByText('07:29')).toBeInTheDocument()
+    expect(within(first).getByText('07:29')).toHaveTextContent(/^~07:29$/)
     // An Estimated arrival's time reads "~".
     const herlev = row(list, 'From Herlev Hospital, Sløjfen')
     expect(herlev).toHaveTextContent('Estimated')
@@ -935,7 +978,7 @@ describe('the Departures and Arrivals tabs', () => {
     })
     const holte = row(list, 'From Holte St.')
     expect(holte).toHaveTextContent('Cancelled')
-    expect(holte).not.toHaveTextContent('Live')
+    expect(holte).not.toHaveTextContent('Estimated')
     // The countdown's figure sits in the countdown, which the row strikes.
     const countdown = within(holte).getByText('8').parentElement!
     expect(getComputedStyle(countdown).textDecorationLine).toBe('line-through')
@@ -943,7 +986,7 @@ describe('the Departures and Arrivals tabs', () => {
     expect(getComputedStyle(within(holte).getByText('07:27')).textDecorationLine).toBe(
       'line-through',
     )
-    expect(within(holte).queryByText('07:29')).not.toBeInTheDocument()
+    expect(within(holte).queryByText(/07:29/)).not.toBeInTheDocument()
     // It stays in the list.
     expect(within(list).getAllByRole('listitem')).toHaveLength(10)
   })
@@ -1095,7 +1138,7 @@ describe('a stop opened by link before the page’s clock settles', () => {
     const stop = await panel('Nørreport St.')
     const departures = within(stop).getByRole('list', { name: 'Departures' })
     expect(countdowns(departures)).toEqual(Array(10).fill('—Unknown'))
-    expect(within(departures).getByText('07:29')).toBeInTheDocument()
+    expect(within(departures).getByText('07:29')).toHaveTextContent(/^~07:29$/)
     expect(stop).toHaveTextContent('Rejseplanen · departures 07:21:00')
     expect(stop).not.toHaveTextContent('may be out of date')
     // The stop's messages read as at the moment of its answer.
@@ -1103,7 +1146,7 @@ describe('a stop opened by link before the page’s clock settles', () => {
       'Nørreport lukket for busser',
     )
     settle()
-    expect(countdowns(departures)[0]).toBe('8 min')
+    expect(countdowns(departures)[0]).toBe('~8 min')
     expect(countdowns(departures)).not.toContain('—Unknown')
     unmount()
   })
@@ -1130,7 +1173,7 @@ describe('a stop opened by link before the page’s clock settles', () => {
     expect(stop).toHaveTextContent('Rejseplanen · arrivals 07:21:00')
     expect(stop).not.toHaveTextContent('may be out of date')
     settle()
-    expect(countdowns(arrivals)[0]).toBe('8 min')
+    expect(countdowns(arrivals)[0]).toBe('~8 min')
     unmount()
   })
 })

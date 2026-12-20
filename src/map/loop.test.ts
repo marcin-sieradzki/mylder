@@ -14,9 +14,10 @@ import { motionPauseStore, type MotionPause } from './pause.ts'
 import { basemapStyle, paintTokens } from './style/basemap.ts'
 import { vehiclePaint, vehiclesOf, type Vehicles } from './vehicles.ts'
 
-// The weekday recording's sixth and seventh minutes on its own timetable. A runs from 12,550 m at
-// fetch to 14,350 m 60 s later, and the seventh minute agrees, so it carries on from there.
-const recording = join(process.cwd(), 'recordings', 'weekday')
+// The timetable source's sixth and seventh minutes on its own timetable. A runs from 15,040 m at
+// fetch to 15,403 m 60 s later, at 6.05 m/s, and the seventh minute agrees, so it carries on from
+// there.
+const recording = join(process.cwd(), 'recordings', 'timetable-source')
 const read = (path: string): unknown => JSON.parse(readFileSync(join(recording, path), 'utf8'))
 const manifest = read('timetable/manifest.json') as { files: Record<string, string> }
 const network = readNetwork({
@@ -29,15 +30,15 @@ const minute6 = read('snapshots/0006.json') as Snapshot
 const minute7 = read('snapshots/0007.json') as Snapshot
 const s = (seconds: number) => minute6.fetched + seconds * 1000
 
-const A_LIVE = 's-tog.A.0bc307e3eb.20260616.0707'
-const A_PATTERN = minute6.trips.find((trip) => trip.key === A_LIVE)!.pattern
+const A = 's-tog.A.0bc307e3eb.20260616.0707'
+const A_PATTERN = minute6.trips.find((trip) => trip.key === A)!.pattern
 
 const vehiclesFrom = (snapshot: Snapshot) =>
   vehiclesOf(snapshot, network, readPaint(document.documentElement, vehiclePaint(network)))
 
 /** Where A is drawn, as longitude and latitude. */
 const drawnA = (vehicles: Vehicles) => {
-  const i = vehicles.keys.indexOf(A_LIVE)
+  const i = vehicles.keys.indexOf(A)
   return [...vehicles.positions.subarray(i * 2, i * 2 + 2)]
 }
 
@@ -128,12 +129,12 @@ describe('the vehicles between polls', () => {
     start()
     const vehicles = vehiclesFrom(minute6)
     loop!.show(vehicles, minute6, network)
-    // Opened 10 s after fetch: 300 m on, at 30 m/s.
-    expect(offA(vehicles, 12850)).toBeLessThan(1)
+    // Opened 10 s after fetch: 60.5 m on, at 6.05 m/s.
+    expect(offA(vehicles, 15100.5)).toBeLessThan(1)
     wait(1000)
-    expect(offA(vehicles, 12880)).toBeLessThan(1)
+    expect(offA(vehicles, 15106.55)).toBeLessThan(1)
     wait(20_000)
-    expect(offA(vehicles, 13480)).toBeLessThan(1)
+    expect(offA(vehicles, 15227.55)).toBeLessThan(1)
   })
 
   it('says how far along its path each moving dot was last placed, and where its last stop is', () => {
@@ -141,8 +142,8 @@ describe('the vehicles between polls', () => {
     start()
     loop!.show(vehiclesFrom(minute6), minute6, network)
     wait(1000)
-    const along = loop!.along(A_LIVE)!
-    expect(along.progress).toBeCloseTo(12880, -1)
+    const along = loop!.along(A)!
+    expect(along.progress).toBeCloseTo(15106.55, -1)
     expect(along.end).toBe(network.pathOf(A_PATTERN).stops.at(-1))
     expect(loop!.along('bus.nothing')).toBeUndefined()
   })
@@ -157,10 +158,10 @@ describe('the vehicles between polls', () => {
       hidden: new Set(['bus']),
     })
     loop!.show(withoutBuses, minute6, network)
-    // At 15 s, 450 m on from fetch, at 30 m/s, as if nothing had been filtered.
-    expect(offA(withoutBuses, 13000)).toBeLessThan(1)
+    // At 15 s, 90.75 m on from fetch, at 6.05 m/s, as if nothing had been filtered.
+    expect(offA(withoutBuses, 15130.75)).toBeLessThan(1)
     wait(5000)
-    expect(offA(withoutBuses, 13150)).toBeLessThan(1)
+    expect(offA(withoutBuses, 15161)).toBeLessThan(1)
   })
 
   it('keeps each stilled dot where it stands when a mode filter changes which trips are drawn', () => {
@@ -174,8 +175,8 @@ describe('the vehicles between polls', () => {
       hidden: new Set(['bus']),
     })
     loop!.show(withoutBuses, minute6, network)
-    // Paused at 10 s, 300 m on from fetch: still there at 30 s.
-    expect(offA(withoutBuses, 12850)).toBeLessThan(1)
+    // Paused at 10 s, 60.5 m on from fetch: still there at 30 s.
+    expect(offA(withoutBuses, 15100.5)).toBeLessThan(1)
   })
 
   it('moves every other dot when one trip has no path to move along', () => {
@@ -189,7 +190,7 @@ describe('the vehicles between polls', () => {
     const vehicles = vehiclesFrom(minute6)
     loop!.show(vehicles, minute6, broken)
     wait(1000)
-    expect(offA(vehicles, 12880)).toBeLessThan(1)
+    expect(offA(vehicles, 15106.55)).toBeLessThan(1)
   })
 
   it('leaves a trip that cannot be placed where the snapshot put it, and moves every other', () => {
@@ -213,7 +214,7 @@ describe('the vehicles between polls', () => {
     const where = [...vehicles.positions.subarray(i * 2, i * 2 + 2)]
     loop!.show(vehicles, minute6, broken)
     wait(1000)
-    expect(offA(vehicles, 12880)).toBeLessThan(1)
+    expect(offA(vehicles, 15106.55)).toBeLessThan(1)
     expect([...vehicles.positions.subarray(i * 2, i * 2 + 2)]).toEqual(where)
     // Two 5C trips run on the pattern: each is said once, not on every frame.
     expect(errors).toHaveBeenCalledTimes(2)
@@ -237,10 +238,10 @@ describe('the vehicles between polls', () => {
     wait(55_000)
     const next = vehiclesFrom(minute7)
     loop!.show(next, minute7, network)
-    // At 65 s, 14,350 m plus 5 s at 5.75 m/s.
-    expect(offA(next, 14378.75)).toBeLessThan(1)
+    // At 65 s, 15,403 m plus 5 s at 6.05 m/s.
+    expect(offA(next, 15433.25)).toBeLessThan(1)
     wait(10_000)
-    expect(offA(next, 14436.25)).toBeLessThan(1)
+    expect(offA(next, 15493.75)).toBeLessThan(1)
   })
 
   it('steps the dots only when a snapshot lands, when the system asks for reduced motion', () => {
@@ -248,16 +249,16 @@ describe('the vehicles between polls', () => {
     start(true)
     const vehicles = vehiclesFrom(minute6)
     loop!.show(vehicles, minute6, network)
-    expect(offA(vehicles, 12850)).toBeLessThan(1)
+    expect(offA(vehicles, 15100.5)).toBeLessThan(1)
     wait(30_000)
-    expect(offA(vehicles, 12850)).toBeLessThan(1)
+    expect(offA(vehicles, 15100.5)).toBeLessThan(1)
     // The seventh minute lands at 65 s: A steps to where it is then, and stays.
     vi.setSystemTime(s(65))
     const next = vehiclesFrom(minute7)
     loop!.show(next, minute7, network)
-    expect(offA(next, 14378.75)).toBeLessThan(1)
+    expect(offA(next, 15433.25)).toBeLessThan(1)
     wait(10_000)
-    expect(offA(next, 14378.75)).toBeLessThan(1)
+    expect(offA(next, 15433.25)).toBeLessThan(1)
   })
 
   it('stops the dots while paused, steps them per snapshot, and moves them again after', () => {
@@ -266,26 +267,26 @@ describe('the vehicles between polls', () => {
     const vehicles = vehiclesFrom(minute6)
     loop!.show(vehicles, minute6, network)
     pause.set(true)
-    expect(offA(vehicles, 12850)).toBeLessThan(1)
+    expect(offA(vehicles, 15100.5)).toBeLessThan(1)
     wait(30_000)
-    expect(offA(vehicles, 12850)).toBeLessThan(1)
+    expect(offA(vehicles, 15100.5)).toBeLessThan(1)
     // A state turning by the clock redraws the glyphs, and moves nothing.
     const reglyphed = vehiclesFrom(minute6)
     loop!.show(reglyphed, minute6, network)
-    expect(offA(reglyphed, 12850)).toBeLessThan(1)
+    expect(offA(reglyphed, 15100.5)).toBeLessThan(1)
     vi.setSystemTime(s(65))
     const next = vehiclesFrom(minute7)
     loop!.show(next, minute7, network)
-    expect(offA(next, 14378.75)).toBeLessThan(1)
+    expect(offA(next, 15433.25)).toBeLessThan(1)
     wait(10_000)
-    expect(offA(next, 14378.75)).toBeLessThan(1)
+    expect(offA(next, 15433.25)).toBeLessThan(1)
     // Unpaused at 75 s, 10 s behind its timeline, the dot runs on at twice its pace: at 80 s it
     // is where the timeline had it at 75 s, and from 85 s it follows the timeline.
     pause.set(false)
     wait(5000)
-    expect(offA(next, 14350 + 5.75 * 15)).toBeLessThan(1)
+    expect(offA(next, 15403 + 6.05 * 15)).toBeLessThan(1)
     wait(6000)
-    expect(offA(next, 14350 + 5.75 * 26)).toBeLessThan(1)
+    expect(offA(next, 15403 + 6.05 * 26)).toBeLessThan(1)
     // Reduced motion, turned on, stills them too.
     media.change(true)
     const still = drawnA(next)

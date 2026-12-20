@@ -13,10 +13,10 @@ import { MapScreen } from './MapScreen'
 import { Providers } from './Providers'
 
 // The Overview on the timetable source (docs/screens.md, "City pulse", "The Vehicles list" and
-// "Disruptions"): the tracker's run with no calls, saved in recordings/timetable-source, its last
+// "Disruptions"): the tracker's run with no calls, saved in recordings/timetable-source, its sixth
 // minute, built at 07:25:00 in Copenhagen. Its 18 trips are all Timetable only: 7 buses, one of
-// them Waiting at its first stop, 6 S-trains, 4 Metro trains and 1 regional train, on the weekday
-// recording's timetable. Nothing in the Overview names Rejseplanen's positions or its messages.
+// them Waiting at its first stop, 6 S-trains, 4 Metro trains and 1 regional train, on the fixture
+// timetable. Nothing in the Overview names Rejseplanen's positions or its messages.
 const folder = join(process.cwd(), 'recordings', 'timetable-source')
 const read = (path: string): unknown => JSON.parse(readFileSync(join(folder, path), 'utf8'))
 const minute6 = read('snapshots/0006.json') as Snapshot

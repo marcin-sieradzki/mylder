@@ -13,7 +13,10 @@ import { vehiclePaint, vehiclesOf } from './vehicles.ts'
 // each dot is drawn, and the vertex shader deck.gl assembles for them, which says where on the
 // canvas a dot's outline and offset land.
 const snapshot = JSON.parse(
-  readFileSync(join(process.cwd(), 'recordings', 'weekday', 'snapshots', '0006.json'), 'utf8'),
+  readFileSync(
+    join(process.cwd(), 'recordings', 'timetable-source', 'snapshots', '0006.json'),
+    'utf8',
+  ),
 ) as Snapshot
 const vehicles = vehiclesOf(
   snapshot,

@@ -5,9 +5,9 @@ import { readNetwork } from '../timetable/network.ts'
 import type { Snapshot, SnapshotTrip } from '../tracker/index.ts'
 import { whereOf } from './where.ts'
 
-// Where a vehicle is, in the words its panel reads: on the weekday recording's own timetable, the
+// Where a vehicle is, in the words its panel reads: on the timetable source's saved timetable, the
 // fixture's real patterns and paths, with trips placed on them by hand.
-const recording = join(process.cwd(), 'recordings', 'weekday')
+const recording = join(process.cwd(), 'recordings', 'timetable-source')
 const read = (path: string): unknown => JSON.parse(readFileSync(join(recording, path), 'utf8'))
 const manifest = read('timetable/manifest.json') as { files: Record<string, string> }
 const network = readNetwork({

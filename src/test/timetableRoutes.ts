@@ -23,5 +23,5 @@ export const timetableRoutesOf =
     return new Response(body, { headers: { 'content-type': 'application/json' } })
   }
 
-/** The timetable routes on the weekday recording. */
-export const timetableRoutes = timetableRoutesOf('weekday')
+/** The timetable routes on the timetable source's saved run. */
+export const timetableRoutes = timetableRoutesOf('timetable-source')

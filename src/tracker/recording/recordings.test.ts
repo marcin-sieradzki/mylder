@@ -124,12 +124,17 @@ describe('a frozen recording', () => {
         expect([...answers.keys()]).toEqual([
           'answers/stops/27532.json',
           'answers/stops/54307.json',
+          'answers/stops/8600683.json',
           'answers/stops/8603313.json',
+          'answers/stops/48645.json',
           'answers/arrivals/27532.json',
           'answers/arrivals/8603313.json',
+          'answers/arrivals/8600683.json',
+          'answers/arrivals/48645.json',
           'answers/trips/s-tog.A.0bc307e3eb.20260616.0707.json',
           'answers/trips/bus.5C.32331e0e20.20260616.0707.json',
           'answers/trips/metro.M1.7f21f99145.20260616.0707.json',
+          'answers/trips/bus.991.7ce514fd98.20260616.0730.json',
         ])
         for (const [file, answer] of answers) {
           const kept = yield* Effect.promise(() => readJson(join(dir, file)))
