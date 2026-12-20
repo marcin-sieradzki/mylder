@@ -4,7 +4,6 @@ import { TestClock } from 'effect/testing'
 import { expectedUnderway } from './build'
 import { EMPTY_ANSWER_MIN_UNDERWAY } from './health'
 import * as Http from './http'
-import { readRef } from './join'
 import { trackerLayer } from './runtime'
 import { simulatedClient } from './simulation/layer'
 import type { Snapshot } from './snapshot'
@@ -92,34 +91,6 @@ const twinPlatforms = Http.layer(
     }).pipe(Effect.orDie),
   ),
 )
-
-/** The planned arrival at a trip's last stop. */
-const arrives = (key: string) =>
-  timetable
-    .tripsOn('2026-06-16')
-    .find((trip) => trip.key === key)!
-    .calls.at(-1)!.arrival
-
-/** The simulation, leaving out the journeys (`ZI@DA`) in `dropped`. */
-const dropping = (dropped: ReadonlySet<string>) =>
-  Http.layer(
-    Http.client((request) =>
-      Effect.gen(function* () {
-        const response = yield* simulatedClient({ timetable }).execute(request)
-        const answer = (yield* response.json) as {
-          Journey?: { JourneyDetailRef: { ref: string } }[]
-        }
-        const kept = (answer.Journey ?? []).filter(
-          (journey) => !dropped.has(readRef(journey.JourneyDetailRef.ref)?.journey ?? ''),
-        )
-        return Http.json(request, 200, { ...answer, Journey: kept })
-      }).pipe(Effect.orDie),
-    ),
-  )
-
-/** The tracker on the patchy scenario, whose hourly outage runs from minute 20 to 27. */
-const patchy = (positionMode: PositionMode) =>
-  trackerLayer({ timetable, source: readSource('simulated:patchy'), positionMode })
 
 /** An answer with no trips in it. */
 const empty = Http.layer(Http.client((request) => Effect.succeed(Http.json(request, 200, {}))))
@@ -242,18 +213,12 @@ describe('the tracker', () => {
         expect(trip.next.length).toBeLessThanOrEqual(3)
         for (const call of trip.next) expect(call.time).toBeGreaterThan(MOMENT)
       }
-      // A computed position is Estimated, and a trip no answer carries is Timetable only.
-      const computed = trips.filter((trip) => trip.source === 'computed')
-      expect(computed.length).toBeGreaterThan(0)
-      expect(computed.every((trip) => trip.state === 'estimated' && trip.journey)).toBe(true)
-      expect(computed.some((trip) => trip.delay !== undefined)).toBe(true)
-      const planned = trips.filter((trip) => trip.source === 'timetable')
-      expect(planned.every((trip) => trip.state === 'timetable-only' && !trip.hadRealtime)).toBe(
-        true,
-      )
-      // The Metro is in no answer, so it is Timetable only.
-      const metro = trips.filter((trip) => trip.mode === 'metro')
-      expect(metro.every((trip) => trip.state === 'timetable-only')).toBe(true)
+      // An answer's journey names its trip and places nothing: with no update, every trip is
+      // Timetable only, placed from its timetable, the ones the answer carried too.
+      const named = trips.filter((trip) => trip.journey !== undefined)
+      expect(named.length).toBeGreaterThan(0)
+      expect(trips.every((trip) => trip.state === 'timetable-only' && !trip.hadRealtime)).toBe(true)
+      expect(trips.every((trip) => trip.delay === undefined)).toBe(true)
     }).pipe(Effect.provide(tracker())),
   )
 
@@ -268,14 +233,22 @@ describe('the tracker', () => {
     }).pipe(Effect.provide(tracker())),
   )
 
-  it.effect('makes REPORT_ONLY positions Live', () =>
-    Effect.gen(function* () {
-      yield* TestClock.setTime(MOMENT)
-      const { trips } = yield* snapshot
-      const reported = trips.filter((trip) => trip.source === 'reported')
-      expect(reported.length).toBeGreaterThan(0)
-      expect(reported.every((trip) => trip.state === 'live' && trip.reported === MOMENT)).toBe(true)
-    }).pipe(Effect.provide(tracker('REPORT_ONLY'))),
+  it.effect(
+    'makes no trip Live or Ageing from REPORT_ONLY positions, and draws none from them',
+    () =>
+      Effect.gen(function* () {
+        yield* TestClock.setTime(MOMENT)
+        const reporting = yield* snapshot
+        const computed = yield* Effect.provide(snapshot, tracker('CALC_REPORT'))
+        expect(reporting.trips.some((trip) => trip.journey !== undefined)).toBe(true)
+        // The same trips, states and places as an answer of computed positions gives.
+        const placed = (s: Snapshot) =>
+          s.trips.map(({ key, state, progress }) => ({ key, state, progress }))
+        expect(placed(reporting)).toEqual(placed(computed))
+        expect(new Set(reporting.trips.map((trip) => trip.state))).toEqual(
+          new Set(['timetable-only']),
+        )
+      }).pipe(Effect.provide(tracker('REPORT_ONLY'))),
   )
 
   it.effect('alternates the modes by minute and says which this answer used', () =>
@@ -288,30 +261,6 @@ describe('the tracker', () => {
       expect(new Set([first.answerMode, second.answerMode])).toEqual(
         new Set(['REPORT_ONLY', 'CALC_REPORT']),
       )
-      const reporting = first.answerMode === 'REPORT_ONLY' ? first : second
-      expect(reporting.trips.some((trip) => trip.state === 'live')).toBe(true)
-    }).pipe(Effect.provide(tracker('alternating'))),
-  )
-
-  it.effect('keeps a reporting trip Live on its report through the computed minute between', () =>
-    Effect.gen(function* () {
-      yield* TestClock.setTime(MOMENT)
-      let previous = yield* snapshot
-      if (previous.answerMode !== 'REPORT_ONLY') previous = yield* minutesLater(1)
-      const reporting = previous.trips.filter((trip) => trip.state === 'live')
-      const computed = yield* minutesLater(1)
-      expect(computed.answerMode).toBe('CALC_REPORT')
-      const keys = new Set(reporting.map((trip) => trip.key))
-      const live = computed.trips.filter((trip) => keys.has(trip.key))
-      expect(live.length).toBeGreaterThan(0)
-      // Live, labelled from its report, and drawn from it, never from the computed position.
-      for (const trip of live) {
-        expect(trip).toMatchObject({
-          state: 'live',
-          source: 'reported',
-          reported: previous.fetched,
-        })
-      }
     }).pipe(Effect.provide(tracker('alternating'))),
   )
 
@@ -324,52 +273,11 @@ describe('the tracker', () => {
     }).pipe(Effect.provide(tracker('CALC_REPORT', withStranger))),
   )
 
-  it.effect('ages a trip that drops out of the answers, moving on all the while', () => {
-    const dropped = new Set<string>()
-    return Effect.gen(function* () {
-      yield* TestClock.setTime(MOMENT)
-      const first = yield* snapshot
-      const trip = first.trips.find(
-        (each) => each.state === 'live' && arrives(each.key) > MOMENT + 8 * 60_000,
-      )!
-      expect(trip).toBeDefined()
-      dropped.add(trip.journey!)
-      const at = (s: Snapshot) => s.trips.find((each) => each.key === trip.key)!
-      const states: string[] = []
-      const sources: string[] = []
-      const progress: number[] = []
-      for (let minute = 1; minute <= 6; minute++) {
-        yield* TestClock.adjust('60 seconds')
-        const later = at(yield* snapshot)
-        states.push(later.state)
-        sources.push(later.source)
-        progress.push(later.progress)
-        expect(later.reported).toBe(MOMENT)
-        expect(later.hadRealtime).toBe(true)
-      }
-      // One missed answer ends nothing and two (at 60 s polls, 150 s) do: Live, then Ageing
-      // from 3 min, then No signal from 5 min, five minutes after the last answer to carry it.
-      expect(states).toEqual(['live', 'live', 'ageing', 'ageing', 'no-signal', 'no-signal'])
-      // Its last report carried on while Live and Ageing, then the timetable plus its delay.
-      expect(sources).toEqual([
-        'reported',
-        'reported',
-        'reported',
-        'reported',
-        'timetable',
-        'timetable',
-      ])
-      expect(progress[0]).toBeGreaterThan(trip.progress)
-      expect(progress).toEqual([...progress].sort((a, b) => a - b))
-      expect(progress[5]).toBeGreaterThan(progress[2])
-    }).pipe(Effect.provide(tracker('REPORT_ONLY', dropping(dropped))))
-  })
-
   it.effect('remembers when an answer last carried each mode, through failed minutes', () =>
     Effect.gen(function* () {
       yield* TestClock.setTime(MOMENT)
       const first = yield* snapshot
-      const carried = new Set(first.trips.filter((trip) => trip.seen).map((trip) => trip.mode))
+      const carried = new Set(first.trips.filter((trip) => trip.journey).map((trip) => trip.mode))
       expect(carried.size).toBeGreaterThan(0)
       expect(Object.keys(first.lastSeen).sort()).toEqual([...carried].sort())
       expect(Object.values(first.lastSeen).every((at) => at === MOMENT)).toBe(true)
@@ -381,12 +289,10 @@ describe('the tracker', () => {
     }).pipe(Effect.provide(tracker('CALC_REPORT', failingAfter(1)))),
   )
 
-  it.effect('lets one failed answer change no trip’s state, and two end Live', () =>
+  it.effect('lets a failed answer change no trip’s state, and keeps every trip moving', () =>
     Effect.gen(function* () {
       yield* TestClock.setTime(MOMENT)
       const good = yield* snapshot
-      const live = good.trips.filter((trip) => trip.state === 'live')
-      expect(live.length).toBeGreaterThan(0)
       const failed = yield* minutesLater(1)
       expect(failed.api).toEqual({ status: 'error', since: MOMENT + 60_000, kind: 'status' })
       expect(failed.status.calls).toEqual([
@@ -401,58 +307,8 @@ describe('the tracker', () => {
         expect(trip.state).toBe(before.get(trip.key)!.state)
         expect(trip.progress).toBeGreaterThanOrEqual(before.get(trip.key)!.progress)
       }
-      // Past the Live limit, 150 s at 60 s polls, the reports are Ageing.
-      const later = yield* minutesLater(2)
-      expect(later.api.since).toBe(MOMENT + 60_000)
-      const states = new Map(later.trips.map((trip) => [trip.key, trip.state]))
-      const still = live.filter((trip) => states.has(trip.key))
-      expect(still.length).toBeGreaterThan(0)
-      expect(still.every((trip) => states.get(trip.key) === 'ageing')).toBe(true)
     }).pipe(Effect.provide(tracker('REPORT_ONLY', failingAfter(1)))),
   )
-
-  for (const [mode, restored] of [
-    ['CALC_REPORT', 'estimated'],
-    ['REPORT_ONLY', 'live'],
-  ] as const) {
-    it.effect(
-      `rides out an outage in ${mode}: error health, trips moving, No signal, then ${restored}`,
-      () =>
-        Effect.gen(function* () {
-          // The patchy scenario answers 503 from minute 20 to 27 of every hour.
-          yield* TestClock.setTime(MOMENT - 60_000)
-          const good = yield* snapshot
-          expect(good.api.status).toBe('ok')
-          const seen = good.trips.filter((trip) => trip.hadRealtime)
-          expect(seen.length).toBeGreaterThan(0)
-
-          // Three 503s in a row: error health, and the trips still there, still moving.
-          const third = yield* minutesLater(3)
-          expect(third.api).toEqual({ status: 'error', since: MOMENT, kind: 'status' })
-          const now = new Map(third.trips.map((trip) => [trip.key, trip]))
-          const underway = seen.filter((trip) => !trip.waiting && now.has(trip.key))
-          expect(underway.length).toBeGreaterThan(0)
-          expect(underway.some((trip) => now.get(trip.key)!.progress > trip.progress)).toBe(true)
-          expect(underway.every((trip) => now.get(trip.key)!.hadRealtime)).toBe(true)
-
-          // Six minutes after the last answer, every trip with realtime is No signal.
-          const out = yield* minutesLater(3)
-          const withRealtime = out.trips.filter((trip) => trip.hadRealtime)
-          expect(withRealtime.length).toBeGreaterThan(0)
-          expect(withRealtime.every((trip) => trip.state === 'no-signal')).toBe(true)
-
-          // The first good answer, at minute 27, restores every trip it carries; one it leaves
-          // out stays No signal.
-          const back = yield* minutesLater(2)
-          expect(back.api).toEqual({ status: 'ok', since: back.fetched })
-          const carried = back.trips.filter((trip) => trip.seen === back.fetched)
-          expect(carried.length).toBeGreaterThan(0)
-          expect(carried.every((trip) => trip.state === restored)).toBe(true)
-          const left = back.trips.filter((trip) => trip.hadRealtime && trip.seen !== back.fetched)
-          expect(left.every((trip) => trip.state === 'no-signal')).toBe(true)
-        }).pipe(Effect.provide(patchy(mode))),
-    )
-  }
 
   it.effect('counts an answer with no trips as empty when the timetable expects plenty', () =>
     Effect.gen(function* () {
@@ -504,7 +360,7 @@ describe('the tracker', () => {
       const s = yield* snapshot
       expect(moved).toBeGreaterThan(0)
       expect(s.status.unmatched).toBe(0)
-      expect(s.trips.some((trip) => trip.source === 'computed')).toBe(true)
+      expect(s.trips.some((trip) => trip.journey !== undefined)).toBe(true)
     }).pipe(
       Effect.provide(
         trackerLayer({
@@ -515,26 +371,5 @@ describe('the tracker', () => {
         }),
       ),
     ),
-  )
-
-  it.effect('answers a stop’s departures and a trip’s calls at the trip’s delay', () =>
-    Effect.gen(function* () {
-      yield* TestClock.setTime(MOMENT)
-      const t = yield* Tracker
-      const { trips } = yield* t.getSnapshot
-      const late = trips.find((trip) => trip.delay !== undefined && trip.delay > 0)!
-      const detail = yield* t.getTripDetail(late.key)
-      expect(detail).toMatchObject({ key: late.key, line: late.line, delay: late.delay })
-      const next = detail!.calls[late.next[0].index]
-      expect(next.expectedDeparture! - next.departure).toBe(late.delay! * 1000)
-
-      const stop = timetable.stops.stopForPlatform(late.next[0].stop)!
-      const board = yield* t.getStopDepartures(stop.id)
-      const row = board?.departures.find((each) => each.trip === late.key)
-      expect(row).toMatchObject({ expected: next.expectedDeparture, state: late.state })
-
-      expect(yield* t.getStopDepartures('no such stop')).toBeUndefined()
-      expect(yield* t.getTripDetail('bus.5C.nothing.20260616.0700')).toBeUndefined()
-    }).pipe(Effect.provide(tracker())),
   )
 })

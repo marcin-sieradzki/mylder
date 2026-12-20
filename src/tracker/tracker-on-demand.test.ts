@@ -1,7 +1,6 @@
 import { describe, expect, it } from '@effect/vitest'
 import { Effect, Fiber, type Layer } from 'effect'
 import { TestClock } from 'effect/testing'
-import { pacing } from './budget'
 import * as Http from './http'
 import { callsKey } from './rejseplanen/client'
 import { keyPrefixOf, trackerLayer } from './runtime'
@@ -17,7 +16,6 @@ import { Tracker } from './tracker'
 // across all viewers, else the timetable plus the snapshot's delay. 07:20 in Copenhagen on
 // Tuesday 2026-06-16, on the simulated Rejseplanen.
 const MOMENT = Date.UTC(2026, 5, 16, 5, 20, 30)
-const ZONE = 'Europe/Copenhagen'
 
 /** 07:21, when the next minute's on-demand calls open. */
 const NEXT_MINUTE = Date.UTC(2026, 5, 16, 5, 21)
@@ -55,9 +53,6 @@ const KOBENHAVN_H = '8600626'
 const cancelling = Http.layer(
   simulatedClient({ timetable, scenario: { ...WEEKDAY, name: 'cancelling', cancelled: 0.3 } }),
 )
-
-/** Orientkaj, where a bus starts its trip in the next half hour: not yet on the map. */
-const ORIENTKAJ = '54307'
 
 /** The simulated Rejseplanen, with one service answering 503 to every call. */
 const failing = (service: string) => {
@@ -206,28 +201,6 @@ describe('a stop’s on-demand departures', () => {
     }).pipe(Effect.provide(tracker())),
   )
 
-  it.effect(
-    'makes no call at a normal level without a cushion, and keeps the snapshot’s delay',
-    () =>
-      Effect.gen(function* () {
-        yield* TestClock.setTime(MOMENT)
-        // 50 calls under the line: normal, but inside the cushion of 100.
-        const { line } = pacing({ calls: 0, now: MOMENT, timezone: ZONE })
-        yield* (yield* Store).set(callsKey(prefix, '2026-06'), Math.ceil(line) - 50)
-        const { trips } = yield* (yield* Tracker).getSnapshot
-        const late = trips.find(
-          (trip) => trip.delay !== undefined && trip.delay > 0 && trip.mode !== 'metro',
-        )!
-        const stop = timetable.stops.stopForPlatform(late.next[0].stop)!
-        const answer = (yield* departures(stop.id))!
-        expect(answer.source).toEqual({ kind: 'timetable' })
-        const row = answer.departures.find((each) => each.trip === late.key)!
-        expect(row.expected! - row.scheduled).toBe(late.delay! * 1000)
-        expect(row.state).toBe(late.state)
-        expect(yield* boardCalls).toBe(0)
-      }).pipe(Effect.provide(tracker())),
-  )
-
   it.effect('has no answer for an unknown stop, and makes no call for one', () =>
     Effect.gen(function* () {
       yield* TestClock.setTime(MOMENT)
@@ -253,36 +226,6 @@ describe('a stop’s on-demand departures', () => {
         true,
       )
     }).pipe(Effect.provide(tracker(cancelling))),
-  )
-
-  it.effect(
-    'agrees with the snapshot’s delays on the simulation, and calls a row off the map Estimated',
-    () =>
-      Effect.gen(function* () {
-        yield* TestClock.setTime(MOMENT)
-        const { trips } = yield* (yield* Tracker).getSnapshot
-        const onMap = new Map(trips.map((trip) => [trip.key, trip]))
-        let compared = 0
-        let offMap = 0
-        for (const stop of [...BUSY_STOPS.slice(0, 9), ORIENTKAJ]) {
-          const answer = (yield* departures(stop))!
-          expect(answer.source.kind).toBe('rejseplanen')
-          for (const row of answer.departures) {
-            const trip = onMap.get(row.trip)
-            if (row.expected === undefined) continue
-            if (trip?.delay !== undefined) {
-              expect(row.expected - row.scheduled).toBe(trip.delay * 1000)
-              expect(row.state).toBe(trip.state)
-              compared++
-            } else if (!trip) {
-              expect(row.state).toBe('estimated')
-              offMap++
-            }
-          }
-        }
-        expect(compared).toBeGreaterThan(10)
-        expect(offMap).toBeGreaterThan(0)
-      }).pipe(Effect.provide(tracker())),
   )
 
   it.effect('shows the messages on a stop’s board', () =>

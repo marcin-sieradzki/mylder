@@ -171,13 +171,13 @@ describe('a stop’s arrivals from its arrival board', () => {
     })
     const [row] = arrivalsFrom(
       [cancelled],
-      at([{ key: trip.key, state: 'live', hadRealtime: true, delay: 60 }]),
+      at([{ key: trip.key, state: 'estimated', hadRealtime: true, delay: 60 }]),
     ).arrivals
     expect(row).toMatchObject({
       trip: trip.key,
       cancelled: true,
       scheduled: arrives,
-      state: 'live',
+      state: 'estimated',
     })
     expect(row.expected).toBeUndefined()
   })

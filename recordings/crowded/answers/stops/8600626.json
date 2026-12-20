@@ -34,9 +34,8 @@
       "headsign": "Næstved St.",
       "platform": "8600626",
       "scheduled": 1781587440000,
-      "expected": 1781587440000,
       "departs": 1781587440000,
-      "state": "live"
+      "state": "timetable-only"
     },
     {
       "trip": "s-tog.A.79fbe8e1f8.20260616.0637",
@@ -46,9 +45,8 @@
       "headsign": "Hundige St.",
       "platform": "8600626",
       "scheduled": 1781587500000,
-      "expected": 1781587500000,
       "departs": 1781587500000,
-      "state": "estimated"
+      "state": "timetable-only"
     },
     {
       "trip": "s-tog.A.0bc307e3eb.20260616.0651",
@@ -58,9 +56,8 @@
       "headsign": "Hillerød St.",
       "platform": "8600626",
       "scheduled": 1781587560000,
-      "expected": 1781587560000,
       "departs": 1781587560000,
-      "state": "live"
+      "state": "timetable-only"
     },
     {
       "trip": "s-tog.E.e8dc141a28.20260616.0648",
@@ -70,9 +67,8 @@
       "headsign": "Køge St.",
       "platform": "8600626",
       "scheduled": 1781587620000,
-      "expected": 1781587620000,
       "departs": 1781587620000,
-      "state": "live"
+      "state": "timetable-only"
     },
     {
       "trip": "s-tog.E.7c0294e28d.20260616.0639",
@@ -82,9 +78,8 @@
       "headsign": "Holte St.",
       "platform": "8600626",
       "scheduled": 1781587680000,
-      "expected": 1781587680000,
       "departs": 1781587680000,
-      "state": "live"
+      "state": "timetable-only"
     },
     {
       "trip": "s-tog.A.0bc307e3eb.20260616.0654",
@@ -94,9 +89,8 @@
       "headsign": "Hillerød St.",
       "platform": "8600626",
       "scheduled": 1781587740000,
-      "expected": 1781587740000,
       "departs": 1781587740000,
-      "state": "live"
+      "state": "timetable-only"
     }
   ],
   "departures": [
@@ -108,8 +102,7 @@
       "headsign": "Næstved St.",
       "platform": "8600626",
       "scheduled": 1781587440000,
-      "expected": 1781587440000,
-      "state": "live"
+      "state": "timetable-only"
     },
     {
       "trip": "s-tog.A.79fbe8e1f8.20260616.0637",
@@ -119,8 +112,7 @@
       "headsign": "Hundige St.",
       "platform": "8600626",
       "scheduled": 1781587500000,
-      "expected": 1781587500000,
-      "state": "estimated"
+      "state": "timetable-only"
     },
     {
       "trip": "s-tog.A.0bc307e3eb.20260616.0651",
@@ -130,8 +122,7 @@
       "headsign": "Hillerød St.",
       "platform": "8600626",
       "scheduled": 1781587560000,
-      "expected": 1781587560000,
-      "state": "live"
+      "state": "timetable-only"
     },
     {
       "trip": "s-tog.E.e8dc141a28.20260616.0648",
@@ -141,8 +132,7 @@
       "headsign": "Køge St.",
       "platform": "8600626",
       "scheduled": 1781587620000,
-      "expected": 1781587620000,
-      "state": "live"
+      "state": "timetable-only"
     },
     {
       "trip": "s-tog.E.7c0294e28d.20260616.0639",
@@ -152,8 +142,7 @@
       "headsign": "Holte St.",
       "platform": "8600626",
       "scheduled": 1781587680000,
-      "expected": 1781587680000,
-      "state": "live"
+      "state": "timetable-only"
     },
     {
       "trip": "s-tog.A.0bc307e3eb.20260616.0654",
@@ -163,8 +152,7 @@
       "headsign": "Hillerød St.",
       "platform": "8600626",
       "scheduled": 1781587740000,
-      "expected": 1781587740000,
-      "state": "live"
+      "state": "timetable-only"
     }
   ],
   "intervals": [],

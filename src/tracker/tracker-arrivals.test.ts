@@ -72,7 +72,7 @@ const KOBENHAVN_H = '8600626'
 
 describe('the trips arriving at a stop', () => {
   it.effect(
-    'lists each arriving in the next 30 minutes, where it comes from, at its timetabled arrival shifted by the snapshot’s delay',
+    'lists each arriving in the next 30 minutes, where it comes from, at its timetabled arrival, since positions bring no delay',
     () =>
       Effect.gen(function* () {
         yield* playTo(21)
@@ -93,80 +93,80 @@ describe('the trips arriving at a stop', () => {
             origin: 'Holte St.',
             headsign: 'Køge St.',
             scheduled: at(7, 27),
-            expected: at(7, 29),
-            state: 'live',
+            expected: undefined,
+            state: 'timetable-only',
           },
           {
             line: '5C',
             origin: 'Sundbyvester Plads',
             headsign: 'Husum Torv',
             scheduled: at(7, 36),
-            expected: at(7, 38),
-            state: 'estimated',
+            expected: undefined,
+            state: 'timetable-only',
+          },
+          {
+            line: 'A',
+            origin: 'Hundige St.',
+            headsign: 'Hillerød St.',
+            scheduled: at(7, 36),
+            expected: undefined,
+            state: 'timetable-only',
           },
           {
             line: '5C',
             origin: 'Herlev Hospital, Sløjfen',
             headsign: 'Sundbyvester Plads',
             scheduled: at(7, 39),
-            expected: at(7, 39),
-            state: 'estimated',
-          },
-          {
-            line: 'A',
-            origin: 'Hundige St.',
-            headsign: 'Hillerød St.',
-            scheduled: at(7, 36),
-            expected: at(7, 40),
-            state: 'live',
+            expected: undefined,
+            state: 'timetable-only',
           },
           {
             line: 'A',
             origin: 'Hillerød St.',
             headsign: 'Hundige St.',
             scheduled: at(7, 39),
-            expected: at(7, 41),
-            state: 'live',
-          },
-          {
-            line: '5C',
-            origin: 'Sundbyvester Plads',
-            headsign: 'Husum Torv',
-            scheduled: at(7, 45),
-            expected: at(7, 44),
-            state: 'estimated',
+            expected: undefined,
+            state: 'timetable-only',
           },
           {
             line: '5C',
             origin: 'Husum Torv, Sløjfen',
             headsign: 'Sundbyvester Plads',
             scheduled: at(7, 44),
-            expected: at(7, 46),
-            state: 'live',
+            expected: undefined,
+            state: 'timetable-only',
+          },
+          {
+            line: '5C',
+            origin: 'Sundbyvester Plads',
+            headsign: 'Husum Torv',
+            scheduled: at(7, 45),
+            expected: undefined,
+            state: 'timetable-only',
           },
           {
             line: 'A',
             origin: 'Hundige St.',
             headsign: 'Hillerød St.',
             scheduled: at(7, 46),
-            expected: at(7, 47),
-            state: 'live',
+            expected: undefined,
+            state: 'timetable-only',
           },
           {
             line: 'E',
             origin: 'Køge St.',
             headsign: 'Holte St.',
             scheduled: at(7, 48),
-            expected: at(7, 49),
-            state: 'estimated',
+            expected: undefined,
+            state: 'timetable-only',
           },
           {
             line: 'A',
             origin: 'Hillerød St.',
             headsign: 'Hundige St.',
             scheduled: at(7, 49),
-            expected: at(7, 51),
-            state: 'live',
+            expected: undefined,
+            state: 'timetable-only',
           },
         ])
         expect(answer.source).toEqual({ kind: 'timetable' })
@@ -301,7 +301,7 @@ describe('a stop’s arrivals from its arrival board', () => {
   )
 
   it.effect(
-    'answers from the timetable with the snapshot’s delays when on-demand calls are stopped',
+    'answers from the timetable with the snapshot’s states when on-demand calls are stopped',
     () =>
       Effect.gen(function* () {
         yield* playTo(22)
@@ -312,17 +312,15 @@ describe('a stop’s arrivals from its arrival board', () => {
         expect(answer.source).toEqual({ kind: 'timetable' })
         expect(yield* callsTo('multiArrivalBoard')).toBe(0)
         const { trips } = yield* (yield* Tracker).getSnapshot
-        const late = answer.arrivals.filter((row) => row.expected !== undefined)
-        expect(late.length).toBeGreaterThan(0)
-        for (const row of late) {
-          const trip = trips.find((each) => each.key === row.trip)!
-          expect(row.expected! - row.scheduled).toBe(trip.delay! * 1000)
-          expect(row.state).toBe(trip.state)
+        expect(answer.arrivals.length).toBeGreaterThan(0)
+        for (const row of answer.arrivals) {
+          const trip = trips.find((each) => each.key === row.trip)
+          expect(row.state).toBe(trip?.state ?? 'timetable-only')
         }
       }).pipe(Effect.provide(onTheRecording)),
   )
 
-  it.effect('answers from the timetable with the snapshot’s delays when the call fails', () =>
+  it.effect('answers from the timetable when the call fails', () =>
     Effect.gen(function* () {
       yield* playTo(21)
       // The recording has no arrival board for Nørreport St.: Rejseplanen refuses the call.
@@ -333,9 +331,9 @@ describe('a stop’s arrivals from its arrival board', () => {
         line: 'E',
         origin: 'Holte St.',
         scheduled: at(7, 27),
-        expected: at(7, 29),
-        state: 'live',
+        state: 'timetable-only',
       })
+      expect(answer.arrivals[0].expected).toBeUndefined()
     }).pipe(Effect.provide(onTheRecording)),
   )
 

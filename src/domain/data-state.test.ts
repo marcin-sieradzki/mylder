@@ -6,6 +6,7 @@ import {
   noSignalSince,
   updatesContext,
   type DataStateContext,
+  type PositionMode,
   type TripRealtime,
 } from './data-state'
 
@@ -13,12 +14,10 @@ const now = Date.UTC(2026, 9, 26, 7, 30)
 const s = (seconds: number) => now - seconds * 1000
 const min = (minutes: number) => s(minutes * 60)
 
-/** A snapshot fetched just now, from a good answer, at 60 s polls. */
+/** A snapshot fetched just now, from a good answer. */
 const fresh: DataStateContext = {
   now,
   fetched: now,
-  pollInterval: 60,
-  positionMode: 'REPORT_ONLY',
   health: { status: 'ok', since: min(60) },
 }
 
@@ -26,90 +25,6 @@ const never: TripRealtime = { hadRealtime: false }
 
 describe('dataState', () => {
   it.each<[string, TripRealtime, Partial<DataStateContext>, string]>([
-    [
-      'reported 20 s ago on a 60 s interval',
-      { reported: s(20), seen: s(20), hadRealtime: true },
-      {},
-      'live',
-    ],
-    [
-      'reported 140 s ago on a 60 s interval',
-      { reported: s(140), seen: s(140), hadRealtime: true },
-      {},
-      'live',
-    ],
-    [
-      'reported 160 s ago on a 60 s interval',
-      { reported: s(160), seen: s(160), hadRealtime: true },
-      {},
-      'ageing',
-    ],
-    [
-      'reported 160 s ago on a 90 s interval',
-      { reported: s(160), seen: s(160), hadRealtime: true },
-      { pollInterval: 90 },
-      'live',
-    ],
-    [
-      'reported 230 s ago on a 90 s interval',
-      { reported: s(230), seen: s(230), hadRealtime: true },
-      { pollInterval: 90 },
-      'ageing',
-    ],
-    [
-      'reported 4 min 50 s ago',
-      { reported: s(290), seen: s(290), hadRealtime: true },
-      {},
-      'ageing',
-    ],
-    [
-      'reported 5 min ago and seen nowhere since',
-      { reported: min(5), seen: min(5), hadRealtime: true },
-      {},
-      'no-signal',
-    ],
-    [
-      'computed just now',
-      { seen: now, hadRealtime: true },
-      { positionMode: 'CALC_REPORT' },
-      'estimated',
-    ],
-    [
-      'computed 4 min ago',
-      { seen: min(4), hadRealtime: true },
-      { positionMode: 'CALC_REPORT' },
-      'estimated',
-    ],
-    [
-      'reported 4 min 30 s ago and computed just now',
-      { reported: s(270), seen: now, hadRealtime: true },
-      { positionMode: 'alternating' },
-      'ageing',
-    ],
-    [
-      'reported 6 min ago and computed just now',
-      { reported: min(6), seen: now, hadRealtime: true },
-      { positionMode: 'alternating' },
-      'estimated',
-    ],
-    [
-      'absent for 3 min after a report',
-      { reported: min(3), seen: min(3), hadRealtime: true },
-      {},
-      'ageing',
-    ],
-    [
-      'absent for 6 min after a report',
-      { reported: min(6), seen: min(6), hadRealtime: true },
-      {},
-      'no-signal',
-    ],
-    [
-      'absent for 6 min after a computed position',
-      { seen: min(6), hadRealtime: true },
-      { positionMode: 'CALC_REPORT' },
-      'no-signal',
-    ],
     ['with no realtime today', never, {}, 'timetable-only'],
     [
       'with no realtime today, in an outage',
@@ -117,58 +32,34 @@ describe('dataState', () => {
       { health: { status: 'error', since: min(20) }, fetched: min(20) },
       'timetable-only',
     ],
-    [
-      'updated by an opened stop and never in a position answer',
-      { updated: min(2), hadRealtime: true },
-      {},
-      'estimated',
-    ],
-    [
-      'updated 20 min ago by an opened stop, after its last position',
-      { seen: min(30), updated: min(20), hadRealtime: true },
-      {},
-      'estimated',
-    ],
-    [
-      'updated before its last position, which is 6 min old',
-      { seen: min(6), updated: min(8), hadRealtime: true },
-      {},
-      'no-signal',
-    ],
+    ['updated 2 min ago', { updated: min(2), hadRealtime: true }, {}, 'estimated'],
+    ['updated 20 min ago', { updated: min(20), hadRealtime: true }, {}, 'estimated'],
   ])('a trip %s is %s', (_, trip, context, state) => {
     expect(dataState(trip, { ...fresh, ...context })).toBe(state)
   })
 
-  it('never makes a computed position Live, however fresh', () => {
-    for (const positionMode of ['CALC_REPORT', 'alternating'] as const) {
-      expect(dataState({ seen: now, hadRealtime: true }, { ...fresh, positionMode })).toBe(
-        'estimated',
-      )
-    }
+  it('makes no trip Live or Ageing, however fresh its update', () => {
+    // A vehicle's own report was the only way to either (ADR 0020).
+    const states = [now, s(20), min(4), min(30)].map((updated) =>
+      dataState({ updated, hadRealtime: true }, fresh),
+    )
+    expect(new Set(states)).toEqual(new Set(['estimated']))
   })
 
   describe('in an outage', () => {
-    // The last good answer came 10 s before the failures began, and the trips were in it.
+    // The last good answer came 10 s before the failures began.
     const outage = (minutes: number): DataStateContext => ({
       ...fresh,
       fetched: now,
       health: { status: 'error', since: min(minutes) },
     })
     const lastAnswer = (minutes: number) => min(minutes) - 10_000
-    const reportedAtLastAnswer = (minutes: number): TripRealtime => ({
-      reported: lastAnswer(minutes),
-      seen: lastAnswer(minutes),
-      hadRealtime: true,
-    })
 
-    it.each<[string, (minutes: number) => TripRealtime]>([
-      ['reported', reportedAtLastAnswer],
-      ['computed', (minutes) => ({ seen: lastAnswer(minutes), hadRealtime: true })],
-      [
-        'updated by an opened stop',
-        (minutes) => ({ updated: lastAnswer(minutes), hadRealtime: true }),
-      ],
-    ])('turns a %s trip No signal after five minutes of error health', (_, trip) => {
+    it('turns an updated trip No signal after five minutes of error health', () => {
+      const trip = (minutes: number): TripRealtime => ({
+        updated: lastAnswer(minutes),
+        hadRealtime: true,
+      })
       expect(dataState(trip(5), outage(5))).toBe('no-signal')
       expect(dataState(trip(20), outage(20))).toBe('no-signal')
     })
@@ -181,9 +72,6 @@ describe('dataState', () => {
     it('changes nothing in under five minutes of error health', () => {
       // The same trip at the same age, with and without the failures.
       const cases: [TripRealtime, number][] = [
-        [reportedAtLastAnswer(1), 1],
-        [reportedAtLastAnswer(3), 3],
-        [{ seen: lastAnswer(4), hadRealtime: true }, 4],
         [{ updated: min(30), hadRealtime: true }, 4],
         [never, 4],
       ]
@@ -195,23 +83,20 @@ describe('dataState', () => {
     })
 
     it('restores every state with the first good answer', () => {
-      const trip = { reported: now, seen: now, hadRealtime: true }
-      expect(dataState(trip, { ...fresh, health: { status: 'ok', since: now } })).toBe('live')
+      const trip = { updated: min(20), hadRealtime: true }
+      expect(dataState(trip, outage(6))).toBe('no-signal')
+      expect(dataState(trip, { ...fresh, health: { status: 'ok', since: now } })).toBe('estimated')
     })
   })
 
   it('ages a browser’s snapshot by the clock when its polls stop', () => {
     const snapshot = { ...fresh, fetched: min(8) }
-    expect(dataState({ reported: min(8), seen: min(8), hadRealtime: true }, snapshot)).toBe(
-      'no-signal',
-    )
     expect(dataState({ updated: min(9), hadRealtime: true }, snapshot)).toBe('no-signal')
     expect(dataState(never, snapshot)).toBe('timetable-only')
   })
 
-  it('gives a Metro trip, which has no realtime, Timetable only, and a Metro trip in a report answer ordinary states', () => {
+  it('gives a Metro trip, which has no realtime, Timetable only', () => {
     expect(dataState(never, fresh)).toBe('timetable-only')
-    expect(dataState({ reported: s(30), seen: s(30), hadRealtime: true }, fresh)).toBe('live')
   })
 })
 
@@ -220,7 +105,6 @@ describe('dataState with SIRI-ET’s update feed on', () => {
   // update may be older, since SIRI-ET sends one only when something changes.
   const feed = (lastMessage?: number): DataStateContext => ({
     ...fresh,
-    positionMode: 'none',
     updates: lastMessage === undefined ? {} : { lastMessage },
   })
 
@@ -268,7 +152,7 @@ describe('a quiet SIRI-ET feed', () => {
   // The feed goes quiet when no message has come for 5 min: every trip that had an update turns
   // No signal from the last message's time, and a trip without one stays Timetable only.
   const lastMessage = min(5)
-  const quiet: DataStateContext = { ...fresh, positionMode: 'none', updates: { lastMessage } }
+  const quiet: DataStateContext = { ...fresh, updates: { lastMessage } }
   const updated: TripRealtime = { updated: min(20), hadRealtime: true }
 
   it.each<[string, number, string, string]>([
@@ -285,21 +169,15 @@ describe('a quiet SIRI-ET feed', () => {
     expect(noSignalSince(updated, quiet.updates)).toBe(lastMessage)
     // With no message ever read, from its own update.
     expect(noSignalSince(updated, {})).toBe(min(20))
-    // While updates are off, an opened stop's update dates it, as before.
+    // While updates are off, its own update dates it.
     expect(noSignalSince(updated, undefined)).toBe(min(20))
-  })
-
-  it('dates a trip a position answer carried from that answer, whatever the feed says', () => {
-    expect(noSignalSince({ seen: min(9), reported: min(12), hadRealtime: true }, {})).toBe(min(9))
-    expect(noSignalSince({ reported: min(12), updated: min(2), hadRealtime: true }, {})).toBe(
-      min(12),
-    )
+    // A trip with no update has no time to give.
     expect(noSignalSince(never, quiet.updates)).toBeUndefined()
   })
 })
 
 describe('SIRI-ET’s update feed in the context', () => {
-  it('leaves the context alone while updates are off, so position answers judge updates', () => {
+  it('leaves the context alone while updates are off, so the snapshot’s health judges updates', () => {
     expect(updatesContext({ kind: 'off' })).toEqual({})
     expect(updatesContext({ kind: 'off', lastMessage: min(1) })).toEqual({})
   })
@@ -319,7 +197,7 @@ describe('SIRI-ET’s update feed in the context', () => {
 })
 
 describe('liveLimit', () => {
-  it.each<[number, DataStateContext['positionMode'], number]>([
+  it.each<[number, PositionMode, number]>([
     [60, 'REPORT_ONLY', 150],
     [90, 'REPORT_ONLY', 225],
     [120, 'REPORT_ONLY', 240],
@@ -327,17 +205,5 @@ describe('liveLimit', () => {
     [60, 'CALC_REPORT', 150],
   ])('at %i s polls in %s is %i s', (pollInterval, positionMode, seconds) => {
     expect(liveLimit(pollInterval, positionMode)).toBe(seconds * 1000)
-  })
-
-  it('follows a 120 s interval when modes alternate', () => {
-    const alternating = { ...fresh, positionMode: 'alternating' as const }
-    const trip = (seconds: number) => ({
-      reported: s(seconds),
-      seen: s(seconds),
-      hadRealtime: true,
-    })
-    expect(dataState(trip(200), alternating)).toBe('live')
-    expect(dataState(trip(200), fresh)).toBe('ageing')
-    expect(dataState(trip(245), alternating)).toBe('ageing')
   })
 })

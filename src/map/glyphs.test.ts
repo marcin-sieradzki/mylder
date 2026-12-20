@@ -11,7 +11,6 @@ const root = document.documentElement
 const look = () => lookOf(readPaint(root, vehicleTokens()))
 
 const A: RGBA = [0x00, 0xa1, 0xde, 255]
-const M2: RGBA = [0xf0, 0xb4, 0x00, 255]
 
 afterEach(() => {
   delete root.dataset.theme
@@ -19,20 +18,6 @@ afterEach(() => {
 
 describe("a vehicle's glyph", () => {
   it.each<[string, DataState, Mode, RGBA, object]>([
-    [
-      'Live is a solid dot in its colour',
-      'live',
-      's-tog',
-      A,
-      { radius: 4.8, lineWidth: 0, fill: A, dash: [0, 0], cut: 0 },
-    ],
-    [
-      'Ageing is a fainter fill with a rim pulled in',
-      'ageing',
-      's-tog',
-      A,
-      { radius: 4.2, lineWidth: 1.3, fill: [0x00, 0xa1, 0xde, 107], line: A, cut: 0 },
-    ],
     [
       'Estimated is a ring',
       'estimated',
@@ -62,15 +47,10 @@ describe("a vehicle's glyph", () => {
     })
   })
 
-  it('gives a light colour a hairline on the light map, and none on the dark', () => {
-    expect(glyphOf('live', 'metro', M2, look())).toMatchObject({
-      lineWidth: 1,
-      line: [18, 24, 27, 115],
-      fill: M2,
-    })
-    expect(round(glyphOf('live', 'metro', M2, look()).radius)).toBe(4.1)
+  it('reads the hairline round a light colour, which the planes draw, on the light map only', () => {
+    expect(look().outline).toEqual([18, 24, 27, 115])
     root.dataset.theme = 'dark'
-    expect(glyphOf('live', 'metro', M2, look())).toMatchObject({ lineWidth: 0, radius: 4.6 })
+    expect(look().outline[3]).toBe(0)
   })
 
   it('takes the No signal grey and the halo from the theme', () => {

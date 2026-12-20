@@ -1,33 +1,23 @@
-// Building the snapshot's trips: every trip the timetable puts on the map at a moment, joined to
-// the journeys of a `journeyPos` answer and to what earlier runs saw of it, each placed on its
-// path and given its data state by the domain rules (docs/data-states.md). Plain functions over
-// the timetable; the run in `tracker.ts` supplies the moment, the answer, the history and the
-// health.
+// Building the snapshot's trips: every trip the timetable puts on the map at a moment, with
+// SIRI-ET's updates and what earlier runs kept of it, each placed on its path from its times and
+// given its data state by the domain rules (docs/data-states.md). A `journeyPos` answer's
+// journeys are joined to their trips for their journey and vehicle numbers alone: no position
+// places a trip or sets its state (ADR 0020). Plain functions over the timetable; the run in
+// `tracker.ts` supplies the moment, the answer, the history and the health.
 import 'server-only'
-import {
-  dataState,
-  FRESH_REALTIME,
-  type ApiHealth,
-  type DataStateContext,
-} from '../domain/data-state.ts'
+import { dataState, type ApiHealth, type DataStateContext } from '../domain/data-state.ts'
 import { expectedTrip, type DelayStep } from '../domain/expected-trip.ts'
 import {
   ENDED_STANDS_FOR,
   notBehind,
   pointAt,
   progressAt,
-  snapToPath,
-  timelineFrom,
   timelineOf,
   tripPhase,
-  type Position,
   type TripPhase,
-  type Call,
 } from '../domain/trip-motion.ts'
-import { clockMoment } from '../timetable/time.ts'
-import type { PlannedTrip } from '../timetable/trips.ts'
 import { joinJourney, type Corrections } from './join.ts'
-import type { PositionJourney, Stop } from './rejseplanen/answers.ts'
+import type { PositionJourney } from './rejseplanen/answers.ts'
 import type { SnapshotTrip } from './snapshot.ts'
 import type { Timetable } from './timetable.ts'
 import type { TripUpdate } from './updates.ts'
@@ -37,24 +27,20 @@ const onMap = (phase: TripPhase) => phase === 'waiting' || phase === 'underway'
 /** How many of its next calls a trip carries in the snapshot. */
 export const NEXT_CALLS = 3
 
-/** The position answer a snapshot is built from, if a call answered. */
+/** The position answer of the run, if a call answered. */
 export interface PositionAnswer {
   readonly journeys: readonly PositionJourney[]
-  /** The mode this answer was asked in; only `REPORT_ONLY` positions are reports. */
+  /** The mode this answer was asked in. */
   readonly mode: 'REPORT_ONLY' | 'CALC_REPORT'
 }
 
 /**
- * What the tracker remembers between runs of a trip that has had realtime this service day
- * (docs/live-data.md, "What the store is"). A trip's key names its service day, so a trip with
- * an entry had realtime today. Kept until the trip has arrived on its expected times, and for
- * as long after as it counts as standing at its last stop (`standing.ts`), which reads its delay.
+ * What the tracker remembers between runs of a trip an update or an answer has carried this
+ * service day (docs/live-data.md, "What the store is"). A trip's key names its service day. Kept
+ * until the trip has arrived on its expected times, and for as long after as it counts as
+ * standing at its last stop (`standing.ts`), which reads its delay.
  */
 export interface TripHistory {
-  /** The position the latest position answer of either mode gave it. */
-  readonly seen?: Position
-  /** The position the latest `REPORT_ONLY` answer gave it: its last report. */
-  readonly reported?: Position
   /** Its last known delay, in seconds, which it keeps for the rest of its day. */
   readonly delay?: number
   /** When its latest update from SIRI-ET's feed was received. */
@@ -94,44 +80,10 @@ export interface BuildInput {
 export interface Built {
   readonly trips: SnapshotTrip[]
   readonly unmatched: number
+  /** By mode, whether the answer carried one of its trips: the modes `lastSeenByMode` dates now. */
+  readonly carried: ReadonlySet<string>
   /** The history to keep for the next run. */
   readonly history: History
-}
-
-/**
- * The trip's calls with the expected times the journey's stops give. A stop with a prognosis and
- * no realtime time keeps its plan, as Rejseplanen leaves the time out when it equals the plan.
- */
-function callsWithStops(
-  timetable: Timetable,
-  trip: PlannedTrip,
-  stops: readonly Stop[] | undefined,
-): Call[] {
-  const calls: Call[] = [...trip.calls]
-  const { platforms } = timetable.stops
-  const { timezone } = timetable.manifest
-  let from = 0
-  for (const stop of stops ?? []) {
-    let i = stop.routeIdx ?? -1
-    if (trip.calls[i] === undefined || platforms[trip.calls[i].platform].id !== stop.extId) {
-      i = trip.calls.findIndex((call, j) => j >= from && platforms[call.platform].id === stop.extId)
-    }
-    if (i < 0) continue
-    from = i + 1
-    const planned = calls[i]
-    const arrival =
-      clockMoment(stop.rtArrDate, stop.rtArrTime, timezone) ??
-      (stop.arrPrognosisType ? planned.arrival : undefined)
-    const departure =
-      clockMoment(stop.rtDepDate, stop.rtDepTime, timezone) ??
-      (stop.depPrognosisType ? planned.departure : undefined)
-    calls[i] = {
-      ...planned,
-      ...(arrival === undefined ? {} : { expectedArrival: arrival }),
-      ...(departure === undefined ? {} : { expectedDeparture: departure }),
-    }
-  }
-  return calls
 }
 
 /**
@@ -146,25 +98,6 @@ export function expectedUnderway(timetable: Timetable, now: number): number {
     }
   }
   return count
-}
-
-/**
- * The position to draw a trip from, by its state (docs/data-states.md, "Where a trip is drawn"):
- * Live and Ageing its last report, Estimated a fresh computed position, and otherwise none, so it
- * moves on the timetable plus its last delay.
- */
-function positionToDraw(
-  state: SnapshotTrip['state'],
-  { seen, reported }: TripHistory,
-  now: number,
-): { readonly position?: Position; readonly source: SnapshotTrip['source'] } {
-  if ((state === 'live' || state === 'ageing') && reported) {
-    return { position: reported, source: 'reported' }
-  }
-  if (state === 'estimated' && seen && now - seen.time < FRESH_REALTIME) {
-    return { position: seen, source: 'computed' }
-  }
-  return { source: 'timetable' }
 }
 
 /**
@@ -183,10 +116,9 @@ function correctedHistory(history: History, corrections: Corrections): History {
 }
 
 /**
- * The snapshot's trips: every trip the timetable puts on the map at the moment, and every
- * journey of the answer joined to its trip, with what earlier runs saw of them. A trip the
- * answer leaves out keeps its history and ages by the clock; a journey no trip fits is counted,
- * not drawn.
+ * The snapshot's trips: every trip the timetable puts on the map at the moment, with SIRI-ET's
+ * updates and what earlier runs kept of them, and the journey and vehicle numbers of the
+ * answer's journeys joined to their trips. A journey no trip fits is counted, not drawn.
  */
 export function buildTrips({
   timetable,
@@ -210,6 +142,7 @@ export function buildTrips({
   const ctx: DataStateContext = { ...context, now, fetched: now }
   const { platforms } = timetable.stops
   const trips: SnapshotTrip[] = []
+  const carriedModes = new Set<string>()
   const kept: Record<string, TripHistory> = {}
   for (const day of timetable.serviceDaysAt(now)) {
     for (const trip of timetable.tripsOn(day)) {
@@ -217,15 +150,14 @@ export function buildTrips({
       const before = history[trip.key] as TripHistory | undefined
       const update = updates.get(trip.key)
       if (!realtime && !before && !update && !onMap(tripPhase(trip.calls, now))) continue
+      if (realtime) carriedModes.add(trip.line.mode)
       const path = timetable.pathOf(trip.pattern)
-      // A position's stops lie over SIRI-ET's steps, where both give a time: this run's update's,
-      // or else the last one's, kept while the table no longer brings it, as are its cancellations.
+      // SIRI-ET's steps: this run's update's, or else the last one's, kept while the table no
+      // longer brings it, as are its cancellations.
       const steps = update ? update.steps : before?.steps
       const cancelled = update ? update.cancelled : before?.cancelled === true
       const cancelledCalls = update ? update.cancelledCalls : (before?.cancelledCalls ?? [])
-      const calls = realtime
-        ? callsWithStops(timetable, trip, realtime.journey.Stops?.Stop)
-        : trip.calls
+      const calls = trip.calls
       const known = { steps, delay: before?.delay, cancelled, cancelledCalls }
       const expected = expectedTrip(calls, known)
       const delay = expected.latestDelay
@@ -245,58 +177,30 @@ export function buildTrips({
       }
       const timeline = timelineOf(timed, path)
       const atFirstStop = now < timed[0].departure
-      let position: Position | undefined
-      if (realtime) {
-        // Before it leaves, a trip stands at its first stop, wherever its report puts it.
-        const point = [realtime.journey.lat, realtime.journey.lon] as const
-        const hint = progressAt(timeline, now, path.length)
-        position = { time: now, progress: atFirstStop ? 0 : snapToPath(path, point, hint) }
-      }
-      const reportedNow = position && answer?.mode === 'REPORT_ONLY'
       const journey = realtime?.id ?? before?.journey
       const ref = realtime?.ref ?? before?.ref
-      const seen = position ?? before?.seen
-      const reported = reportedNow ? position : before?.reported
       const updated = update?.received ?? before?.updated
       const remembered: TripHistory = {
-        ...(seen ? { seen } : {}),
-        ...(reported ? { reported } : {}),
         ...(updated === undefined ? {} : { updated }),
         ...(delay === undefined ? {} : { delay }),
         ...carried,
         ...(journey ? { journey } : {}),
         ...(ref ? { ref } : {}),
       }
-      const hadRealtime = realtime !== undefined || before !== undefined || update !== undefined
-      if (hadRealtime) kept[trip.key] = remembered
+      // Only an update is realtime: an answer's journey names the trip, and places nothing.
+      const hadRealtime = updated !== undefined
+      if (realtime || before || update) kept[trip.key] = remembered
       // More than 5 min before it leaves on its expected times, a trip is remembered, not drawn.
       if (phase === 'upcoming') continue
-      const fields = {
-        ...(seen ? { seen: seen.time } : {}),
-        ...(reported ? { reported: reported.time } : {}),
-        ...(updated === undefined ? {} : { updated }),
-        hadRealtime,
-      }
+      const fields = { ...(updated === undefined ? {} : { updated }), hadRealtime }
       const state = dataState(fields, ctx)
-      const drawn = positionToDraw(state, remembered, now)
-      // An Estimated trip placed from its times is never drawn behind the passed call its fresh
-      // update gives, and runs on its times past it; one with a passed call has left its first
-      // stop, whatever its times say (docs/data-states.md, "Where a trip is drawn").
-      const passed =
-        state === 'estimated' && drawn.source === 'timetable' ? update?.passed : undefined
+      // An Estimated trip is never drawn behind the passed call its fresh update gives, and runs on
+      // its times past it; one with a passed call has left its first stop, whatever its times say
+      // (docs/data-states.md, "Where a trip is drawn").
+      const passed = state === 'estimated' ? update?.passed : undefined
       const placed = passed === undefined ? expected : expectedTrip(calls, { ...known, passed })
       const waiting = atFirstStop && passed === undefined
-      const progress = waiting
-        ? 0
-        : notBehind(
-            progressAt(
-              drawn.position ? timelineFrom(timeline, drawn.position) : timeline,
-              now,
-              path.length,
-            ),
-            path,
-            passed,
-          )
+      const progress = waiting ? 0 : notBehind(progressAt(timeline, now, path.length), path, passed)
       const vehicleNumber = realtime?.journey.trainNumber
       // The calls ahead its dot moves through, and the Delay a rider is given: at its next call,
       // the first of them it serves, timed as its panel and its stops' rows time it (#215).
@@ -317,7 +221,6 @@ export function buildTrips({
         pattern: trip.pattern,
         headsign: trip.headsign,
         state,
-        source: drawn.source,
         ...fields,
         ...(delayAtNext === undefined ? {} : { delay: delayAtNext }),
         position: pointAt(path, progress) as [number, number],
@@ -333,25 +236,23 @@ export function buildTrips({
       })
     }
   }
-  return { trips, unmatched, history: kept }
+  return { trips, unmatched, carried: carriedModes, history: kept }
 }
 
 /**
- * By mode, when a position answer last carried one of its trips: the latest of the previous
- * snapshot's record and the trips' own `seen`, keeping only moments from `since` on (the start of
- * the earliest service day still running), so night trips keep their mode's time past midnight.
+ * By mode, when a position answer last carried one of its trips: `now` for the modes this run's
+ * answer `carried`, else the previous snapshot's record, keeping only moments from `since` on
+ * (the start of the earliest service day still running), so night trips keep their mode's time
+ * past midnight.
  */
 export function lastSeenByMode(
-  trips: readonly SnapshotTrip[],
+  carried: ReadonlySet<string>,
+  now: number,
   previous: Readonly<Record<string, number>> | undefined,
   since: number,
 ): Record<string, number> {
   const lastSeen: Record<string, number> = {}
   for (const [mode, at] of Object.entries(previous ?? {})) if (at >= since) lastSeen[mode] = at
-  for (const { mode, seen } of trips) {
-    if (seen !== undefined && seen >= since && seen > (lastSeen[mode] ?? -Infinity)) {
-      lastSeen[mode] = seen
-    }
-  }
+  for (const mode of carried) lastSeen[mode] = now
   return lastSeen
 }

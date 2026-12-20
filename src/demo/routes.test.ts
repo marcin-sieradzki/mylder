@@ -105,7 +105,7 @@ describe("the demo's routes", () => {
     const later = await snapshotOf()
     expect(later.fetched).toBe(cph('09:02:00'))
     expect(later.updates.fresh).toBe(true)
-    expect(bus68(later)).toMatchObject({ mode: 'bus', source: 'timetable', hadRealtime: true })
+    expect(bus68(later)).toMatchObject({ mode: 'bus', state: 'estimated', hadRealtime: true })
     expect(later.trips.some((trip) => trip.state === 'timetable-only')).toBe(true)
   })
 

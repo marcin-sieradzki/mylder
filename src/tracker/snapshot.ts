@@ -8,13 +8,7 @@ import { SOURCE_KINDS } from '../domain/source.ts'
 
 const optional = Schema.optionalKey
 
-export const DataState = Schema.Literals([
-  'live',
-  'ageing',
-  'estimated',
-  'timetable-only',
-  'no-signal',
-])
+export const DataState = Schema.Literals(['estimated', 'timetable-only', 'no-signal'])
 
 export const PositionMode = Schema.Literals(['REPORT_ONLY', 'CALC_REPORT', 'alternating', 'none'])
 
@@ -46,10 +40,6 @@ export const SnapshotTrip = Schema.Struct({
   pattern: Schema.Number,
   headsign: Schema.String,
   state: DataState,
-  /** Where the position came from: a report, a computed position, or Mylder's own placement. */
-  source: Schema.Literals(['reported', 'computed', 'timetable']),
-  seen: optional(Schema.Number),
-  reported: optional(Schema.Number),
   updated: optional(Schema.Number),
   hadRealtime: Schema.Boolean,
   delay: optional(Schema.Number),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@effect/vitest'
-import { Effect } from 'effect'
+import { Effect, References } from 'effect'
 import { TestClock } from 'effect/testing'
 import { clockMoment, clockTime } from '../timetable/time'
 import { departuresAt, findStop, stopDeparturesFrom, type SnapshotDelays } from './answers'
@@ -17,6 +17,9 @@ import type { PlannedTrip } from '../timetable/trips'
 import { fixtureTimetable } from './testing'
 import { loadTimetable } from './timetable'
 import { Tracker } from './tracker'
+import { join } from 'node:path'
+import { recordingDir } from './recording/layer'
+import { stoppedCpu } from './report'
 
 // The trips standing at a stop's platforms now (docs/screens.md, "Stop panel"), worked out from
 // the stop's calls in the timetable and the snapshot, on the weekday recording from 07:20 in
@@ -40,26 +43,6 @@ const standingAt = (stopId: string) =>
     return (yield* (yield* Tracker).getStopDepartures(stopId))!.standing
   })
 
-const tripDetail = (tripKey: string) =>
-  Effect.gen(function* () {
-    return (yield* (yield* Tracker).getTripDetail(tripKey))!
-  })
-
-/** What the tracker's history remembers of a trip, as its last run stored it. */
-const remembered = (tripKey: string) =>
-  Effect.gen(function* () {
-    const history = (yield* (yield* Store).get(`${keyPrefixOf(recording)}:history`)) as
-      History | undefined
-    return history?.[tripKey]
-  })
-
-/** A trip as the snapshot draws it, or undefined when it is not on the map. */
-const onTheMap = (tripKey: string) =>
-  Effect.gen(function* () {
-    const { trips } = yield* (yield* Tracker).getSnapshot
-    return trips.find((trip) => trip.key === tripKey)
-  })
-
 /** Refshaleøen, where the 991 from 07:00 stands from 07:17 to 07:23 by its timetable. */
 const REFSHALEOEN = '48645'
 const BUS_991_0700 = 'bus.991.7ce514fd98.20260616.0700'
@@ -68,8 +51,7 @@ const BUS_991_0700 = 'bus.991.7ce514fd98.20260616.0700'
 const ORIENTKAJ = '54307'
 const BUS_991_0730 = 'bus.991.7ce514fd98.20260616.0730'
 
-/** Hillerød St., where the A from Hundige at 07:07 ends, at 08:11 by its timetable. */
-const HILLEROD = '8600683'
+/** The A from Hundige at 07:07, which ends at Hillerød St. at 08:11 by its timetable. */
 const A_0707 = 's-tog.A.0bc307e3eb.20260616.0707'
 
 /** København Syd St., where the RE to Næstved stands from 07:22 to 07:23 on the recording. */
@@ -114,39 +96,6 @@ describe('the trips standing at a stop', () => {
         expect.objectContaining({ trip: BUS_991_0730, scheduled: at(7, 30), departs: at(7, 30) }),
       ])
     }).pipe(Effect.provide(onTheRecording)),
-  )
-
-  it.effect(
-    'keeps a late trip that ends here for 2 minutes after its delayed arrival, Estimated, then drops it',
-    () =>
-      Effect.gen(function* () {
-        // Its panel's expected arrival at its last stop, and its delay, while it is underway.
-        yield* TestClock.setTime(at(8, 0))
-        const arrives = (yield* tripDetail(A_0707)).calls.at(-1)!.expectedArrival!
-        expect(arrives).toBeGreaterThan(at(8, 11))
-        const { delay } = (yield* onTheMap(A_0707))!
-        expect(delay).toBe((arrives - at(8, 11)) / 1000)
-        yield* TestClock.setTime(arrives - 30_000)
-        expect(yield* standingAt(HILLEROD)).toEqual([])
-        yield* TestClock.setTime(arrives)
-        const [ended] = yield* standingAt(HILLEROD)
-        expect(ended).toMatchObject({ trip: A_0707, line: 'A', ends: true, state: 'estimated' })
-        expect(ended).not.toHaveProperty('departs')
-        // A run after it arrived has taken it off the map; the history keeps its delay, so it
-        // still stands at its delayed arrival, Estimated.
-        yield* TestClock.setTime(arrives + 119_000)
-        expect(yield* onTheMap(A_0707)).toBeUndefined()
-        expect((yield* remembered(A_0707))?.delay).toBe(delay)
-        expect(yield* standingAt(HILLEROD)).toEqual([
-          expect.objectContaining({ trip: A_0707, ends: true, state: 'estimated' }),
-        ])
-        yield* TestClock.setTime(arrives + 120_000)
-        expect(yield* standingAt(HILLEROD)).toEqual([])
-        // The next run, past the 2 minutes, forgets it.
-        yield* TestClock.adjust('1 minute')
-        expect(yield* standingAt(HILLEROD)).toEqual([])
-        expect(yield* remembered(A_0707)).toBeUndefined()
-      }).pipe(Effect.provide(onTheRecording)),
   )
 
   it.effect('shows the track of the train standing at the stop the recording has a board for', () =>
@@ -372,10 +321,63 @@ describe('the trips standing at a stop, with its board in hand', () => {
       const answer = (yield* (yield* Tracker).getStopDepartures(KOBENHAVN_H))!
       expect(answer.source).toEqual({ kind: 'timetable' })
       expect(answer.standing.map(({ line, departs }) => [line, departs])).toEqual([
-        ['E', at(7, 33)],
+        ['A', at(7, 33)],
       ])
       expect(yield* callsTo('multiDepartureBoard')).toBe(0)
       expect(yield* callsTo('journeyDetail')).toBe(0)
     }).pipe(Effect.provide(onTheSimulation())),
+  )
+})
+
+const RECORDING = 'siri-et'
+const siriTimetable = await loadTimetable(join(recordingDir(RECORDING), 'timetable'))
+
+describe('a late trip that ends at a stop, on SIRI-ET’s delays', () => {
+  // The timetable source with `MYLDER_UPDATES=recording:siri-et`, on Saturday 31 October 2026.
+  const onDelays = trackerLayer({
+    timetable: siriTimetable,
+    source: { kind: 'timetable' },
+    updates: { kind: 'recording', folder: RECORDING },
+    cpu: stoppedCpu,
+  })
+  const cph = (time: string) => Date.parse(`2026-10-31T${time}+01:00`)
+  /** Bus 2A of 08:57, which ends at Refshaleøen at 09:46 by its timetable, 3 min late there. */
+  const BUS_2A = 'bus.2A.643c65fb6f.20261031.0857'
+  const quiet = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
+    effect.pipe(Effect.provideService(References.MinimumLogLevel, 'Warn'))
+
+  it.effect('keeps it standing after its delayed arrival, Estimated, then drops it', () =>
+    quiet(
+      Effect.gen(function* () {
+        yield* TestClock.setTime(cph('09:47:00'))
+        const tracker = yield* Tracker
+        yield* tracker.getSnapshot
+        const last = (yield* tracker.getTripDetail(BUS_2A))!.calls.at(-1)!
+        const arrives = last.expectedArrival!
+        expect(arrives).toBeGreaterThan(last.arrival)
+        const stop = siriTimetable.stops.stopForPlatform(last.stop)!.id
+        const standing = () =>
+          tracker.getStopDepartures(stop).pipe(Effect.map((answer) => answer!.standing))
+        const ours = (trips: readonly { readonly trip: string }[]) =>
+          trips.filter((each) => each.trip === BUS_2A)
+        yield* TestClock.setTime(arrives - 30_000)
+        expect(ours(yield* standing())).toEqual([])
+        yield* TestClock.setTime(arrives)
+        expect(ours(yield* standing())).toEqual([
+          expect.objectContaining({ ends: true, state: 'estimated' }),
+        ])
+        // A run after it arrived has taken it off the map; the history keeps its delay, so it
+        // still stands, Estimated.
+        yield* TestClock.setTime(arrives + 100_000)
+        const { trips } = yield* tracker.getSnapshot
+        expect(trips.some((trip) => trip.key === BUS_2A)).toBe(false)
+        expect(ours(yield* standing())).toEqual([
+          expect.objectContaining({ ends: true, state: 'estimated' }),
+        ])
+        // Some 2 minutes past its arrival it has gone (`ENDED_STANDS_FOR`).
+        yield* TestClock.setTime(arrives + 4 * 60_000)
+        expect(ours(yield* standing())).toEqual([])
+      }),
+    ).pipe(Effect.provide(onDelays)),
   )
 })

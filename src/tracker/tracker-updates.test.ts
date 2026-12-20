@@ -66,7 +66,6 @@ describe('SIRI-ET’s delays from a recording, on the timetable source', () => {
       expect(bus).toMatchObject({
         mode: 'bus',
         state: 'estimated',
-        source: 'timetable',
         hadRealtime: true,
         delay: -120,
       })

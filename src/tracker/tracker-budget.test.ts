@@ -89,7 +89,7 @@ describe('the tracker’s budget', () => {
     }).pipe(Effect.provide(tracker())),
   )
 
-  it.effect('is spent at 49,500 calls: no call, trips moving and ageing, back on the 1st', () =>
+  it.effect('is spent at 49,500 calls: no call, trips moving, back on the 1st', () =>
     Effect.gen(function* () {
       yield* TestClock.setTime(MOMENT)
       const good = yield* snapshot
@@ -105,9 +105,8 @@ describe('the tracker’s budget', () => {
       let later: Snapshot = spent
       for (let i = 0; i < 5; i++) later = yield* minuteLater
       expect(later.budget.calls).toBe(SPENT_AT)
-      const withRealtime = later.trips.filter((trip) => trip.hadRealtime)
-      expect(withRealtime.length).toBeGreaterThan(0)
-      expect(withRealtime.every((trip) => trip.state === 'no-signal')).toBe(true)
+      // Positions bring no realtime, so every trip stays as it was: Timetable only.
+      expect(later.trips.every((trip) => trip.state === 'timetable-only')).toBe(true)
 
       // Midnight on 1 July in Copenhagen: a new month's counter, and calls again.
       yield* TestClock.setTime(Date.UTC(2026, 5, 30, 22, 0, 30))

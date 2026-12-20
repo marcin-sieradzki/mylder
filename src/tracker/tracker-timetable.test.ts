@@ -77,9 +77,9 @@ const expectTimetableOnly = (s: Snapshot) => {
   expect(s.apiTime).toBeUndefined()
   expect(s.status.calls).toEqual([])
   for (const trip of s.trips) {
-    expect(trip).toMatchObject({ state: 'timetable-only', source: 'timetable', hadRealtime: false })
+    expect(trip).toMatchObject({ state: 'timetable-only', hadRealtime: false })
     expect(trip.delay).toBeUndefined()
-    expect(trip.seen).toBeUndefined()
+    expect(trip.updated).toBeUndefined()
   }
 }
 

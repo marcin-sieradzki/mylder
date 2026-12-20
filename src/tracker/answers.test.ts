@@ -244,7 +244,7 @@ describe('a Metro platform’s departures', () => {
 
   it('lists a Metro line’s departures as any line’s once the snapshot carried its realtime', () => {
     const live = at(MOMENT, [
-      { key: metroTrip.key, line: 'M1', mode: 'metro', state: 'live', hadRealtime: true },
+      { key: metroTrip.key, line: 'M1', mode: 'metro', state: 'estimated', hadRealtime: true },
     ])
     const answer = stopDeparturesFrom(timetable, live, BELLA_CENTER)!
     expect(answer.intervals).toEqual([])
