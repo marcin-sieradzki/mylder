@@ -176,7 +176,7 @@ _Avoid_: System alert, status card
 
 ## Retired
 
-Words that left with the Rejseplanen API (ADR 0020). Don't use them for anything Mylder does now; code that still names them goes with the API's code.
+Words that left with the Rejseplanen API (ADR 0020). Don't use them for anything Mylder does now.
 
 **Live and Ageing (for a trip)**:
 A trip's position reported by its vehicle, fresh or carried forward. Aircraft keep both words.
@@ -188,7 +188,7 @@ A trip's position as its vehicle sent it, from a `REPORT_ONLY` answer.
 A position Rejseplanen worked out for a trip, from a `CALC_REPORT` answer.
 
 **Position mode**:
-Which kind of `journeyPos` call the tracker made, `REPORT_ONLY` or `CALC_REPORT`.
+Which kind of positions call the tracker made, `REPORT_ONLY` or `CALC_REPORT`.
 
 **Budget**:
 The free key's 50,000 calls a month, and the pacing that stretched the poll as it ran down (ADR 0009).

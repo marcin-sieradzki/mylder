@@ -1,35 +1,34 @@
 # Data states
 
-The rules that turn Rejseplanen's answers and the timetable into each trip's position on the map and one of the three data states a vehicle can be in: Estimated, Timetable only or No signal. The words are defined in [`GLOSSARY.md`](../GLOSSARY.md). Every threshold here is provisional until the morning-rush recording (Record an hour of journeyPos at morning rush, #12) measures real coverage, drop-outs and position ages.
+The rules that turn the timetable and Rejseplanen's SIRI-ET updates into each trip's position on the map and one of the three data states a vehicle can be in: Estimated, Timetable only or No signal. The words are defined in [`GLOSSARY.md`](../GLOSSARY.md).
 
 ## What realtime is
 
-Rejseplanen API 2.0 is the only realtime source. Browsers never call it; they poll Mylder, which polls Rejseplanen while anyone is watching.
+Rejseplanen's SIRI-ET feed is the only realtime source ([ADR 0019](adr/0019-siri-et-brings-delays-and-cancellations-through-one-always-on-listener.md), [ADR 0020](adr/0020-mylder-drops-the-rejseplanen-api.md)). Browsers never read it; they poll Mylder, which reads the listener's update table once a run while anyone is watching.
 
-- **Positions** come from `journeyPos`: one call for one box around Copenhagen, about once a minute, answering with every trip Rejseplanen has a position for. The request's mode decides what a position is. In `REPORT_ONLY`, every position is a **report**, sent by the vehicle. In `CALC_REPORT`, a position is a report where the vehicle sent one and a **computed position** otherwise, and the answer does not say which is which. So a position from a `CALC_REPORT` answer is treated as computed, always.
-- **Delays and cancellations** come from Rejseplanen's SIRI-ET feed (spec #146, ADR 0019), with `MYLDER_UPDATES` on: the listener's update table, read once a run and joined to the trips. A journey's expected times, cancelled calls or cancellation are an update for its trip, received when its latest message was. SIRI-ET carries no positions and no Metro, so a trip is Estimated or Timetable only.
+- **Delays and cancellations** come with `MYLDER_UPDATES` on: the update table, joined to the trips. A journey's expected times, cancelled calls or cancellation are an update for its trip, received when its latest message was. SIRI-ET carries no positions and no Metro, so a trip is Estimated or Timetable only, and No signal once its updates stop.
 
-An update's **age** is counted from the time it was received: the answer that carried it, or the SIRI-ET message. Ages run on by the clock between answers, on the server and in the browser alike, so the browser counts from the snapshot's own time rather than trusting its clock.
+An update's **age** is counted from the time its SIRI-ET message was received. Ages run on by the clock between snapshots, on the server and in the browser alike, so the browser counts from the server's clock rather than trusting its own.
 
-The **poll interval** is the time between position answers. It is about 60 s, and stretches to 90 or 120 s when the month's budget is tight (How the API's call budget is spent, #18). If the first day with the key makes Mylder alternate `REPORT_ONLY` and `CALC_REPORT` calls, the interval for reports is two polls, about 120 s. Every snapshot says when the next one is due, so the Paused notice below can follow the interval.
+The **poll interval** is the time between snapshots: a fixed 60 s. Every snapshot says when the next one is due.
 
 ## The states
 
-| Data state     | When                                                                                                                       | Label                                         | Map glyph         |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | ----------------- |
-| Estimated      | The trip has an update this service day, and updates are current; placed from its timetable plus its delay                 | "Estimated from stops and timetable, not GPS" | Hollow dot        |
-| Timetable only | No realtime for the trip this service day; placed from the timetable. Every Metro trip                                     | "Timetable only"                              | Dashed hollow dot |
-| No signal      | The trip had an update, and updates stopped being current: SIRI-ET's feed quiet for 5 min, or no position answer for 5 min | "No signal since 10:42"                       | Grey dot, cut     |
+| Data state     | When                                                                                                       | Label                                         | Map glyph         |
+| -------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------- | ----------------- |
+| Estimated      | The trip has an update this service day, and updates are current; placed from its timetable plus its delay | "Estimated from stops and timetable, not GPS" | Hollow dot        |
+| Timetable only | No realtime for the trip this service day; placed from the timetable. Every Metro trip                     | "Timetable only"                              | Dashed hollow dot |
+| No signal      | The trip had an update, and updates stopped being current: SIRI-ET's feed quiet for 5 min                  | "No signal since 10:42"                       | Grey dot, cut     |
 
 No trip is Live or Ageing (ADR 0020): no source Mylder reads gives a vehicle's own position, so none can say where the vehicle itself is. Those two states are the aircraft's (Aircraft, below), and the legend, About and City pulse list only the three above for vehicles.
 
 ## Choosing the state
 
-Check in this order and take the first that holds (`dataState`, `src/domain/data-state.ts`). "Position answer" means a `journeyPos` answer of either mode.
+Check in this order and take the first that holds (`dataState`, `src/domain/data-state.ts`).
 
-1. The trip has an expected time, platform or cancellation from an update this service day, and the updates are current: **Estimated**. Mylder works out the position from the timetable plus the trip's delay. Without SIRI-ET's feed, updates are current while a position answer has arrived in the last 5 min. With the feed on (`MYLDER_UPDATES`, spec #146), they are current while the feed is fresh: the last message the tracker has read, from a listener's table built under 10 min ago, is under 5 min old. A run that gets no table, such as one whose fetch failed, keeps the time of the last message it knew, so one missed table changes nothing and a listener gone for good leaves the feed quiet 5 min after its last message. A trip with an update from SIRI-ET this service day stays Estimated while the feed is fresh, however long ago its own journey was last sent, since SIRI-ET sends a journey only when something changes. _On the timetable source with SIRI-ET on, a bus whose journey last came 20 min ago, 4 min late, is Estimated and drawn 4 min behind its timetable while the feed's last message is 30 s old; a bus with no journey in the table is Timetable only, and every Metro and Light rail trip, which SIRI-ET doesn't carry, stays so._
+1. The trip has an expected time, platform or cancellation from an update this service day, and the updates are current: **Estimated**. Mylder works out the position from the timetable plus the trip's delay. Updates are current while SIRI-ET's feed is fresh: the last message the tracker has read, from a listener's table built under 10 min ago, is under 5 min old. A run that gets no table, such as one whose fetch failed, keeps the time of the last message it knew, so one missed table changes nothing and a listener gone for good leaves the feed quiet 5 min after its last message. A trip with an update from SIRI-ET this service day stays Estimated while the feed is fresh, however long ago its own journey was last sent, since SIRI-ET sends a journey only when something changes. _On the timetable source with SIRI-ET on, a bus whose journey last came 20 min ago, 4 min late, is Estimated and drawn 4 min behind its timetable while the feed's last message is 30 s old; a bus with no journey in the table is Timetable only, and every Metro and Light rail trip, which SIRI-ET doesn't carry, stays so._
 2. The trip has had no update this service day: **Timetable only**. _Every Metro trip. A bus on a line with no realtime at all._
-3. Otherwise: **No signal**, since its latest update; with SIRI-ET's feed on, since the feed's last message, when its update stopped being current (`noSignalSince`, `src/domain/data-state.ts`). The trip had realtime, and it stopped. _Without SIRI-ET's feed, during an API outage, every trip with realtime is No signal after 5 min; Timetable only trips stay as they are._ _When SIRI-ET's messages stop at 09:56:07, every trip with an update this service day is No signal at 10:01:07, "No signal since 09:56", the bus whose own journey last came at 09:14 too, still moving on its timetable plus its last delays; every trip without one stays Timetable only. The first message after the gap makes them all Estimated again._
+3. Otherwise: **No signal**, since the feed's last message, when its update stopped being current, or its own update where no message is known (`noSignalSince`, `src/domain/data-state.ts`). The trip had realtime, and it stopped. _When SIRI-ET's messages stop at 09:56:07, every trip with an update this service day is No signal at 10:01:07, "No signal since 09:56", the bus whose own journey last came at 09:14 too, still moving on its timetable plus its last delays; every trip without one stays Timetable only. The first message after the gap makes them all Estimated again._
 
 Silence is never judged per trip: SIRI-ET sends a journey only when something changes, so a trip is never No signal because nobody asked about it.
 
@@ -39,14 +38,11 @@ A departure shows its trip's data state: the expected time marked "~" when Estim
 
 ## Thresholds
 
-| Threshold     | Rule                                                                                                                                                          | At 60 s polls | At 90 s | At 120 s, or alternating modes at 60 s |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------- | -------------------------------------- |
-| No signal     | Without SIRI-ET's feed, 5 min without any position answer                                                                                                     | 5 min         | 5 min   | 5 min                                  |
-| Quiet delays  | 5 min since SIRI-ET's last message, for every trip it updated, whatever the poll                                                                              | 5 min         | 5 min   | 5 min                                  |
-| Waiting       | From 5 min before the trip's first departure                                                                                                                  | 5 min         | 5 min   | 5 min                                  |
-| Paused notice | When the latest position answer is older than 2.5 × the poll interval (two when the modes alternate), never more than 4 min; at once when the budget is spent | 150 s         | 225 s   | 4 min                                  |
-
-The Paused notice's limit follows the poll so that one missed answer does not raise it, while two do. All of these are first guesses; the recording (#12) sets them.
+| Threshold    | Rule                                                              | Value  |
+| ------------ | ----------------------------------------------------------------- | ------ |
+| Quiet delays | 5 min since SIRI-ET's last message, for every trip it updated     | 5 min  |
+| Old table    | A listener's table built over 10 min ago is no table for that run | 10 min |
+| Waiting      | From 5 min before the trip's first departure                      | 5 min  |
 
 Perron's `vehicle-dot.live-threshold` and `vehicle-dot.ageing-threshold` tokens are for Live and Ageing, which no vehicle is; the aircraft use their own (Aircraft, below). The glyphs themselves are Perron's, as its data-states page draws them: No signal is the grey dot cut by a diagonal slash.
 
@@ -62,29 +58,28 @@ Perron's `vehicle-dot.live-threshold` and `vehicle-dot.ageing-threshold` tokens 
 - A position is always a point on the trip's pattern path.
 - **Estimated and Timetable only:** placed between the call it last left and the next one, interpolated by time along the path, using the call times above.
 - **Estimated with a passed call:** a trip whose SIRI-ET update has a passed call (GLOSSARY.md) is never drawn before that call's stop. Past it, it moves on its times as above, also past stops no message has recorded yet: RecordedCalls often come minutes late or not at all, and a trip held at the next call until one came was drawn standing while its bus drove on, then leapt a kilometre when the message caught up. Its Next stop is never a call up to its passed one, so its panel's where-line and Next stop agree. The rule holds only while the trip is Estimated from its times: a trip with no passed call or a No signal one is placed as above. It sharpens Estimated and makes no new state. _Bus 68 last passed stop 1295 at 09:33; at 09:39 its times have it past 30090 (09:38), where it is drawn, though no message records stop 10842 (09:36) until 09:43._
-- **No signal:** keeps moving along its path on the timetable plus its last known delay, drawn in the No signal style. It isn't frozen where last seen, so an outage doesn't look like the city stopped.
+- **No signal:** keeps moving along its path on the timetable plus its last known delay, drawn in the No signal style. It isn't frozen where its last update put it, so a quiet feed doesn't look like the city stopped.
 - Between snapshots the browser moves every dot along its path on these times, and when the next snapshot lands it speeds each dot up or slows it down along its path until it reaches its new timeline, rather than jumping it there (`docs/live-data.md`, "Moving between polls").
 
 ## Which trips are on the map
 
 - **Waiting:** from 5 min before its first departure, a trip stands at its first stop, labelled "Departs 10:42". It is Timetable only or Estimated, and the label never says the vehicle is there.
 - **Underway:** from its first departure until it arrives at its last stop, using expected times when it has them. Follow ends when the trip reaches its last stop.
-- **Cancelled trip:** not drawn. Its departures stay in stop lists, marked Cancelled. Mylder learns a cancellation only from an update that names the trip, so a cancelled trip can stay on the map as Timetable only or Estimated until an update names it. Whether position answers leave cancelled trips out, which would end this sooner, is for the recording (#12).
+- **Cancelled trip:** not drawn. Its departures stay in stop lists, marked Cancelled. Mylder learns a cancellation only from an update that names the trip, so a cancelled trip can stay on the map as Timetable only or Estimated until an update names it.
 - **Cancelled calls:** a trip that skips some stops is drawn, and those calls are marked Cancelled.
-- **Extra trip:** a trip an answer adds that the timetable lacks. It shows in departure lists, and on the map only if its stops match a known pattern.
-- **Inside the box only:** Mylder asks for positions in one box around Greater Copenhagen (`docs/live-data.md`), and the timetable is cut to the same box. A trip whose path leaves the box leaves the map at its edge, and while its timetable puts it outside the box, its absence from position answers means nothing.
-- **Beyond the cap:** a position answer that holds exactly as many trips as it may hold (1,000) is incomplete. A trip missing from such an answer loses nothing that places it or sets its state, since no answer does either (ADR 0020). The server records that the cap bit, so the box can be split into halves polled on alternate minutes (#18).
+- **Extra trip:** a SIRI-ET journey the timetable lacks. No trip fits it, so it is counted as unmatched and not drawn.
+- **Inside the box only:** the timetable is cut to one box around Greater Copenhagen (`docs/live-data.md`, "The box"). A trip whose path leaves the box leaves the map at its edge.
 
 ## The Metro
 
-Rejseplanen lists the Metro as single trips with clock times, in departure boards and in the timetable, but the Metro runs to intervals, not to those times: about every 2 to 4 min at rush hour and 3 to 6 min otherwise. Whether Rejseplanen has any Metro positions or realtime is unconfirmed until the first calls with the key. Until they show otherwise, the Metro is an **interval line**:
+The timetable lists the Metro as single trips with clock times, but the Metro runs to intervals, not to those times: about every 2 to 4 min at rush hour and 3 to 6 min otherwise. SIRI-ET carries no Metro journey, so the Metro is an **interval line**:
 
 - **On the map:** every planned Metro trip is drawn as Timetable only, placed from its planned times. The dots show the line's rhythm at the right rate; none of them claims to be a particular train. _At Nørreport at rush hour, M1 and M2 dots pass every 2 to 4 min as planned; each is labelled Timetable only._
 - **In departures:** a Metro platform shows an interval, "every 3 min", not countdowns or clock times. The interval is the typical gap between the planned departures in the current hour, in that direction: the middle half of the gaps, so one short or long gap does not widen it. When the ends of that middle half round to different minutes, it shows a range, "every 3 to 4 min". It never says "Timetable only" beside a time it knows the train won't keep.
 - **In vehicle detail:** a Metro train's calls are listed without times, with the interval instead. Follow works as for any dot.
 - **In City pulse:** Metro trips count among the vehicles on the map, as Timetable only. They are left out of the average delay, which covers Estimated trips. In the With delays meters, the Metro's says "No realtime from the Metro; placed from the timetable" rather than a percentage.
 
-If the first calls with the key return Metro positions, or Metro departures with a prognosis, Metro trips get the normal states and departures, and Metro leaves the interval-line rule.
+Should an update ever carry a Metro trip, its line gets the normal states and departures, and leaves the interval-line rule.
 
 ## Aircraft
 
@@ -106,23 +101,15 @@ A **broadcast** position is one the aircraft sent itself: ADS-B, ADS-R or ADS-C 
 
 A position's age is the feed's own (`seen_pos`) at the snapshot's fetch, counted on by the clock, so a stale answer from the CDN and a browser whose polls stop both age truly. _A plane that broadcast its position 12 s before a fetch is Live, turns Ageing 8 s later without a poll, No signal at 60 s, and leaves the map at 5 min. When adsb.lol and adsb.fi both stop answering, each plane keeps the state its age gives it for 60 s, and then every plane is No signal where it was last placed._
 
-## When the answers stop
+## When the data stops
 
-Two conditions sit above the data states. Neither is a data state; both are notices on the page. A third, a quiet SIRI-ET feed, is a data card, not a notice.
-
-**Paused** is when Mylder's server gets no position answers from Rejseplanen. It shows with its reason: "Rejseplanen hasn't answered since 10:42" when calls fail, the moment the latest answer is older than its limit (Thresholds); or "Live data is paused until 1 November: this month's calls are used up" at once when the budget is spent, since the server knows. Meanwhile Mylder serves the last snapshot it has, dots keep moving, and states age by the clock: without SIRI-ET's feed, every trip that had realtime turns No signal at 5 min. Timetable only trips are unchanged. The first good answer lifts the notice and restores every state at once. On the timetable source Mylder asks Rejseplanen nothing, so nothing can stop answering: the rule reads the source and never pauses there, whatever the snapshot's health or budget, and none of Mylder's own data cards about Rejseplanen shows either; the one card it can show is a quiet SIRI-ET feed's, below.
-
-- _The API answers HTTP 500 for 7 min:_ the notice appears after about 2.5 min; at 5 min every bus and train with realtime is No signal, still moving on timetable plus last delay; at 7 min one good answer brings them all back to Estimated.
-- _The budget runs out at 18:00:_ the notice names the date; within 5 min every trip with realtime that day is No signal. From the next service day, no trip has had realtime, so the whole city is Timetable only until the 1st. Opening a stop or a vehicle spends no calls either; departures come from the timetable and say so.
-- _On the timetable source:_ Mylder asks Rejseplanen for no position, so none can stop coming, and City pulse never reads positions as paused there, whatever the snapshot's position mode, health or budget says; its figures say instead that no live positions are connected yet.
+Two conditions sit above the data states. Disconnected is a notice on the page; a quiet SIRI-ET feed is a data card in Disruptions.
 
 **Disconnected** is when the browser's own polls of Mylder fail: a tunnel, a dead network, Mylder itself down. The notice shows at once, "Connection lost, reconnecting", because the browser knows at once. Dots keep moving on what the browser has, and states age by the clock under the same rules the server runs, so the browser needs nothing new to be honest.
 
 - _A tunnel for 2 min at 60 s polls:_ the notice, nothing else; the next good poll clears it and the dots ease into fresh positions.
 - _A tunnel for 8 min:_ every trip that had realtime turns No signal 5 min after SIRI-ET's last message the browser knows of, labelled "No signal since" that message's time. Timetable only dots are unchanged. Back online, one snapshot restores everything.
 
-When both hold, Disconnected is the notice shown: the browser cannot learn anything else until it reconnects. A Paused notice that arrived in the last snapshot is kept beneath it.
-
-**A quiet SIRI-ET feed** is when SIRI-ET's feed is on (`MYLDER_UPDATES`) and no message has come for 5 min, or none has come at all. The feed's messages are their own: the Paused notice stays tied to Rejseplanen's position answers and never shows for it. Instead every trip with an update this service day is No signal since the last message (rule 3), still moving on its timetable plus its last delays, Timetable only trips are unchanged, and Mylder's data card `updates-stale` heads Disruptions, on any source, the timetable's too: "Delays from Rejseplanen not updated since 09:56", or "not received yet" before any message. The next message clears the card and makes every such trip Estimated again at once.
+**A quiet SIRI-ET feed** is when SIRI-ET's feed is on (`MYLDER_UPDATES`) and no message has come for 5 min, or none has come at all. Every trip with an update this service day is No signal since the last message (rule 3), still moving on its timetable plus its last delays, Timetable only trips are unchanged, and Mylder's data card `updates-stale` heads Disruptions: "Delays from Rejseplanen not updated since 09:56", or "not received yet" before any message. The next message clears the card and makes every such trip Estimated again at once.
 
 - _The listener's connection drops for 10 min:_ the table it serves keeps its last message's time, or the tracker's fetch fails and keeps the time it last read; 5 min after that message the card shows and the trips turn No signal; when the backlog arrives, they are Estimated again at the next run.
