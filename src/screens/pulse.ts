@@ -10,9 +10,6 @@ import { MODES, type Mode } from '../timetable/format'
 import type { Snapshot, SnapshotTrip } from '../tracker/index'
 import { DELAY_KNOWN } from './delays'
 
-/** Why the average delay is "—": too few trips carry one for a mean. */
-export type DelayUnknown = 'too-few'
-
 /** A share of a mode's trips: how many have an update, of how many. */
 export interface Share {
   readonly count: number
@@ -60,7 +57,7 @@ export interface Pulse {
    * The mean delay in seconds, when at least `MIN_DELAYS` trips carry one, or why it can't be
    * known; none with SIRI-ET's delays off.
    */
-  readonly delay?: { readonly mean: number; readonly count: number } | DelayUnknown
+  readonly delay?: { readonly mean: number; readonly count: number } | 'too-few'
   /**
    * With SIRI-ET's delays on, per mode the trips on the map with an update this service day over
    * all its trips on the map, Waiting ones included: the share the run's log line gives, which a

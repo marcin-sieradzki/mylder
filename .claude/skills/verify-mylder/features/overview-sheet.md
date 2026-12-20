@@ -1,6 +1,6 @@
 # The overview sheet
 
-A side sheet (a bottom sheet on a phone) named Overview, with three tabs: City pulse, Vehicles and Disruptions, each tab with its count. City pulse holds the key figures, a meter per mode, the day's profile and the three states a vehicle can be in (Estimated, Timetable only, No signal) with their counts; the Vehicles list has a row per vehicle on the map.
+A side sheet (a bottom sheet on a phone) named Overview, with three tabs: City pulse, Vehicles and Disruptions, each tab with its count. City pulse holds the key figures, with SIRI-ET's delays a meter per mode, the day's profile and the three states a vehicle can be in (Estimated, Timetable only, No signal) with their counts; the Vehicles list has a row per vehicle on the map.
 
 ## Sub-features
 

@@ -16,7 +16,7 @@ import { DayProfile } from './DayProfile'
 import { grouped } from './numbers'
 import { OPERATORS } from './operators'
 import { PositionsSource } from './PositionsSource'
-import { pulseOf, type DelayUnknown, type MeterUnknown, type ModeShare, type Share } from './pulse'
+import { pulseOf, type MeterUnknown, type ModeShare, type Share } from './pulse'
 
 /** A share's colour: green at or above 70 %, amber from 40 %, red under; provisional until #12. */
 const colourOf = ({ count, total }: Share) =>
@@ -113,7 +113,7 @@ export function CityPulse() {
     [lang],
   )
   const onTimetable = dictionary.timetableOverview
-  const why = (unknown: MeterUnknown | DelayUnknown) => words.unknown[unknown]
+  const why = (unknown: MeterUnknown | 'too-few') => words.unknown[unknown]
   const fill = (template: string, values: Record<string, string | number>) =>
     Object.entries(values).reduce(
       (text, [name, value]) => text.replace(`{${name}}`, String(value)),

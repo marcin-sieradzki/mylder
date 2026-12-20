@@ -1,8 +1,7 @@
 // Where the tracker's updates come from, picked by `MYLDER_UPDATES` at request time
 // (docs/testing-seams.md, "The update switch"), apart from `MYLDER_SOURCE`, so delays work on the
-// timetable source now and on Rejseplanen's later (spec #146): off (the default), SIRI-ET's update
-// table fetched from the listener over HTTPS, or the SIRI-ET reader run inside the tracker over a
-// recording's messages.
+// timetable source: off (the default), SIRI-ET's update table fetched from the listener over
+// HTTPS, or the SIRI-ET reader run inside the tracker over a recording's messages.
 import 'server-only'
 import { join } from 'node:path'
 import { Cause, Clock, Context, Effect, Layer, Option, Result, Schema } from 'effect'

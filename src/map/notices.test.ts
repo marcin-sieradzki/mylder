@@ -5,8 +5,9 @@ import type { Snapshot } from '../tracker/index.ts'
 import { snapshotStore } from './live.ts'
 import { pageNoticesStore } from './notices.ts'
 
-// The notices store's own promise, which the screen tests can't see: a read between ticks gives
-// what the subscribers last heard, so no read swallows a change they should hear of.
+// The notices store's own promise, which the screen tests can't see: its subscribers hear each
+// change of the live snapshot, the notices keep the same list until one changes, and the clock
+// alone changes nothing.
 
 const saved = (name: string): Snapshot =>
   JSON.parse(
@@ -21,8 +22,8 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-describe('the page notices, by the clock', () => {
-  it('gives every read between ticks what its subscribers last heard', () => {
+describe('the page notices, from the live snapshot', () => {
+  it('change with the live snapshot, not with the clock', () => {
     const snapshot = saved('0001.json')
     vi.setSystemTime(snapshot.fetched)
     const live = snapshotStore()
@@ -46,5 +47,8 @@ describe('the page notices, by the clock', () => {
     vi.advanceTimersByTime(60_000)
     expect(store.get()).toBe(disconnected)
     expect(changes).toHaveBeenCalledTimes(1)
+    // A change of the live snapshot that brings no new notice keeps the same list.
+    live.update({ lastGoodPoll: failingSince })
+    expect(store.get()).toBe(disconnected)
   })
 })

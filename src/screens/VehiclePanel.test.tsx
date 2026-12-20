@@ -46,7 +46,7 @@ const minute2 = minute('0002.json')
 /** Fetched at 07:25:00, with the 07:30 bus Waiting at its first stop. */
 const minute6 = minute('0006.json')
 /** Line A to Hillerød St. */
-const A_LIVE = 's-tog.A.0bc307e3eb.20260616.0707'
+const A_ESTIMATED = 's-tog.A.0bc307e3eb.20260616.0707'
 /** Bus 5C to Husum Torv. */
 const BUS_ESTIMATED = 'bus.5C.32331e0e20.20260616.0707'
 /** M1 to Vestamager, on its interval. */
@@ -128,7 +128,7 @@ const fact = (within_: HTMLElement, label: string) =>
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   answers = new Map(
-    [A_LIVE, BUS_ESTIMATED, M1, BUS_WAITING].map((key) => [key, saved(key)] as const),
+    [A_ESTIMATED, BUS_ESTIMATED, M1, BUS_WAITING].map((key) => [key, saved(key)] as const),
   )
   vi.stubGlobal('fetch', routes)
 })
@@ -143,8 +143,8 @@ afterEach(() => {
 
 describe("a vehicle's detail", () => {
   it('lists its stops with the timetabled times, the expected ones and the delay', async () => {
-    answers.set(A_LIVE, delayedBy(saved(A_LIVE), 240))
-    openTrip('en', A_LIVE, updatedBy(minute2, A_LIVE, 240))
+    answers.set(A_ESTIMATED, delayedBy(saved(A_ESTIMATED), 240))
+    openTrip('en', A_ESTIMATED, updatedBy(minute2, A_ESTIMATED, 240))
     const trip = await panel(
       /to Hillerød St\./,
       'Estimated from passed stops and the timetable, delay +4 min; not GPS',
@@ -261,9 +261,9 @@ describe("a vehicle's detail", () => {
 
 describe("a vehicle's detail with a cancelled call", () => {
   /** A Estimated from an update, 4 min late, with København Syd St. (call 7) cancelled. */
-  const estimated = updatedBy(minute2, A_LIVE, 240)
+  const estimated = updatedBy(minute2, A_ESTIMATED, 240)
   const withCancelledCall = (): TripDetail => {
-    const answer = delayedBy(saved(A_LIVE), 240)
+    const answer = delayedBy(saved(A_ESTIMATED), 240)
     return {
       ...answer,
       calls: answer.calls.map((call) => (call.index === 7 ? { ...call, cancelled: true } : call)),
@@ -271,8 +271,8 @@ describe("a vehicle's detail with a cancelled call", () => {
   }
 
   it('marks the cancelled call, keeping it in the list', async () => {
-    answers.set(A_LIVE, withCancelledCall())
-    openTrip('en', A_LIVE, estimated)
+    answers.set(A_ESTIMATED, withCancelledCall())
+    openTrip('en', A_ESTIMATED, estimated)
     const trip = await panel(/to Hillerød St\./, /Estimated from passed stops/)
     const items = within(within(trip).getByRole('list', { name: 'Stops' })).getAllByRole('listitem')
     expect(items[7]).toHaveTextContent('København Syd St.')
@@ -282,8 +282,8 @@ describe("a vehicle's detail with a cancelled call", () => {
   })
 
   it('says the same in Danish', async () => {
-    answers.set(A_LIVE, withCancelledCall())
-    openTrip('da', A_LIVE, estimated)
+    answers.set(A_ESTIMATED, withCancelledCall())
+    openTrip('da', A_ESTIMATED, estimated)
     const trip = await panel(/mod Hillerød St\./, /Beregnet ud fra passerede stop/)
     const items = within(within(trip).getByRole('list', { name: 'Stop' })).getAllByRole('listitem')
     expect(items[7]).toHaveTextContent('Aflyst')

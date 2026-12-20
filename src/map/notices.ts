@@ -1,7 +1,8 @@
 // The page notices (docs/screens.md, "Page notices"): read from the live snapshot and how the
-// browser's own polls are going, as codes and moments; the screen writes the words. Like the data
-// states, the notices are read again as the server's clock ticks (./ticking.ts), and change only
-// when one does. Beside them, whether the snapshot may be out of date, which the clock decides.
+// browser's own polls are going, as codes and moments; the screen writes the words. None hangs on
+// the clock, so they are read again only when the live snapshot store changes, and keep the same
+// list until a notice does. Beside them, whether the snapshot may be out of date, which the clock
+// decides (./ticking.ts).
 import 'client-only'
 import { useSyncExternalStore } from 'react'
 import type { IsoDate } from '../timetable/format.ts'
@@ -44,8 +45,8 @@ function timetableNotice({ timetableRunningOut, status }: Snapshot) {
   return { kind: 'timetable', last, ended: daysLeft === 0 } satisfies PageNotice
 }
 
-/** The notices `live` gives: none hangs on the moment, so the clock leaves them as they are. */
-export function noticesAt(live: LiveSnapshot): PageNotices {
+/** The notices `live` gives. */
+export function noticesOf(live: LiveSnapshot): PageNotices {
   const { snapshot } = live
   const list = [disconnectedNotice(live), snapshot && timetableNotice(snapshot)].filter(
     (notice) => notice !== undefined,
@@ -63,12 +64,30 @@ const sameNotice = (a: PageNotice, b: PageNotice) => {
 const same = (a: PageNotices, b: PageNotices) =>
   a.length === b.length && a.every((notice, i) => sameNotice(notice, b[i]))
 
-/** The page notices now, ticking by the server's clock. */
-export type PageNoticesStore = TickingStore<PageNotices>
+/** The page notices of the live snapshot store's latest state. */
+export interface PageNoticesStore {
+  /** The notices now; the same list until a notice changes. */
+  get(): PageNotices
+  /** Calls back whenever the live snapshot store changes; returns the function that stops it. */
+  subscribe(onChange: () => void): () => void
+}
 
-/** The notices of the snapshots `live` holds. */
-export const pageNoticesStore = (live: SnapshotStore = liveSnapshot): PageNoticesStore =>
-  tickingStore(noticesAt, same, live)
+/** The notices of the snapshots `live` holds, read again only when `live` changes. */
+export function pageNoticesStore(live: SnapshotStore = liveSnapshot): PageNoticesStore {
+  let seen = live.get()
+  let value = noticesOf(seen)
+  return {
+    get() {
+      const state = live.get()
+      if (state === seen) return value
+      seen = state
+      const fresh = noticesOf(state)
+      if (!same(fresh, value)) value = fresh
+      return value
+    },
+    subscribe: (onChange) => live.subscribe(onChange),
+  }
+}
 
 /** The page's one store of notices, from the page's live snapshot. */
 export const pageNotices = pageNoticesStore()
