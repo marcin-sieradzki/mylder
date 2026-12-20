@@ -1,0 +1,2 @@
+stops 66x2 boards, 885 branch rows; row differences put down to the snapshot moment: 0; trips compared 60, identical 60
+unexplained differences: 0

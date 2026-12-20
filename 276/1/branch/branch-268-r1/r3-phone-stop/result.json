@@ -1,0 +1,10 @@
+{
+  "journey": "r3-phone-stop",
+  "pass": true,
+  "steps": [
+    "01-tapped-stop-all-hidden: tapped stop, all hidden (http://localhost:4302/en?hide=bus,metro,s-tog,train,light-rail&map=17.00/55.68345/12.57180&stop=6584)",
+    "02-standing-cards: standing cards (http://localhost:4302/en?hide=metro,s-tog,train,light-rail&map=17.00/55.68345/12.57180&stop=6584)",
+    "03-in-front-arrivals: in front, arrivals (http://localhost:4302/en?stop=6584&board=arrivals)",
+    "04-card-opened-vehicle: card opened vehicle (http://localhost:4302/en?trip=bus.6A.f508f312e6.20261031.0909)"
+  ]
+}

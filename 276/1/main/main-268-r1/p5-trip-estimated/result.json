@@ -1,0 +1,8 @@
+{
+  "journey": "p5-trip-estimated",
+  "pass": true,
+  "steps": [
+    "01-estimated-trip-open: estimated trip open (http://localhost:4303/en?trip=bus.2A.9b5d39f98f.20261031.0840)",
+    "02-estimated-trip-in-danish: estimated trip in Danish (http://localhost:4303/da?trip=bus.2A.9b5d39f98f.20261031.0840)"
+  ]
+}

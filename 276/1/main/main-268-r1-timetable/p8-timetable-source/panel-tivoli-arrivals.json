@@ -1,0 +1,46 @@
+{
+  "text": "Hovedbanegården, Tivoli\n2A\n5C\n17\n31\n37\n68\n250S\nClose\nAT THE PLATFORMS NOW\n\nNo vehicle of the types shown is standing at the platforms now.\n\nDepartures\nArrivals\n5C\nFrom Herlev Hospital, Sløjfen\nTimetable only\n~1 min\n15:52\n—\nDelay unknown\n68\nFrom Lyngby St.\nTimetable only\n~1 min\n15:52\n—\nDelay unknown\n2A\nFrom Tingbjerg, Gavlhusvej\nTimetable only\n~2 min\n15:53\n—\nDelay unknown\n5C\nFrom Sundbyvester Plads\nTimetable only\n~2 min\n15:53\n—\nDelay unknown\n2A\nFrom Refshaleøen\nTimetable only\n~5 min\n15:56\n—\nDelay unknown\n250S\nFrom Bagsværd St., terminalen\nTimetable only\n~5 min\n15:56\n—\nDelay unknown\n5C\nFrom Husum Torv, Sløjfen\nTimetable only\n~6 min\n15:57\n—\nDelay unknown\n17\nFrom Vesterport St.\nTimetable only\n~6 min\n15:57\n—\nDelay unknown\n31\nFrom Kastrup St.\nTimetable only\n~6 min\n15:57\n—\nDelay unknown\n5C\nFrom Sundbyvester Plads\nTimetable only\n~7 min\n15:58\n—\nDelay unknown\n17\nFrom København Syd St.\nTimetable only\n~8 min\n15:59\n—\nDelay unknown\n2A\nFrom Tingbjerg, Gavlhusvej\nTimetable only\n~10 min\n16:01\n—\nDelay unknown\n5C\nFrom Herlev Hospital, Sløjfen\nTimetable only\n~11 min\n16:02\n—\nDelay unknown\n5C\nFrom Sundbyvester Plads\nTimetable only\n~12 min\n16:03\n—\nDelay unknown\n250S\nFrom Dragør Stationsplads\nTimetable only\n~12 min\n16:03\n—\nDelay unknown\n2A\nFrom Refshaleøen\nTimetable only\n~13 min\n16:04\n—\nDelay unknown\n68\nFrom Bella Center St.\nTimetable only\n~13 min\n16:04\n—\nDelay unknown\n5C\nFrom Husum Torv, Sløjfen\nTimetable only\n~16 min\n16:07\n—\nDelay unknown\n31\nFrom Ålekistevej, Sløjfen\nTimetable only\n~16 min\n16:07\n—\nDelay unknown\n68\nFrom Gladsaxe Trafikplads, terminalen\nTimetable only\n~16 min\n16:07\n—\nDelay unknown\n2A\nFrom Tingbjerg, Gavlhusvej\nTimetable only\n~17 min\n16:08\n—\nDelay unknown\n5C\nFrom Københavns Lufthavn\nTimetable only\n~17 min\n16:08\n—\nDelay unknown\n2A\nFrom Refshaleøen\nTimetable only\n~20 min\n16:11\n—\nDelay unknown\n5C\nFrom Herlev Hospital, Sløjfen\nTimetable only\n~21 min\n16:12\n—\nDelay unknown\n5C\nFrom Sundbyvester Plads\nTimetable only\n~22 min\n16:13\n—\nDelay unknown\n2A\nFrom Tingbjerg, Gavlhusvej\nTimetable only\n~25 min\n16:16\n—\nDelay unknown\n250S\nFrom Bagsværd St., terminalen\nTimetable only\n~25 min\n16:16\n—\nDelay unknown\n5C\nFrom Husum Torv, Sløjfen\nTimetable only\n~26 min\n16:17\n—\nDelay unknown\n17\nFrom Vesterport St.\nTimetable only\n~26 min\n16:17\n—\nDelay unknown\n31\nFrom Kastrup St.\nTimetable only\n~26 min\n16:17\n—\nDelay unknown\nCountdowns use the timetable alone; live times aren't connected yet.\n\nTimetable · 15:50:26",
+  "lists": {
+    "Lines": [
+      "2A",
+      "5C",
+      "17",
+      "31",
+      "37",
+      "68",
+      "250S"
+    ],
+    "Arrivals": [
+      "5C From Herlev Hospital, Sløjfen Timetable only ~1 min 15:52 — Delay unknown",
+      "68 From Lyngby St. Timetable only ~1 min 15:52 — Delay unknown",
+      "2A From Tingbjerg, Gavlhusvej Timetable only ~2 min 15:53 — Delay unknown",
+      "5C From Sundbyvester Plads Timetable only ~2 min 15:53 — Delay unknown",
+      "2A From Refshaleøen Timetable only ~5 min 15:56 — Delay unknown",
+      "250S From Bagsværd St., terminalen Timetable only ~5 min 15:56 — Delay unknown",
+      "5C From Husum Torv, Sløjfen Timetable only ~6 min 15:57 — Delay unknown",
+      "17 From Vesterport St. Timetable only ~6 min 15:57 — Delay unknown",
+      "31 From Kastrup St. Timetable only ~6 min 15:57 — Delay unknown",
+      "5C From Sundbyvester Plads Timetable only ~7 min 15:58 — Delay unknown",
+      "17 From København Syd St. Timetable only ~8 min 15:59 — Delay unknown",
+      "2A From Tingbjerg, Gavlhusvej Timetable only ~10 min 16:01 — Delay unknown",
+      "5C From Herlev Hospital, Sløjfen Timetable only ~11 min 16:02 — Delay unknown",
+      "5C From Sundbyvester Plads Timetable only ~12 min 16:03 — Delay unknown",
+      "250S From Dragør Stationsplads Timetable only ~12 min 16:03 — Delay unknown",
+      "2A From Refshaleøen Timetable only ~13 min 16:04 — Delay unknown",
+      "68 From Bella Center St. Timetable only ~13 min 16:04 — Delay unknown",
+      "5C From Husum Torv, Sløjfen Timetable only ~16 min 16:07 — Delay unknown",
+      "31 From Ålekistevej, Sløjfen Timetable only ~16 min 16:07 — Delay unknown",
+      "68 From Gladsaxe Trafikplads, terminalen Timetable only ~16 min 16:07 — Delay unknown",
+      "2A From Tingbjerg, Gavlhusvej Timetable only ~17 min 16:08 — Delay unknown",
+      "5C From Københavns Lufthavn Timetable only ~17 min 16:08 — Delay unknown",
+      "2A From Refshaleøen Timetable only ~20 min 16:11 — Delay unknown",
+      "5C From Herlev Hospital, Sløjfen Timetable only ~21 min 16:12 — Delay unknown",
+      "5C From Sundbyvester Plads Timetable only ~22 min 16:13 — Delay unknown",
+      "2A From Tingbjerg, Gavlhusvej Timetable only ~25 min 16:16 — Delay unknown",
+      "250S From Bagsværd St., terminalen Timetable only ~25 min 16:16 — Delay unknown",
+      "5C From Husum Torv, Sløjfen Timetable only ~26 min 16:17 — Delay unknown",
+      "17 From Vesterport St. Timetable only ~26 min 16:17 — Delay unknown",
+      "31 From Kastrup St. Timetable only ~26 min 16:17 — Delay unknown"
+    ]
+  }
+}

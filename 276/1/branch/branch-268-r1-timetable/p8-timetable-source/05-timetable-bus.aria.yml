@@ -1,0 +1,560 @@
+- main:
+  - heading "Mylder" [level=1]
+  - region "Map of Copenhagen's transit, from timetables and delays"
+- banner:
+  - link "Mylder":
+    - /url: /en
+  - time: Updated 15:49:46
+  - group "Filters":
+    - button "Bus 375" [pressed]
+    - button "Metro 39" [pressed]
+    - button "S-tog 47" [pressed]
+    - button "Train 97" [pressed]
+    - button "Light rail 13" [pressed]
+    - button "Planes 8" [pressed]
+  - navigation "Language":
+    - link "Dansk":
+      - /url: /da?trip=bus.1A.2448beb8c6.20261220.1508
+  - button "About Mylder"
+- status: "Planes: recorded adsb.lol data."
+- list "Data states":
+  - listitem: Live
+  - listitem: Ageing
+  - listitem: Estimated
+  - listitem: Timetable only
+  - listitem: No signal
+  - listitem: Planes
+- text: Scale 1 km
+- toolbar "Map controls":
+  - button "Zoom in"
+  - button "Zoom out"
+  - separator
+  - button "Centre the map"
+  - separator
+  - button "3D view"
+  - button "Reset to north"
+  - separator
+  - button "Pause"
+- text: "Transit data:"
+- link "Rejseplanen":
+  - /url: https://www.rejseplanen.dk/
+- text: (
+- link "CC BY 4.0":
+  - /url: https://creativecommons.org/licenses/by/4.0/
+- text: ") · Aircraft:"
+- link "© adsb.lol contributors":
+  - /url: https://adsb.lol/
+- text: under the
+- link "ODbL":
+  - /url: https://opendatacommons.org/licenses/odbl/
+- text: ·
+- link "© OpenStreetMap contributors":
+  - /url: https://www.openstreetmap.org/copyright
+- text: ·
+- link "© OpenMapTiles":
+  - /url: https://openmaptiles.org/
+- text: ·
+- link "OpenFreeMap":
+  - /url: https://openfreemap.org/
+- dialog "Overview":
+  - heading "Overview" [level=2]
+  - button "Close"
+  - tablist "Overview":
+    - tab "City pulse" [selected]
+    - tab "Vehicles 628"
+    - tab "Disruptions"
+  - tabpanel "City pulse":
+    - group "On the move":
+      - text: On the move 571
+      - paragraph: of 628 in service
+    - group "Reported this minute":
+      - text: Reported this minute Unknown
+      - paragraph: No live positions yet; placed from the timetable
+    - group "Reporting live":
+      - text: Reporting live Unknown
+      - paragraph: No live positions yet; placed from the timetable
+    - paragraph:
+      - text: Timetable ·
+      - time: placed 15:49:46
+    - list "On the map now":
+      - listitem: Live 0
+      - listitem: Ageing 0
+      - listitem: Estimated 0
+      - listitem: Timetable only 628
+      - listitem: No signal 0
+    - region "On the move, by mode":
+      - heading "On the move, by mode" [level=3]
+      - term: Bus
+      - definition: "375"
+      - term: Metro
+      - definition: "39"
+      - term: S-tog
+      - definition: "47"
+      - term: Train
+      - definition: "97"
+      - term: Light rail
+      - definition: "13"
+    - region "Reporting live, by mode":
+      - heading "Reporting live, by mode" [level=3]
+      - meter "Bus": Bus x
+      - paragraph: No live positions yet; placed from the timetable
+      - meter "Metro": Metro x
+      - paragraph: No realtime from the Metro; placed from the timetable
+      - meter "S-tog": S-tog x
+      - paragraph: No live positions yet; placed from the timetable
+      - meter "Train": Train x
+      - paragraph: No live positions yet; placed from the timetable
+      - meter "Light rail": Light rail x
+      - paragraph: No live positions yet; placed from the timetable
+    - status
+    - figure "Vehicles in service today Planned, from today's timetable":
+      - text: Vehicles in service today Planned, from today's timetable
+      - group "Vehicles in service today Planned, from today's timetable":
+        - list:
+          - listitem:
+            - time: 00:00
+            - text: "347"
+          - listitem:
+            - time: 00:15
+            - text: "309"
+          - listitem:
+            - time: 00:30
+            - text: "266"
+          - listitem:
+            - time: 00:45
+            - text: "219"
+          - listitem:
+            - time: 01:00
+            - text: "171"
+          - listitem:
+            - time: 01:15
+            - text: "157"
+          - listitem:
+            - time: 01:30
+            - text: "140"
+          - listitem:
+            - time: 01:45
+            - text: "127"
+          - listitem:
+            - time: 02:00
+            - text: "118"
+          - listitem:
+            - time: 02:15
+            - text: "117"
+          - listitem:
+            - time: 02:30
+            - text: "124"
+          - listitem:
+            - time: 02:45
+            - text: "122"
+          - listitem:
+            - time: 03:00
+            - text: "116"
+          - listitem:
+            - time: 03:15
+            - text: "116"
+          - listitem:
+            - time: 03:30
+            - text: "119"
+          - listitem:
+            - time: 03:45
+            - text: "113"
+          - listitem:
+            - time: 04:00
+            - text: "109"
+          - listitem:
+            - time: 04:15
+            - text: "107"
+          - listitem:
+            - time: 04:30
+            - text: "117"
+          - listitem:
+            - time: 04:45
+            - text: "115"
+          - listitem:
+            - time: 05:00
+            - text: "112"
+          - listitem:
+            - time: 05:15
+            - text: "127"
+          - listitem:
+            - time: 05:30
+            - text: "138"
+          - listitem:
+            - time: 05:45
+            - text: "154"
+          - listitem:
+            - time: 06:00
+            - text: "158"
+          - listitem:
+            - time: 06:15
+            - text: "186"
+          - listitem:
+            - time: 06:30
+            - text: "232"
+          - listitem:
+            - time: 06:45
+            - text: "244"
+          - listitem:
+            - time: 07:00
+            - text: "265"
+          - listitem:
+            - time: 07:15
+            - text: "311"
+          - listitem:
+            - time: 07:30
+            - text: "339"
+          - listitem:
+            - time: 07:45
+            - text: "349"
+          - listitem:
+            - time: 08:00
+            - text: "370"
+          - listitem:
+            - time: 08:15
+            - text: "394"
+          - listitem:
+            - time: 08:30
+            - text: "398"
+          - listitem:
+            - time: 08:45
+            - text: "411"
+          - listitem:
+            - time: 09:00
+            - text: "435"
+          - listitem:
+            - time: 09:15
+            - text: "466"
+          - listitem:
+            - time: 09:30
+            - text: "470"
+          - listitem:
+            - time: 09:45
+            - text: "479"
+          - listitem:
+            - time: 10:00
+            - text: "506"
+          - listitem:
+            - time: 10:15
+            - text: "536"
+          - listitem:
+            - time: 10:30
+            - text: "539"
+          - listitem:
+            - time: 10:45
+            - text: "549"
+          - listitem:
+            - time: 11:00
+            - text: "559"
+          - listitem:
+            - time: 11:15
+            - text: "576"
+          - listitem:
+            - time: 11:30
+            - text: "566"
+          - listitem:
+            - time: 11:45
+            - text: "570"
+          - listitem:
+            - time: 12:00
+            - text: "579"
+          - listitem:
+            - time: 12:15
+            - text: "591"
+          - listitem:
+            - time: 12:30
+            - text: "570"
+          - listitem:
+            - time: 12:45
+            - text: "580"
+          - listitem:
+            - time: 13:00
+            - text: "584"
+          - listitem:
+            - time: 13:15
+            - text: "594"
+          - listitem:
+            - time: 13:30
+            - text: "576"
+          - listitem:
+            - time: 13:45
+            - text: "581"
+          - listitem:
+            - time: 14:00
+            - text: "579"
+          - listitem:
+            - time: 14:15
+            - text: "594"
+          - listitem:
+            - time: 14:30
+            - text: "570"
+          - listitem:
+            - time: 14:45
+            - text: "581"
+          - listitem:
+            - time: 15:00
+            - text: "582"
+          - listitem:
+            - time: 15:15
+            - text: "591"
+          - listitem:
+            - time: 15:30
+            - text: "568"
+          - listitem:
+            - time: 15:45
+            - text: "579"
+          - listitem:
+            - time: 16:00
+            - text: "582"
+          - listitem:
+            - time: 16:15
+            - text: "592"
+          - listitem:
+            - time: 16:30
+            - text: "570"
+          - listitem:
+            - time: 16:45
+            - text: "578"
+          - listitem:
+            - time: 17:00
+            - text: "572"
+          - listitem:
+            - time: 17:15
+            - text: "574"
+          - listitem:
+            - time: 17:30
+            - text: "551"
+          - listitem:
+            - time: 17:45
+            - text: "557"
+          - listitem:
+            - time: 18:00
+            - text: "555"
+          - listitem:
+            - time: 18:15
+            - text: "543"
+          - listitem:
+            - time: 18:30
+            - text: "530"
+          - listitem:
+            - time: 18:45
+            - text: "514"
+          - listitem:
+            - time: 19:00
+            - text: "506"
+          - listitem:
+            - time: 19:15
+            - text: "488"
+          - listitem:
+            - time: 19:30
+            - text: "483"
+          - listitem:
+            - time: 19:45
+            - text: "473"
+          - listitem:
+            - time: 20:00
+            - text: "461"
+          - listitem:
+            - time: 20:15
+            - text: "449"
+          - listitem:
+            - time: 20:30
+            - text: "454"
+          - listitem:
+            - time: 20:45
+            - text: "440"
+          - listitem:
+            - time: 21:00
+            - text: "443"
+          - listitem:
+            - time: 21:15
+            - text: "434"
+          - listitem:
+            - time: 21:30
+            - text: "436"
+          - listitem:
+            - time: 21:45
+            - text: "427"
+          - listitem:
+            - time: 22:00
+            - text: "427"
+          - listitem:
+            - time: 22:15
+            - text: "421"
+          - listitem:
+            - time: 22:30
+            - text: "423"
+          - listitem:
+            - time: 22:45
+            - text: "412"
+          - listitem:
+            - time: 23:00
+            - text: "409"
+          - listitem:
+            - time: 23:15
+            - text: "399"
+          - listitem:
+            - time: 23:30
+            - text: "387"
+          - listitem:
+            - time: 23:45
+            - text: "364"
+    - paragraph: Peak 594 at 13:15
+    - region "How sure are we?":
+      - heading "How sure are we?" [level=3]
+      - list "How sure are we?":
+        - listitem: Live 0 Reported by the vehicle in the latest answers.
+        - listitem: Ageing 0 Last reported a few minutes ago; moving on along its path since.
+        - listitem: Estimated 0 Worked out from passed stops and the timetable, or computed by Rejseplanen; not GPS.
+        - listitem: Timetable only 628 No live positions yet; placed from the timetable.
+        - listitem: No signal 0 Had realtime, missing for 5 min; moving on the timetable and its last delay.
+- dialog "1A to Hvidovre Hospital":
+  - heading "1A to Hvidovre Hospital" [level=2]
+  - text: Bus
+  - button "Follow"
+  - button "Show whole line"
+  - button "Close"
+  - text: Timetable only
+  - paragraph: No live positions yet; placed from the timetable.
+  - term: Delay
+  - definition: Unknown
+  - term: Last seen
+  - definition: Unknown
+  - term: Next stop
+  - definition: Gl.Køge Landevej (Folehaven)
+  - paragraph: Between Sjælør St. (Sjælør Boulevard) and Gl.Køge Landevej (Folehaven)
+  - list "Stops":
+    - listitem:
+      - text: Hellerup St. Passed
+      - time: 15:08
+    - listitem:
+      - text: Callisensvej (Strandvejen) Passed
+      - time: 15:10
+    - listitem:
+      - text: Tuborg Boulevard (Strandvejen) Passed
+      - time: 15:11
+    - listitem:
+      - text: Gl. Vartov Vej (Strandvejen) Passed
+      - time: 15:12
+    - listitem:
+      - text: Strandøre (Strandvejen) Passed
+      - time: 15:13
+    - listitem:
+      - text: Strandvænget (Strandvejen) Passed
+      - time: 15:15
+    - listitem:
+      - text: Svanemøllen St. (Østerbrogade) Passed
+      - time: 15:16
+    - listitem:
+      - text: Nygårdsvej (Østerbrogade) Passed
+      - time: 15:16
+    - listitem:
+      - text: Poul Henningsens Plads St. (Østerbrogade) Passed
+      - time: 15:17
+    - listitem:
+      - text: Århusgade (Østerbrogade) Passed
+      - time: 15:19
+    - listitem:
+      - text: Gustav Adolfs Gade (Østerbrogade) Passed
+      - time: 15:20
+    - listitem:
+      - text: Trianglen St. (Blegdamsvej) Passed
+      - time: 15:22
+    - listitem:
+      - text: Irmingersgade (Blegdamsvej) Passed
+      - time: 15:23
+    - listitem:
+      - text: Rigshospitalet Hovedindgang (Blegdamsvej) Passed
+      - time: 15:24
+    - listitem:
+      - text: Rigshospitalet Syd (Blegdamsvej) Passed
+      - time: 15:25
+    - listitem:
+      - text: Skt. Hans Torv (Blegdamsvej) Passed
+      - time: 15:27
+    - listitem:
+      - text: Elmegade (Nørrebrogade) Passed
+      - time: 15:29
+    - listitem:
+      - text: Prins Jørgens Gade (Stengade) Passed
+      - time: 15:30
+    - listitem:
+      - text: Rantzausgade (Griffenfeldsgade) Passed
+      - time: 15:31
+    - listitem:
+      - text: Åboulevard (H.C. Ørsteds Vej) Passed
+      - time: 15:32
+    - listitem:
+      - text: Rosenørns Allé (H.C. Ørsteds Vej) Passed
+      - time: 15:32
+    - listitem:
+      - text: Thorvaldsensvej (H.C. Ørsteds Vej) Passed
+      - time: 15:34
+    - listitem:
+      - text: Kastanievej (H.C. Ørsteds Vej) Passed
+      - time: 15:35
+    - listitem:
+      - text: Gammel Kongevej (Alhambravej) Passed
+      - time: 15:36
+    - listitem:
+      - text: Frederiksberg Allé (Kingosgade) Passed
+      - time: 15:37
+    - listitem:
+      - text: Vesterbrogade (Enghavevej) Passed
+      - time: 15:38
+    - listitem:
+      - text: Tove Ditlevsens Plads (Enghavevej) Passed
+      - time: 15:38
+    - listitem:
+      - text: Enghave Plads St. (Enghavevej) Passed
+      - time: 15:40
+    - listitem:
+      - text: Sønder Boulevard (Enghavevej) Passed
+      - time: 15:41
+    - listitem:
+      - text: Carlsberg St. (Vigerslev Allé) Passed
+      - time: 15:42
+    - listitem:
+      - text: Vigerslev Allé (Sjælør Boulevard) Passed
+      - time: 15:45
+    - listitem:
+      - text: Sankt Annæ Gymnasium (Sjælør Boulevard) Passed
+      - time: 15:47
+    - listitem:
+      - text: Sjælør St. (Sjælør Boulevard) Passed
+      - time: 15:49
+    - listitem:
+      - text: Gl.Køge Landevej (Folehaven) Next stop
+      - time: 15:54
+    - listitem:
+      - text: Retortvej (Folehaven)
+      - time: 15:55
+    - listitem:
+      - text: Hestehaven (Folehaven)
+      - time: 15:56
+    - listitem:
+      - text: Danhaven (Folehaven)
+      - time: 15:57
+    - listitem:
+      - text: Folehaven (Vigerslevvej)
+      - time: 15:58
+    - listitem:
+      - text: Vigerslevvej (Vigerslev Allé)
+      - time: 15:59
+    - listitem:
+      - text: Hvidovregade (Vigerslev Allé)
+      - time: 16:01
+    - listitem:
+      - text: Rosenhøj (Hvidovrevej)
+      - time: 16:02
+    - listitem:
+      - text: Arnold Nielsens Boulevard (Kettegård Allé)
+      - time: 16:03
+    - listitem:
+      - text: Hvidovre Hospital, Indgang Øst Sløjfen (Kettegård Allé)
+      - time: 16:06
+  - paragraph:
+    - text: Timetable ·
+    - time: placed 15:49:46
+- alert
+- region "Notifications"

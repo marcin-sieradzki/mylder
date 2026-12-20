@@ -1,0 +1,11 @@
+{
+  "journey": "p8-timetable-source",
+  "pass": true,
+  "steps": [
+    "01-hovedbaneg-rden-tivoli: Hovedbanegården, Tivoli (http://localhost:4401/en?map=17.00/55.67259/12.56661&stop=10842)",
+    "02-tivoli-arrivals: Tivoli arrivals (http://localhost:4401/en?map=17.00/55.67259/12.56661&stop=10842&board=arrivals)",
+    "03-gammel-strand: Gammel Strand (http://localhost:4401/en?stop=8603332)",
+    "04-danish: Danish (http://localhost:4401/da?stop=10842)",
+    "05-timetable-bus: timetable bus (http://localhost:4401/en?trip=bus.1A.2448beb8c6.20261220.1508)"
+  ]
+}

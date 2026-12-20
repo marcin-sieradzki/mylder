@@ -1,0 +1,12 @@
+{
+  "journey": "r4-vehicle-regression",
+  "pass": true,
+  "steps": [
+    "01-from-the-list: from the list (http://localhost:4302/en?tab=vehicles&trip=metro.M1.7f21f99145.20261031.0851)",
+    "02-closed: closed (http://localhost:4302/en?tab=vehicles)",
+    "03-from-a-dot: from a dot (http://localhost:4302/en?map=17.00/55.62530/12.45515&trip=bus.1A.48c080f3c1.20261031.0910)",
+    "04-whole-line: whole line (http://localhost:4302/en?map=17.00/55.62530/12.45515&trip=bus.1A.48c080f3c1.20261031.0910)",
+    "05-passed-call-trip: passed-call trip (http://localhost:4302/en?trip=bus.1A.48c080f3c1.20261031.0809)",
+    "06-trip-not-found: trip not found (http://localhost:4302/en?trip=nothing)"
+  ]
+}

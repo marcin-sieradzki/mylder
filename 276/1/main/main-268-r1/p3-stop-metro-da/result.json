@@ -1,0 +1,10 @@
+{
+  "journey": "p3-stop-metro-da",
+  "pass": true,
+  "steps": [
+    "01-gammel-strand-departures: Gammel Strand departures (http://localhost:4303/en?stop=8603332)",
+    "02-gammel-strand-arrivals: Gammel Strand arrivals (http://localhost:4303/en?stop=8603332&board=arrivals)",
+    "03-n-rreport-in-danish: Nørreport in Danish (http://localhost:4303/da?stop=6584)",
+    "04-n-rreport-arrivals-in-danish: Nørreport arrivals in Danish (http://localhost:4303/da?stop=6584&board=arrivals)"
+  ]
+}

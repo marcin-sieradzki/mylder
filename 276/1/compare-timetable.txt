@@ -1,0 +1,275 @@
+== panel-bus.json
+  list Stops: branch 43 rows, main 43 rows
+  text diff lines: 4
+    --- main
+    +++ branch
+    -Timetable · placed 15:50:26
+    +Timetable · placed 15:49:46
+== panel-tivoli-arrivals.json
+  list Arrivals: branch 30 rows, main 30 rows
+    [0] countdown-only
+      B: 5C From Herlev Hospital, Sløjfen Timetable only ~2 min 15:52 — Delay unknown
+      M: 5C From Herlev Hospital, Sløjfen Timetable only ~1 min 15:52 — Delay unknown
+    [1] countdown-only
+      B: 68 From Lyngby St. Timetable only ~2 min 15:52 — Delay unknown
+      M: 68 From Lyngby St. Timetable only ~1 min 15:52 — Delay unknown
+    [2] countdown-only
+      B: 2A From Tingbjerg, Gavlhusvej Timetable only ~3 min 15:53 — Delay unknown
+      M: 2A From Tingbjerg, Gavlhusvej Timetable only ~2 min 15:53 — Delay unknown
+    [3] countdown-only
+      B: 5C From Sundbyvester Plads Timetable only ~3 min 15:53 — Delay unknown
+      M: 5C From Sundbyvester Plads Timetable only ~2 min 15:53 — Delay unknown
+    [4] countdown-only
+      B: 2A From Refshaleøen Timetable only ~6 min 15:56 — Delay unknown
+      M: 2A From Refshaleøen Timetable only ~5 min 15:56 — Delay unknown
+    [5] countdown-only
+      B: 250S From Bagsværd St., terminalen Timetable only ~6 min 15:56 — Delay unknown
+      M: 250S From Bagsværd St., terminalen Timetable only ~5 min 15:56 — Delay unknown
+    [6] countdown-only
+      B: 5C From Husum Torv, Sløjfen Timetable only ~7 min 15:57 — Delay unknown
+      M: 5C From Husum Torv, Sløjfen Timetable only ~6 min 15:57 — Delay unknown
+    [7] countdown-only
+      B: 17 From Vesterport St. Timetable only ~7 min 15:57 — Delay unknown
+      M: 17 From Vesterport St. Timetable only ~6 min 15:57 — Delay unknown
+    [8] countdown-only
+      B: 31 From Kastrup St. Timetable only ~7 min 15:57 — Delay unknown
+      M: 31 From Kastrup St. Timetable only ~6 min 15:57 — Delay unknown
+    [9] countdown-only
+      B: 5C From Sundbyvester Plads Timetable only ~8 min 15:58 — Delay unknown
+      M: 5C From Sundbyvester Plads Timetable only ~7 min 15:58 — Delay unknown
+    [10] countdown-only
+      B: 17 From København Syd St. Timetable only ~9 min 15:59 — Delay unknown
+      M: 17 From København Syd St. Timetable only ~8 min 15:59 — Delay unknown
+    [11] countdown-only
+      B: 2A From Tingbjerg, Gavlhusvej Timetable only ~11 min 16:01 — Delay unknown
+      M: 2A From Tingbjerg, Gavlhusvej Timetable only ~10 min 16:01 — Delay unknown
+    [12] countdown-only
+      B: 5C From Herlev Hospital, Sløjfen Timetable only ~12 min 16:02 — Delay unknown
+      M: 5C From Herlev Hospital, Sløjfen Timetable only ~11 min 16:02 — Delay unknown
+    [13] countdown-only
+      B: 5C From Sundbyvester Plads Timetable only ~13 min 16:03 — Delay unknown
+      M: 5C From Sundbyvester Plads Timetable only ~12 min 16:03 — Delay unknown
+    [14] countdown-only
+      B: 250S From Dragør Stationsplads Timetable only ~13 min 16:03 — Delay unknown
+      M: 250S From Dragør Stationsplads Timetable only ~12 min 16:03 — Delay unknown
+    [15] countdown-only
+      B: 2A From Refshaleøen Timetable only ~14 min 16:04 — Delay unknown
+      M: 2A From Refshaleøen Timetable only ~13 min 16:04 — Delay unknown
+    [16] countdown-only
+      B: 68 From Bella Center St. Timetable only ~14 min 16:04 — Delay unknown
+      M: 68 From Bella Center St. Timetable only ~13 min 16:04 — Delay unknown
+    [17] countdown-only
+      B: 5C From Husum Torv, Sløjfen Timetable only ~17 min 16:07 — Delay unknown
+      M: 5C From Husum Torv, Sløjfen Timetable only ~16 min 16:07 — Delay unknown
+    [18] countdown-only
+      B: 31 From Ålekistevej, Sløjfen Timetable only ~17 min 16:07 — Delay unknown
+      M: 31 From Ålekistevej, Sløjfen Timetable only ~16 min 16:07 — Delay unknown
+    [19] countdown-only
+      B: 68 From Gladsaxe Trafikplads, terminalen Timetable only ~17 min 16:07 — Delay unknown
+      M: 68 From Gladsaxe Trafikplads, terminalen Timetable only ~16 min 16:07 — Delay unknown
+    [20] countdown-only
+      B: 2A From Tingbjerg, Gavlhusvej Timetable only ~18 min 16:08 — Delay unknown
+      M: 2A From Tingbjerg, Gavlhusvej Timetable only ~17 min 16:08 — Delay unknown
+    [21] countdown-only
+      B: 5C From Københavns Lufthavn Timetable only ~18 min 16:08 — Delay unknown
+      M: 5C From Københavns Lufthavn Timetable only ~17 min 16:08 — Delay unknown
+    [22] countdown-only
+      B: 2A From Refshaleøen Timetable only ~21 min 16:11 — Delay unknown
+      M: 2A From Refshaleøen Timetable only ~20 min 16:11 — Delay unknown
+    [23] countdown-only
+      B: 5C From Herlev Hospital, Sløjfen Timetable only ~22 min 16:12 — Delay unknown
+      M: 5C From Herlev Hospital, Sløjfen Timetable only ~21 min 16:12 — Delay unknown
+    [24] countdown-only
+      B: 5C From Sundbyvester Plads Timetable only ~23 min 16:13 — Delay unknown
+      M: 5C From Sundbyvester Plads Timetable only ~22 min 16:13 — Delay unknown
+    [25] countdown-only
+      B: 2A From Tingbjerg, Gavlhusvej Timetable only ~26 min 16:16 — Delay unknown
+      M: 2A From Tingbjerg, Gavlhusvej Timetable only ~25 min 16:16 — Delay unknown
+    [26] countdown-only
+      B: 250S From Bagsværd St., terminalen Timetable only ~26 min 16:16 — Delay unknown
+      M: 250S From Bagsværd St., terminalen Timetable only ~25 min 16:16 — Delay unknown
+    [27] countdown-only
+      B: 5C From Husum Torv, Sløjfen Timetable only ~27 min 16:17 — Delay unknown
+      M: 5C From Husum Torv, Sløjfen Timetable only ~26 min 16:17 — Delay unknown
+    [28] countdown-only
+      B: 17 From Vesterport St. Timetable only ~27 min 16:17 — Delay unknown
+      M: 17 From Vesterport St. Timetable only ~26 min 16:17 — Delay unknown
+    [29] countdown-only
+      B: 31 From Kastrup St. Timetable only ~27 min 16:17 — Delay unknown
+      M: 31 From Kastrup St. Timetable only ~26 min 16:17 — Delay unknown
+  list Lines: branch 7 rows, main 7 rows
+  text diff lines: 64
+    --- main
+    +++ branch
+    -~1 min
+    +~2 min
+    -~1 min
+    +~2 min
+    -~2 min
+    +~3 min
+    -~2 min
+    +~3 min
+    -~5 min
+    +~6 min
+    -~5 min
+    +~6 min
+    -~6 min
+    +~7 min
+    -~6 min
+    +~7 min
+    -~6 min
+    +~7 min
+    -~7 min
+    +~8 min
+    -~8 min
+    +~9 min
+    -~10 min
+    +~11 min
+    -~11 min
+    +~12 min
+    -~12 min
+    +~13 min
+    -~12 min
+    +~13 min
+    -~13 min
+    +~14 min
+    -~13 min
+    +~14 min
+    -~16 min
+    +~17 min
+    -~16 min
+    +~17 min
+== panel-tivoli-departures.json
+  list Departures: branch 30 rows, main 30 rows
+    [0] countdown-only
+      B: 5C Sundbyvester Plads Timetable only ~2 min 15:52 — Delay unknown
+      M: 5C Sundbyvester Plads Timetable only ~1 min 15:52 — Delay unknown
+    [1] countdown-only
+      B: 68 Bella Center St. (Martha Christensens Vej) Timetable only ~2 min 15:52 — Delay unknown
+      M: 68 Bella Center St. (Martha Christensens Vej) Timetable only ~1 min 15:52 — Delay unknown
+    [2] countdown-only
+      B: 2A Refshaleøen Timetable only ~3 min 15:53 — Delay unknown
+      M: 2A Refshaleøen Timetable only ~2 min 15:53 — Delay unknown
+    [3] countdown-only
+      B: 5C Herlev Hospital Timetable only ~3 min 15:53 — Delay unknown
+      M: 5C Herlev Hospital Timetable only ~2 min 15:53 — Delay unknown
+    [4] countdown-only
+      B: 2A Tingbjerg Gavlhusvej Timetable only ~6 min 15:56 — Delay unknown
+      M: 2A Tingbjerg Gavlhusvej Timetable only ~5 min 15:56 — Delay unknown
+    [5] countdown-only
+      B: 250S Dragør Stationsplads Timetable only ~6 min 15:56 — Delay unknown
+      M: 250S Dragør Stationsplads Timetable only ~5 min 15:56 — Delay unknown
+    [6] countdown-only
+      B: 5C Københavns Lufthavn Timetable only ~7 min 15:57 — Delay unknown
+      M: 5C Københavns Lufthavn Timetable only ~6 min 15:57 — Delay unknown
+    [7] countdown-only
+      B: 17 København Syd St. Timetable only ~7 min 15:57 — Delay unknown
+      M: 17 København Syd St. Timetable only ~6 min 15:57 — Delay unknown
+    [8] countdown-only
+      B: 31 Vanløse Ålekistevej Timetable only ~7 min 15:57 — Delay unknown
+      M: 31 Vanløse Ålekistevej Timetable only ~6 min 15:57 — Delay unknown
+    [9] countdown-only
+      B: 5C Husum Torv Timetable only ~8 min 15:58 — Delay unknown
+      M: 5C Husum Torv Timetable only ~7 min 15:58 — Delay unknown
+    [10] countdown-only
+      B: 17 Vesterport St. Timetable only ~9 min 15:59 — Delay unknown
+      M: 17 Vesterport St. Timetable only ~8 min 15:59 — Delay unknown
+    [11] countdown-only
+      B: 2A Refshaleøen Timetable only ~11 min 16:01 — Delay unknown
+      M: 2A Refshaleøen Timetable only ~10 min 16:01 — Delay unknown
+    [12] countdown-only
+      B: 5C Sundbyvester Plads Timetable only ~12 min 16:02 — Delay unknown
+      M: 5C Sundbyvester Plads Timetable only ~11 min 16:02 — Delay unknown
+    [13] countdown-only
+      B: 5C Herlev Hospital Timetable only ~13 min 16:03 — Delay unknown
+      M: 5C Herlev Hospital Timetable only ~12 min 16:03 — Delay unknown
+    [14] countdown-only
+      B: 250S Bagsværd St. Timetable only ~13 min 16:03 — Delay unknown
+      M: 250S Bagsværd St. Timetable only ~12 min 16:03 — Delay unknown
+    [15] countdown-only
+      B: 2A Tingbjerg Gavlhusvej Timetable only ~14 min 16:04 — Delay unknown
+      M: 2A Tingbjerg Gavlhusvej Timetable only ~13 min 16:04 — Delay unknown
+    [16] countdown-only
+      B: 68 Lyngby St. (Jernbanepladsen) Timetable only ~14 min 16:04 — Delay unknown
+      M: 68 Lyngby St. (Jernbanepladsen) Timetable only ~13 min 16:04 — Delay unknown
+    [17] countdown-only
+      B: 5C Sundbyvester Plads Timetable only ~17 min 16:07 — Delay unknown
+      M: 5C Sundbyvester Plads Timetable only ~16 min 16:07 — Delay unknown
+    [18] countdown-only
+      B: 31 Kastrup St. Timetable only ~17 min 16:07 — Delay unknown
+      M: 31 Kastrup St. Timetable only ~16 min 16:07 — Delay unknown
+    [19] countdown-only
+      B: 68 Kigkurren (Sturlasgade) Timetable only ~17 min 16:07 — Delay unknown
+      M: 68 Kigkurren (Sturlasgade) Timetable only ~16 min 16:07 — Delay unknown
+    [20] countdown-only
+      B: 2A Refshaleøen Timetable only ~18 min 16:08 — Delay unknown
+      M: 2A Refshaleøen Timetable only ~17 min 16:08 — Delay unknown
+    [21] countdown-only
+      B: 5C Husum Torv Timetable only ~18 min 16:08 — Delay unknown
+      M: 5C Husum Torv Timetable only ~17 min 16:08 — Delay unknown
+    [22] countdown-only
+      B: 2A Tingbjerg Gavlhusvej Timetable only ~21 min 16:11 — Delay unknown
+      M: 2A Tingbjerg Gavlhusvej Timetable only ~20 min 16:11 — Delay unknown
+    [23] countdown-only
+      B: 5C Sundbyvester Plads Timetable only ~22 min 16:12 — Delay unknown
+      M: 5C Sundbyvester Plads Timetable only ~21 min 16:12 — Delay unknown
+    [24] countdown-only
+      B: 5C Herlev Hospital Timetable only ~23 min 16:13 — Delay unknown
+      M: 5C Herlev Hospital Timetable only ~22 min 16:13 — Delay unknown
+    [25] countdown-only
+      B: 2A Refshaleøen Timetable only ~26 min 16:16 — Delay unknown
+      M: 2A Refshaleøen Timetable only ~25 min 16:16 — Delay unknown
+    [26] countdown-only
+      B: 250S Dragør Stationsplads Timetable only ~26 min 16:16 — Delay unknown
+      M: 250S Dragør Stationsplads Timetable only ~25 min 16:16 — Delay unknown
+    [27] countdown-only
+      B: 5C Københavns Lufthavn Timetable only ~27 min 16:17 — Delay unknown
+      M: 5C Københavns Lufthavn Timetable only ~26 min 16:17 — Delay unknown
+    [28] countdown-only
+      B: 17 København Syd St. Timetable only ~27 min 16:17 — Delay unknown
+      M: 17 København Syd St. Timetable only ~26 min 16:17 — Delay unknown
+    [29] countdown-only
+      B: 31 Vanløse Ålekistevej Timetable only ~27 min 16:17 — Delay unknown
+      M: 31 Vanløse Ålekistevej Timetable only ~26 min 16:17 — Delay unknown
+  list Lines: branch 7 rows, main 7 rows
+  text diff lines: 64
+    --- main
+    +++ branch
+    -~1 min
+    +~2 min
+    -~1 min
+    +~2 min
+    -~2 min
+    +~3 min
+    -~2 min
+    +~3 min
+    -~5 min
+    +~6 min
+    -~5 min
+    +~6 min
+    -~6 min
+    +~7 min
+    -~6 min
+    +~7 min
+    -~6 min
+    +~7 min
+    -~7 min
+    +~8 min
+    -~8 min
+    +~9 min
+    -~10 min
+    +~11 min
+    -~11 min
+    +~12 min
+    -~12 min
+    +~13 min
+    -~12 min
+    +~13 min
+    -~13 min
+    +~14 min
+    -~13 min
+    +~14 min
+    -~16 min
+    +~17 min
+    -~16 min
+    +~17 min

@@ -1,0 +1,9 @@
+{
+  "journey": "p4-stop-phone",
+  "pass": true,
+  "steps": [
+    "01-n-rreport-sheet-at-peek: Nørreport sheet at peek (http://localhost:4303/en?stop=6584)",
+    "02-arrivals-on-phone: arrivals on phone (http://localhost:4303/en?stop=6584&board=arrivals)",
+    "03-source-line-on-phone: source line on phone (http://localhost:4303/en?stop=6584&board=arrivals)"
+  ]
+}

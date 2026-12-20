@@ -1,0 +1,9 @@
+{
+  "journey": "p1-stop-norreport",
+  "pass": true,
+  "steps": [
+    "01-departures: departures (http://localhost:4303/en?stop=6584)",
+    "02-arrivals: arrivals (http://localhost:4303/en?stop=6584&board=arrivals)",
+    "03-back-to-departures: back to departures (http://localhost:4303/en?stop=6584)"
+  ]
+}

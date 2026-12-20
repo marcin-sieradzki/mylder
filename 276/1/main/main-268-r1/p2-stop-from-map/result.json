@@ -1,0 +1,9 @@
+{
+  "journey": "p2-stop-from-map",
+  "pass": true,
+  "steps": [
+    "01-map-at-t-rnby-st-: map at Tårnby St. (http://localhost:4303/en?map=16.00/55.62986/12.60210)",
+    "02-t-rnby-st-open: Tårnby St. open (http://localhost:4303/en?map=16.00/55.62986/12.60210&stop=840)",
+    "03-t-rnby-arrivals: Tårnby arrivals (http://localhost:4303/en?map=16.00/55.62986/12.60210&stop=840&board=arrivals)"
+  ]
+}

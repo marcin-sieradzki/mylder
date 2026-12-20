@@ -1,0 +1,304 @@
+== panel-arrivals.json
+  list Arrivals: branch 34 rows, main 34 rows
+    [30] DIFF
+      B: 184 From Vedbæk St. Estimated ~20 min Timetabled 09:23 09:23 ~09:22 −1 min 1 min early
+      M: 150S From Kokkedal St. Estimated ~19 min Timetabled 09:23 09:23 ~09:21 −2 min 2 min early
+    [31] DIFF
+      B: 804 From Østerport St. Timetable only ~20 min 09:22 — Delay unknown
+      M: 184 From Vedbæk St. Estimated ~20 min Timetabled 09:23 09:23 ~09:22 −1 min 1 min early
+    [32] DIFF
+      B: 150S From Kokkedal St. Timetable only ~21 min 09:23 — Delay unknown
+      M: 804 From Østerport St. Timetable only ~20 min 09:22 — Delay unknown
+  list At the platforms now: branch 3 rows, main 3 rows
+  list Lines: branch 26 rows, main 26 rows
+  text diff lines: 24
+    --- main
+    +++ branch
+    -150S
+    -From Kokkedal St.
+    -Estimated
+    -~19 min
+    -Timetabled 09:23
+    -09:23
+    -~09:21
+    -−2 min
+    -2 min early
+    -C
+    -From Klampenborg St.
+    +150S
+    +From Kokkedal St.
+    +C
+    +From Klampenborg St.
+    +Timetable only
+    +~21 min
+    +09:23
+    +—
+    +Delay unknown
+    -Timetable and Rejseplanen's delays · updated 09:01:38
+    +Timetable and Rejseplanen's delays · updated 09:01:12
+== panel-departures.json
+  list At the platforms now: branch 3 rows, main 3 rows
+  list Departures: branch 34 rows, main 34 rows
+  list Lines: branch 26 rows, main 26 rows
+  text diff lines: 4
+    --- main
+    +++ branch
+    -Timetable and Rejseplanen's delays · updated 09:01:38
+    +Timetable and Rejseplanen's delays · updated 09:01:12
+== panel-arrivals.json
+  list Arrivals: branch 12 rows, main 12 rows
+  list Lines: branch 13 rows, main 13 rows
+  text diff lines: 4
+    --- main
+    +++ branch
+    -Timetable and Rejseplanen's delays · updated 09:05:52
+    +Timetable and Rejseplanen's delays · updated 09:05:22
+== panel-departures.json
+  list Departures: branch 12 rows, main 12 rows
+  list Lines: branch 13 rows, main 13 rows
+  text diff lines: 4
+    --- main
+    +++ branch
+    -Timetable and Rejseplanen's delays · updated 09:05:52
+    +Timetable and Rejseplanen's delays · updated 09:05:22
+== panel-da-arrivals.json
+  list Ankomster: branch 34 rows, main 34 rows
+  list Linjer: branch 26 rows, main 26 rows
+  list Ved perronerne nu: branch 3 rows, main 3 rows
+  text diff lines: 4
+    --- main
+    +++ branch
+    -Køreplan og Rejseplanens forsinkelser · opdateret 09:04:44
+    +Køreplan og Rejseplanens forsinkelser · opdateret 09:04:30
+== panel-da-departures.json
+  list Afgange: branch 34 rows, main 34 rows
+  list Linjer: branch 26 rows, main 26 rows
+  list Ved perronerne nu: branch 3 rows, main 3 rows
+  text diff lines: 4
+    --- main
+    +++ branch
+    -Køreplan og Rejseplanens forsinkelser · opdateret 09:04:44
+    +Køreplan og Rejseplanens forsinkelser · opdateret 09:04:30
+== panel-metro-arrivals.json
+  list Arrivals: branch 4 rows, main 4 rows
+  list Lines: branch 2 rows, main 2 rows
+  text diff lines: 4
+    --- main
+    +++ branch
+    -Timetable and Rejseplanen's delays · updated 09:04:44
+    +Timetable and Rejseplanen's delays · updated 09:04:30
+== panel-metro-departures.json
+  list Departures: branch 4 rows, main 4 rows
+  list Lines: branch 2 rows, main 2 rows
+  text diff lines: 4
+    --- main
+    +++ branch
+    -Timetable and Rejseplanen's delays · updated 09:04:44
+    +Timetable and Rejseplanen's delays · updated 09:04:30
+== panel-arrivals.json
+  list Arrivals: branch 34 rows, main 34 rows
+    [5] countdown-only
+      B: 5C From Herlev Hospital, Sløjfen Estimated ~2 min Timetabled 09:08 09:08 ~09:07 −1 min 1 min early
+      M: 5C From Herlev Hospital, Sløjfen Estimated ~1 min Timetabled 09:08 09:08 ~09:07 −1 min 1 min early
+    [6] countdown-only
+      B: 803 From Østerport St. Timetable only ~2 min 09:07 — Delay unknown
+      M: 803 From Østerport St. Timetable only ~1 min 09:07 — Delay unknown
+    [7] countdown-only
+      B: A From Hillerød St. Timetable only ~4 min 09:09 — Delay unknown
+      M: A From Hillerød St. Timetable only ~3 min 09:09 — Delay unknown
+    [8] countdown-only
+      B: RE From København H Estimated ~4 min ~09:09 On time
+      M: RE From København H Estimated ~3 min ~09:09 On time
+    [9] countdown-only
+      B: 5C From Sundbyvester Plads Estimated ~5 min Timetabled 09:11 09:11 ~09:10 −1 min 1 min early
+      M: 5C From Sundbyvester Plads Estimated ~4 min Timetabled 09:11 09:11 ~09:10 −1 min 1 min early
+    [10] countdown-only
+      B: B From Høje Taastrup St. Estimated ~5 min ~09:10 On time
+      M: B From Høje Taastrup St. Estimated ~4 min ~09:10 On time
+    [11] countdown-only
+      B: RE From Østerport St. Estimated ~5 min ~09:10 On time
+      M: RE From Østerport St. Estimated ~4 min ~09:10 On time
+    [12] countdown-only
+      B: 6A From Emdrup Torv Estimated ~7 min Timetabled 09:06 09:06 ~09:12 +6 min 6 min late
+      M: 6A From Emdrup Torv Estimated ~6 min Timetabled 09:06 09:06 ~09:12 +6 min 6 min late
+    [13] countdown-only
+      B: 5C From Husum Torv, Sløjfen Estimated ~8 min Timetabled 09:14 09:14 ~09:13 −1 min 1 min early
+      M: 5C From Husum Torv, Sløjfen Estimated ~7 min Timetabled 09:14 09:14 ~09:13 −1 min 1 min early
+    [14] countdown-only
+      B: 6A From Buddinge St. Estimated ~9 min Timetabled 09:16 09:16 ~09:14 −2 min 2 min early
+      M: 6A From Buddinge St. Estimated ~8 min Timetabled 09:16 09:16 ~09:14 −2 min 2 min early
+    [15] countdown-only
+      B: 14 From Ryparken Estimated ~10 min Timetabled 09:13 09:13 ~09:15 +2 min 2 min late
+      M: 14 From Ryparken Estimated ~9 min Timetabled 09:13 09:13 ~09:15 +2 min 2 min late
+    [16] countdown-only
+      B: B From Farum St. Estimated ~10 min ~09:15 On time
+      M: B From Farum St. Estimated ~9 min ~09:15 On time
+    [17] countdown-only
+      B: A From Køge St. Timetable only ~11 min 09:16 — Delay unknown
+      M: A From Køge St. Timetable only ~10 min 09:16 — Delay unknown
+    [18] countdown-only
+      B: 350S From Ballerup St. Estimated ~13 min Timetabled 09:20 09:20 ~09:18 −2 min 2 min early
+      M: 350S From Ballerup St. Estimated ~12 min Timetabled 09:20 09:20 ~09:18 −2 min 2 min early
+    [19] countdown-only
+      B: 802 From Kristiansstad C Timetable only ~13 min 09:18 — Delay unknown
+      M: 802 From Kristiansstad C Timetable only ~12 min 09:18 — Delay unknown
+    [20] countdown-only
+      B: 5C From Københavns Lufthavn Estimated ~14 min ~09:19 On time
+      M: 5C From Københavns Lufthavn Estimated ~13 min ~09:19 On time
+    [21] countdown-only
+      B: RE From Helsingør St. Timetable only ~14 min 09:19 — Delay unknown
+      M: RE From Helsingør St. Timetable only ~13 min 09:19 — Delay unknown
+    [22] countdown-only
+      B: 5C From Herlev Hospital, Sløjfen Estimated ~15 min Timetabled 09:22 09:22 ~09:20 −2 min 2 min early
+      M: 5C From Herlev Hospital, Sløjfen Estimated ~14 min Timetabled 09:22 09:22 ~09:20 −2 min 2 min early
+    [23] countdown-only
+      B: 150S From Kokkedal St. Estimated ~16 min Timetabled 09:23 09:23 ~09:21 −2 min 2 min early
+      M: 150S From Kokkedal St. Estimated ~15 min Timetabled 09:23 09:23 ~09:21 −2 min 2 min early
+    [24] countdown-only
+      B: 804 From Østerport St. Timetable only ~17 min 09:22 — Delay unknown
+      M: 804 From Østerport St. Timetable only ~16 min 09:22 — Delay unknown
+    [25] countdown-only
+      B: 184 From Vedbæk St. Estimated ~18 min ~09:23 On time
+      M: 184 From Vedbæk St. Estimated ~17 min ~09:23 On time
+    [26] countdown-only
+      B: C From Frederikssund St. Estimated ~18 min Timetabled 09:22 09:22 ~09:23 +1 min 1 min late
+      M: C From Frederikssund St. Estimated ~17 min Timetabled 09:22 09:22 ~09:23 +1 min 1 min late
+    [27] countdown-only
+      B: C From Klampenborg St. Timetable only ~18 min 09:23 — Delay unknown
+      M: C From Klampenborg St. Timetable only ~17 min 09:23 — Delay unknown
+    [28] countdown-only
+      B: RE From København H Timetable only ~19 min 09:24 — Delay unknown
+      M: RE From København H Timetable only ~18 min 09:24 — Delay unknown
+    [29] countdown-only
+      B: 5C From Sundbyvester Plads Estimated ~20 min ~09:25 On time
+      M: 5C From Sundbyvester Plads Estimated ~19 min ~09:25 On time
+    [30] countdown-only
+      B: IC From Østerport St. Timetable only ~20 min 09:25 — Delay unknown
+      M: IC From Østerport St. Timetable only ~19 min 09:25 — Delay unknown
+    [31] countdown-only
+      B: 5C From Husum Torv, Sløjfen Estimated ~21 min Timetabled 09:28 09:28 ~09:26 −2 min 2 min early
+      M: 5C From Husum Torv, Sløjfen Estimated ~20 min Timetabled 09:28 09:28 ~09:26 −2 min 2 min early
+    [32] countdown-only
+      B: 6A From Emdrup Torv Timetable only ~21 min 09:26 — Delay unknown
+      M: 6A From Emdrup Torv Timetable only ~20 min 09:26 — Delay unknown
+    [33] countdown-only
+      B: RE From Kalundborg St. Estimated ~22 min ~09:27 On time
+      M: RE From Kalundborg St. Estimated ~21 min ~09:27 On time
+  list At the platforms now: branch 3 rows, main 3 rows
+    [1] countdown-only
+      B: 350S Ballerup St. Timetable only ~2 min 09:07 — Delay unknown
+      M: 350S Ballerup St. Timetable only ~1 min 09:07 — Delay unknown
+    [2] countdown-only
+      B: 6A Buddinge St. Timetable only ~4 min 09:09 — Delay unknown
+      M: 6A Buddinge St. Timetable only ~3 min 09:09 — Delay unknown
+  list Lines: branch 26 rows, main 26 rows
+  text diff lines: 66
+    --- main
+    +++ branch
+    -~1 min
+    +~2 min
+    -~3 min
+    +~4 min
+    -~1 min
+    +~2 min
+    -~1 min
+    +~2 min
+    -~3 min
+    +~4 min
+    -~3 min
+    +~4 min
+    -~4 min
+    +~5 min
+    -~4 min
+    +~5 min
+    -~4 min
+    +~5 min
+    -~6 min
+    +~7 min
+    -~7 min
+    +~8 min
+    -~8 min
+    +~9 min
+    -~9 min
+    +~10 min
+    -~9 min
+    +~10 min
+    -~10 min
+    +~11 min
+    -~12 min
+    +~13 min
+    -~12 min
+    +~13 min
+    -~13 min
+    +~14 min
+    -~13 min
+    +~14 min
+== panel-trip-da.json
+  list Stop: branch 38 rows, main 38 rows
+  text diff lines: 6
+    --- main
+    +++ branch
+    -Mellem Rådhuspladsen St. (H.C. Andersens Boulevard) og Vester Farimagsgade (Gyldenløvesgade)
+    +Ved Vester Farimagsgade (Gyldenløvesgade)
+    -Køreplan og Rejseplanens forsinkelser · opdateret 09:04:44
+    +Køreplan og Rejseplanens forsinkelser · opdateret 09:05:13
+== panel-trip.json
+  list Stops: branch 38 rows, main 38 rows
+  text diff lines: 4
+    --- main
+    +++ branch
+    -Timetable and Rejseplanen's delays · updated 09:04:44
+    +Timetable and Rejseplanen's delays · updated 09:03:06
+== panel-metro.json
+  list Stops: branch 15 rows, main 15 rows
+    [9] DIFF
+      B: Islands Brygge St. (Metro) Next stop
+      M: Islands Brygge St. (Metro) Passed
+    [10] DIFF
+      B: DR Byen St. (Metro)
+      M: DR Byen St. (Metro) Next stop
+  text diff lines: 9
+    --- main
+    +++ branch
+    -DR Byen St. (Metro)
+    +Islands Brygge St. (Metro)
+    -Passed
+    +Next stop
+    -Next stop
+    -Timetable · placed 09:05:58
+    +Timetable · placed 09:05:39
+== panel-timetable-bus.json
+  list Stops: branch 37 rows, main 37 rows
+  text diff lines: 4
+    --- main
+    +++ branch
+    -Timetable · placed 09:05:58
+    +Timetable · placed 09:05:39
+== panel-bus68.json
+  list Stops: branch 57 rows, main 57 rows
+  text diff lines: 0
+== panel-faendediget.json
+  list Departures: branch 9 rows, main 9 rows
+  list Lines: branch 5 rows, main 5 rows
+  text diff lines: 0
+== panel-otto.json
+  list Departures: branch 3 rows, main 3 rows
+    [0] countdown-only
+      B: 68 Lyngby St. (Jernbanepladsen) Cancelled ~10 min 09:32
+      M: 68 Lyngby St. (Jernbanepladsen) Cancelled ~9 min 09:32
+    [1] countdown-only
+      B: 68 Kigkurren (Sturlasgade) Cancelled ~16 min 09:38
+      M: 68 Kigkurren (Sturlasgade) Cancelled ~15 min 09:38
+    [2] countdown-only
+      B: 68 Gladsaxe Trafikplads Via Mellemvangen Timetable only ~24 min 09:46 — Delay unknown
+      M: 68 Gladsaxe Trafikplads Via Mellemvangen Timetable only ~23 min 09:46 — Delay unknown
+  list Lines: branch 2 rows, main 2 rows
+  text diff lines: 8
+    --- main
+    +++ branch
+    -~9 min
+    +~10 min
+    -~15 min
+    +~16 min
+    -~23 min
+    +~24 min

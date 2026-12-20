@@ -1,0 +1,34 @@
+{
+  "text": "Tårnby St.\n34\n36\n250S\n6802\n802\n803\n804\n805\n806\nECE\nIC\nICL\nRE\nClose\nAT THE PLATFORMS NOW\n\nNo vehicle of the types shown is standing at the platforms now.\n\nDepartures\nArrivals\nRE\nRoskilde St.\nEstimated\n~2 min\n~09:08\nOn time\n250S\nBagsværd St.\nEstimated\n~8 min\nTimetabled 09:13\n09:13\n~09:14\n+1 min\n1 min late\n250S\nDragør Stationsplads\nEstimated\n~12 min\nTimetabled 09:11\n09:11\n~09:18\n+7 min\n7 min late\n804\nØsterport\nTimetable only\n~12 min\n09:18\n—\nDelay unknown\n803\nKalmar C\nTimetable only\n~19 min\n09:25\n—\nDelay unknown\n36\nKøbenhavns Lufthavn\nTimetable only\n~20 min\n09:26\n—\nDelay unknown\n34\nBella Center\nTimetable only\n~21 min\n09:27\n—\nDelay unknown\n36\nVestamager Nøragersmindevej\nTimetable only\n~21 min\n09:27\n—\nDelay unknown\nICL\nAarhus H\nTimetable only\n~23 min\n09:29\n—\nDelay unknown\nICL\nCPH Lufthavn\nEstimated\n~23 min\n~09:29\nOn time\n250S\nBagsværd St.\nTimetable only\n~27 min\n09:33\n—\nDelay unknown\n803\nØsterport\nTimetable only\n~27 min\n09:33\n—\nDelay unknown\nCountdowns use the timetable, moved by Rejseplanen's delay where a trip has one; the rest use the timetable alone.\n\nTimetable and Rejseplanen's delays · updated 09:05:22",
+  "lists": {
+    "Lines": [
+      "34",
+      "36",
+      "250S",
+      "6802",
+      "802",
+      "803",
+      "804",
+      "805",
+      "806",
+      "ECE",
+      "IC",
+      "ICL",
+      "RE"
+    ],
+    "Departures": [
+      "RE Roskilde St. Estimated ~2 min ~09:08 On time",
+      "250S Bagsværd St. Estimated ~8 min Timetabled 09:13 09:13 ~09:14 +1 min 1 min late",
+      "250S Dragør Stationsplads Estimated ~12 min Timetabled 09:11 09:11 ~09:18 +7 min 7 min late",
+      "804 Østerport Timetable only ~12 min 09:18 — Delay unknown",
+      "803 Kalmar C Timetable only ~19 min 09:25 — Delay unknown",
+      "36 Københavns Lufthavn Timetable only ~20 min 09:26 — Delay unknown",
+      "34 Bella Center Timetable only ~21 min 09:27 — Delay unknown",
+      "36 Vestamager Nøragersmindevej Timetable only ~21 min 09:27 — Delay unknown",
+      "ICL Aarhus H Timetable only ~23 min 09:29 — Delay unknown",
+      "ICL CPH Lufthavn Estimated ~23 min ~09:29 On time",
+      "250S Bagsværd St. Timetable only ~27 min 09:33 — Delay unknown",
+      "803 Østerport Timetable only ~27 min 09:33 — Delay unknown"
+    ]
+  }
+}

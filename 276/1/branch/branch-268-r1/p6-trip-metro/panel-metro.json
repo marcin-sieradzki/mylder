@@ -1,0 +1,22 @@
+{
+  "text": "M1\nM1\nto Vestamager St. (Metro)\nMetro\nFollow\nShow whole line\nClose\nTimetable only\n\nRuns to an interval\n\nDelay\nRuns to an interval\nLast seen\n—\nUnknown\nNext stop\nIslands Brygge St. (Metro)\n\nAt Islands Brygge St. (Metro)\n\nEvery 6 min\n\nVanløse St. (Metro)\nPassed\nFlintholm St. (Metro)\nPassed\nLindevang St. (Metro)\nPassed\nFasanvej St. (Metro)\nPassed\nFrederiksberg St. (Metro)\nPassed\nForum St. (Metro)\nPassed\nNørreport St. (Metro)\nPassed\nKongens Nytorv St. (Metro)\nPassed\nChristianshavn St. (Metro)\nPassed\nIslands Brygge St. (Metro)\nNext stop\nDR Byen St. (Metro)\nSundby St. (Metro)\nBella Center St. (Metro)\nØrestad St. (Metro)\nVestamager St. (Metro)\n\nTimetable · placed 09:05:39",
+  "lists": {
+    "Stops": [
+      "Vanløse St. (Metro) Passed",
+      "Flintholm St. (Metro) Passed",
+      "Lindevang St. (Metro) Passed",
+      "Fasanvej St. (Metro) Passed",
+      "Frederiksberg St. (Metro) Passed",
+      "Forum St. (Metro) Passed",
+      "Nørreport St. (Metro) Passed",
+      "Kongens Nytorv St. (Metro) Passed",
+      "Christianshavn St. (Metro) Passed",
+      "Islands Brygge St. (Metro) Next stop",
+      "DR Byen St. (Metro)",
+      "Sundby St. (Metro)",
+      "Bella Center St. (Metro)",
+      "Ørestad St. (Metro)",
+      "Vestamager St. (Metro)"
+    ]
+  }
+}

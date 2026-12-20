@@ -1,0 +1,14 @@
+{
+  "text": "Otto Mønsteds Plads\n5C\n68\nClose\nAT THE PLATFORMS NOW\n\nNo vehicle of the types shown is standing at the platforms now.\n\nDepartures\nArrivals\n68\nLyngby St. (Jernbanepladsen)\nCancelled\n~10 min\n09:32\n68\nKigkurren (Sturlasgade)\nCancelled\n~16 min\n09:38\n68\nGladsaxe Trafikplads Via Mellemvangen\nTimetable only\n~24 min\n09:46\n—\nDelay unknown\nCountdowns use the timetable, moved by Rejseplanen's delay where a trip has one; the rest use the timetable alone.\n\nTimetable and Rejseplanen's delays · updated 09:22:02",
+  "lists": {
+    "Lines": [
+      "5C",
+      "68"
+    ],
+    "Departures": [
+      "68 Lyngby St. (Jernbanepladsen) Cancelled ~10 min 09:32",
+      "68 Kigkurren (Sturlasgade) Cancelled ~16 min 09:38",
+      "68 Gladsaxe Trafikplads Via Mellemvangen Timetable only ~24 min 09:46 — Delay unknown"
+    ]
+  }
+}

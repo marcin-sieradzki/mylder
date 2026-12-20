@@ -1,0 +1,7 @@
+{
+  "journey": "r2-first-paint",
+  "pass": true,
+  "steps": [
+    "01-first-paint-settled: first paint settled (http://localhost:4302/en?stop=30090)"
+  ]
+}

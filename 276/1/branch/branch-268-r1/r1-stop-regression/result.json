@@ -1,0 +1,14 @@
+{
+  "journey": "r1-stop-regression",
+  "pass": true,
+  "steps": [
+    "01-standing: standing (http://localhost:4302/en?stop=6584)",
+    "02-standing-trip-opened: standing trip opened (http://localhost:4302/en?trip=bus.5C.cae926d4aa.20261031.0834)",
+    "03-none-standing: none standing (http://localhost:4302/en?stop=6584&hide=bus,s-tog,train)",
+    "04-arrivals-by-link: arrivals by link (http://localhost:4302/en?stop=840&board=arrivals)",
+    "05-departures-by-keys: departures by keys (http://localhost:4302/en?stop=840)",
+    "06-no-arrivals: no arrivals (http://localhost:4302/en?stop=6584&board=arrivals&hide=bus,metro,s-tog,train,light-rail)",
+    "07-danish-kept-the-panel: Danish kept the panel (http://localhost:4302/da?stop=6584)",
+    "08-stop-not-found: stop not found (http://localhost:4302/en?stop=nowhere)"
+  ]
+}

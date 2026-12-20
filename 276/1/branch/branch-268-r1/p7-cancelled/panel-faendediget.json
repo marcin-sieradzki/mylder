@@ -1,0 +1,23 @@
+{
+  "text": "Fændediget\n101A\n102A\n241\n245R\n260R\nClose\nAT THE PLATFORMS NOW\n\nNo vehicle of the types shown is standing at the platforms now.\n\nDepartures\nArrivals\n102A\nHerfølge Holmebækskolen\nTimetable only\n~3 min\n09:25\n—\nDelay unknown\n101A\nHastrup Fasanvej\nEstimated\n~4 min\n~09:26\nOn time\n260R\nKøge St.\nEstimated\n~12 min\nTimetabled 09:33\n09:33\n~09:34\n+1 min\n1 min late\n101A\nØlby St.\nTimetable only\n~17 min\n09:39\n—\nDelay unknown\n102A\nKøge St.\nCancelled\n~18 min\n09:40\n102A\nPræstø St.\nTimetable only\n~23 min\n09:45\n—\nDelay unknown\n101A\nHastrup Fasanvej\nTimetable only\n~24 min\n09:46\n—\nDelay unknown\n245R\nBorup St.\nTimetable only\n~25 min\n09:47\n—\nDelay unknown\n260R\nRingsted St.\nTimetable only\n~28 min\n09:50\n—\nDelay unknown\nCountdowns use the timetable, moved by Rejseplanen's delay where a trip has one; the rest use the timetable alone.\n\nTimetable and Rejseplanen's delays · updated 09:22:02",
+  "lists": {
+    "Lines": [
+      "101A",
+      "102A",
+      "241",
+      "245R",
+      "260R"
+    ],
+    "Departures": [
+      "102A Herfølge Holmebækskolen Timetable only ~3 min 09:25 — Delay unknown",
+      "101A Hastrup Fasanvej Estimated ~4 min ~09:26 On time",
+      "260R Køge St. Estimated ~12 min Timetabled 09:33 09:33 ~09:34 +1 min 1 min late",
+      "101A Ølby St. Timetable only ~17 min 09:39 — Delay unknown",
+      "102A Køge St. Cancelled ~18 min 09:40",
+      "102A Præstø St. Timetable only ~23 min 09:45 — Delay unknown",
+      "101A Hastrup Fasanvej Timetable only ~24 min 09:46 — Delay unknown",
+      "245R Borup St. Timetable only ~25 min 09:47 — Delay unknown",
+      "260R Ringsted St. Timetable only ~28 min 09:50 — Delay unknown"
+    ]
+  }
+}
