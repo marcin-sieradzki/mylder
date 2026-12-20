@@ -3,6 +3,7 @@
 import { FactList, Meter, Section, Skeleton, Stat, Text } from '@mylder/perron'
 import { DataStateKey, ReportStrip } from '@mylder/perron/patterns'
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react'
+import { NO_SIGNAL_AFTER } from '../domain/data-state'
 import { useI18n } from '../i18n/useI18n'
 import { useClockOffset, useLastAnswer, useSnapshot, useSource } from '../map/live'
 import { usePaused as usePageNoticePaused } from '../map/notices'
@@ -67,7 +68,7 @@ function Figure({ primary, label, value, children }: FigureProps) {
 }
 
 /**
- * City pulse before the first snapshot: the three key figures' labels, which the page knows
+ * City pulse before the first snapshot: the key figures' labels, which the page knows
  * already, with a Skeleton in the place of each figure and its sub-line, and one for the strip of
  * states, so the figures land where the rider is already looking. Loading is said once, for the
  * whole pulse, and the Skeletons are unheard.
@@ -79,7 +80,7 @@ function PulseLoading() {
     <div className={styles.pulse} aria-busy="true">
       <output className={styles.hidden}>{words.loading}</output>
       <div className={styles.figures}>
-        {[words.onTheMove, words.reported, words.averageDelay].map((label) => (
+        {[words.onTheMove, words.averageDelay].map((label) => (
           <div key={label} className={styles.figure}>
             <Stat label={label}>
               <Skeleton className={styles.figureHeld} />
@@ -111,8 +112,8 @@ function usePaused(snapshot: Snapshot | undefined, clockOffset: number): boolean
 }
 
 /**
- * City pulse (docs/screens.md, "City pulse"): the key figures, a meter per mode (and with SIRI-ET's
- * delays on, a second for each mode's share of trips with an update) and how sure the map is,
+ * City pulse (docs/screens.md, "City pulse"): the key figures, with SIRI-ET's delays on a meter
+ * for each mode's share of trips with an update, and how sure the map is,
  * from the snapshot and the states by the clock alone, so they age with the dots. Each follows the
  * mode filters with the whole kept in view, and a figure the data can't back shows "—" and says
  * why.
@@ -130,20 +131,17 @@ export function CityPulse() {
   // On a source with no positions, such as the timetable, the figures are the timetable's plan.
   const placed = useSource()?.positions === false
 
-  const { percent, minutes } = useMemo(
-    () => ({
-      percent: new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 0 }),
-      minutes: new Intl.NumberFormat(lang, {
+  const minutes = useMemo(
+    () =>
+      new Intl.NumberFormat(lang, {
         minimumFractionDigits: 1,
         maximumFractionDigits: 1,
         signDisplay: 'exceptZero',
       }),
-    }),
     [lang],
   )
   const onTimetable = dictionary.timetableOverview
-  const why = (unknown: MeterUnknown | DelayUnknown | 'computed-meters') =>
-    unknown === 'timetable' ? onTimetable.noLivePositions : words.unknown[unknown]
+  const why = (unknown: MeterUnknown | DelayUnknown) => words.unknown[unknown]
   const fill = (template: string, values: Record<string, string | number>) =>
     Object.entries(values).reduce(
       (text, [name, value]) => text.replace(`{${name}}`, String(value)),
@@ -156,7 +154,7 @@ export function CityPulse() {
           total: grouped(share.total),
           operator: OPERATORS[mode],
         })
-      : why(unknown === 'computed-only' ? 'computed-meters' : unknown!)
+      : why(unknown!)
 
   /** A meter per mode under `title`: its share, coloured, or "—" and why. */
   const meters = (title: string, shares: readonly ModeShare[]) => (
@@ -179,7 +177,11 @@ export function CityPulse() {
   )
 
   if (!pulse) return <PulseLoading />
-  const live = pulse.live
+  // No vehicle is Live or Ageing (ADR 0020): the strip and the key count them as none, and hide
+  // them (`.states`).
+  // Perron's strip and key always take Live and Ageing; the CSS hides them.
+  // perron-stand-in: perron#255
+  const counts = { live: 0, ageing: 0, ...pulse.states }
   const budget = budgetLine(snapshot, dictionary)
   return (
     <div className={styles.pulse}>
@@ -192,13 +194,6 @@ export function CityPulse() {
         <Figure primary label={words.onTheMove} value={grouped(pulse.moving)}>
           {fill(words.inService, { total: grouped(pulse.inService) })}
         </Figure>
-        {typeof pulse.reported === 'number' ? (
-          <Figure label={words.reported} value={grouped(pulse.reported)}>
-            {words.reportedSub}
-          </Figure>
-        ) : (
-          <Figure label={words.reported}>{why(pulse.reported)}</Figure>
-        )}
         {typeof pulse.delay === 'string' ? (
           <Figure label={words.averageDelay}>{why(pulse.delay)}</Figure>
         ) : pulse.delay ? (
@@ -208,19 +203,10 @@ export function CityPulse() {
           >
             {words.averageDelaySub}
           </Figure>
-        ) : typeof live === 'string' ? (
-          <Figure label={words.reportingLive}>{why(live)}</Figure>
-        ) : (
-          <Figure label={words.reportingLive} value={percent.format(live.count / live.total)}>
-            {fill(words.reportingLiveSub, {
-              count: grouped(live.count),
-              total: grouped(live.total),
-            })}
-          </Figure>
-        )}
+        ) : null}
       </div>
       {placed ? <PlacedSource snapshot={snapshot} /> : null}
-      <ReportStrip aria-label={words.now} counts={pulse.states} />
+      <ReportStrip aria-label={words.now} counts={counts} className={styles.states} />
       {placed ? (
         <Section title={onTimetable.byMode}>
           <FactList
@@ -233,16 +219,14 @@ export function CityPulse() {
         </Section>
       ) : null}
       {pulse.updateShares ? meters(words.withDelays, pulse.updateShares) : null}
-      {meters(words.byMode, pulse.modes)}
       <DayProfile />
       <Section title={words.howSure} slotProps={{ title: { id: sureId } }}>
         <DataStateKey
           aria-labelledby={sureId}
-          counts={pulse.states}
-          liveThreshold={pulse.thresholds.live}
-          ageingThreshold={pulse.thresholds.ageing}
-          liveDescriptionLabel={words.states.live}
-          ageingDescriptionLabel={words.states.ageing}
+          className={styles.states}
+          counts={counts}
+          liveThreshold={NO_SIGNAL_AFTER}
+          ageingThreshold={NO_SIGNAL_AFTER}
           estimatedDescriptionLabel={words.states.estimated}
           timetableOnlyDescriptionLabel={
             placed ? onTimetable.timetableOnly : words.states.timetableOnly

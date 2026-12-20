@@ -21,7 +21,8 @@ const saved = (recording: string, name: string): Snapshot =>
   ) as Snapshot
 
 // 07:25 on the weekday recording, its timetable prepared on 2 June, after six position calls and
-// København Syd St.'s departure and arrival boards; and a month spent.
+// 07:25 on the weekday recording, its timetable prepared on 2 June, after six position calls;
+// and a month spent.
 const weekday = saved('weekday', '0006.json')
 const spent = saved('spent', '0003.json')
 // 07:25 on the timetable source, as production serves it.
@@ -49,7 +50,13 @@ const keysIn = (dialog: HTMLElement) =>
     .getAllByText((_, element) => element?.tagName === 'KBD')
     .map((key) => key.textContent)
 
-const STATE_KEYS = ['live', 'ageing', 'estimated', 'timetableOnly', 'noSignal'] as const
+const STATE_KEYS = ['estimated', 'timetableOnly', 'noSignal'] as const
+
+/** The data states the dialog lists, each item's text, from the list that holds `sentence`. */
+const statesIn = (dialog: HTMLElement, sentence: string) =>
+  within(within(dialog).getByText(sentence).closest('ul')!)
+    .getAllByRole('listitem')
+    .map((item) => item.textContent)
 
 const openDialog = (name: string) => {
   act(() => aboutDialog.open())
@@ -103,7 +110,7 @@ describe('the About dialog', () => {
       'https://github.com/marcin-sieradzki/mylder/blob/main/src/map/style/LICENSE.md',
     )
     expect(fact(dialog, 'Data budget')).toBe('Normal')
-    expect(fact(dialog, 'Calls this month')).toBe('8')
+    expect(fact(dialog, 'Calls this month')).toBe('6')
     expect(keysIn(dialog)).toEqual([
       '+',
       '−',
@@ -141,7 +148,7 @@ describe('the About dialog', () => {
     expect(fact(dialog, 'Kilde')).toBe('En optagelse, weekday')
     expect(fact(dialog, 'Positioner')).toBe('Meldinger og beregnede positioner på skift')
     expect(fact(dialog, 'Databudget')).toBe('Normalt')
-    expect(fact(dialog, 'Kald denne måned')).toBe('8')
+    expect(fact(dialog, 'Kald denne måned')).toBe('6')
     expect(dialog).toHaveTextContent('lukker køretøjets kort eller panel')
     expect(dialog).toHaveTextContent(
       'Pauseknappen ved siden af zoomknapperne stopper køretøjerne, og afspilningsknappen sætter dem i gang igen.',
@@ -174,7 +181,6 @@ describe('the About dialog', () => {
     })
     expect(fact(dialog, 'Kilde')).toBe('Simulerede køretøjer, scenarie patchy')
     expect(fact(dialog, 'Positioner')).toBe('Positioner beregnet af Rejseplanen')
-    expect(dialog).toHaveTextContent(da.legend.noLive)
     act(() => {
       liveSnapshot.update({ snapshot: { ...weekday, source: { kind: 'rejseplanen' } } })
     })
@@ -259,7 +265,7 @@ describe('the About dialog', () => {
     expect(openDialog('About Mylder')).not.toHaveTextContent('Aircraft')
   })
 
-  it('names the simulation and Rejseplanen as sources, and says when no vehicle can be Live', () => {
+  it('names the simulation and Rejseplanen as sources', () => {
     const simulated: Snapshot = {
       ...weekday,
       source: { kind: 'simulated', name: 'patchy' },
@@ -270,14 +276,31 @@ describe('the About dialog', () => {
     let dialog = openDialog('About Mylder')
     expect(fact(dialog, 'Source')).toBe('Simulated vehicles, scenario patchy')
     expect(fact(dialog, 'Positions')).toBe('Positions computed by Rejseplanen')
-    expect(dialog).toHaveTextContent(en.legend.noLive)
     act(() => {
       liveSnapshot.update({ snapshot: { ...weekday, source: { kind: 'rejseplanen' } } })
     })
     dialog = screen.getByRole('dialog', { name: 'About Mylder' })
     expect(fact(dialog, 'Source')).toBe('Rejseplanen')
     expect(dialog).not.toHaveTextContent('not real')
-    expect(dialog).not.toHaveTextContent(en.legend.noLive)
+  })
+
+  it('lists only the states a vehicle can be in, Estimated, Timetable only and No signal, in English and Danish', () => {
+    show('en', onTimetable)
+    expect(statesIn(openDialog('About Mylder'), en.about.states.estimated)).toEqual([
+      `Estimated ${en.about.states.estimated}`,
+      `Timetable only ${en.about.states.timetableOnly}`,
+      `No signal ${en.about.states.noSignal}`,
+    ])
+    expect(screen.getByRole('dialog')).not.toHaveTextContent(/\bLive\b|Ageing|computed/)
+    act(() => aboutDialog.close())
+    cleanup()
+    show('da', onTimetable)
+    const states = statesIn(openDialog('Om Mylder'), da.about.states.estimated)
+    expect(states).toHaveLength(3)
+    expect(states[0]).toContain(da.about.states.estimated)
+    expect(states[1]).toContain(da.about.states.timetableOnly)
+    expect(states[2]).toContain(da.about.states.noSignal)
+    expect(screen.getByRole('dialog')).not.toHaveTextContent(/Ældre|beregnet af Rejseplanen/)
   })
 
   describe('on the timetable source', () => {

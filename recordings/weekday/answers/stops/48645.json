@@ -24,9 +24,8 @@
       "headsign": "Teglholmen",
       "platform": "48645",
       "scheduled": 1781587380000,
-      "expected": 1781587380000,
       "departs": 1781587380000,
-      "state": "estimated"
+      "state": "timetable-only"
     }
   ],
   "departures": [
@@ -38,8 +37,7 @@
       "headsign": "Teglholmen",
       "platform": "48645",
       "scheduled": 1781587380000,
-      "expected": 1781587380000,
-      "state": "estimated"
+      "state": "timetable-only"
     }
   ],
   "intervals": [],

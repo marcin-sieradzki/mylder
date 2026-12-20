@@ -1,6 +1,6 @@
 // Each vehicle's data state now, by the clock: the domain's rule (src/domain/data-state.ts) run
 // again in the browser from each trip's fields and the snapshot's, at the server's time, so a
-// Live dot turns Ageing and a silent city No signal on the second, with no poll
+// trip whose updates went quiet turns No signal on the second, with no poll
 // (docs/live-data.md, "What ages where"). It ticks with the server's clock (./ticking.ts) and
 // changes only when a state does, so the canvas rebuilds its glyphs and React renders again only
 // then.
@@ -29,8 +29,6 @@ export function statesAt(snapshot: Snapshot, now: number): DataStates {
   const context: DataStateContext = {
     now,
     fetched: snapshot.fetched,
-    pollInterval: snapshot.pollInterval,
-    positionMode: snapshot.positionMode,
     health: snapshot.api,
     // With SIRI-ET's feed on, whether it is fresh is judged by the clock here too.
     ...updatesContext(snapshot.updates),

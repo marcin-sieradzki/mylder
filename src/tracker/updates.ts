@@ -7,7 +7,7 @@ import 'server-only'
 import { join } from 'node:path'
 import { Cause, Clock, Context, Effect, Layer, Option, Result, Schema } from 'effect'
 import type { DelayStep } from '../domain/expected-trip.ts'
-import { siriEtReader } from '../siri-et/reader.ts'
+import { siriEtReader, type ReaderBox, type SiriEtMessage } from '../siri-et/reader.ts'
 import { readBox, siriEtReplay } from '../siri-et/recording.ts'
 import { UpdateTable, type DelayStep as TableStep } from '../siri-et/table.ts'
 import type { PlannedTrip } from '../timetable/trips.ts'
@@ -103,20 +103,37 @@ export class UpdateFeed extends Context.Service<UpdateFeed, UpdateFeedShape>()(
 ) {}
 
 /**
+ * A recording's messages as a clock reaches them, and the box the reader lists journeys by: read
+ * from its folder in `recordings/` on the server, or fetched beside the demo's worker.
+ */
+export interface RecordedMessages {
+  readonly box: ReaderBox
+  /** The messages received up to `now` that no earlier call gave, in order. */
+  readonly due: (now: number) => readonly SiriEtMessage[] | Promise<readonly SiriEtMessage[]>
+}
+
+/** A recording's messages and box, read from its folder in `recordings/`. */
+const onDisk = async (folder: string): Promise<RecordedMessages> => {
+  const dir = recordingDir(folder)
+  const [due, box] = await Promise.all([
+    siriEtReplay(join(dir, 'messages.jsonl.gz')),
+    readBox(join(dir, 'timetable')),
+  ])
+  return { due, box }
+}
+
+/**
  * The SIRI-ET reader inside the tracker, over a recording's messages: each table hands it the
  * messages received since the last, so the table follows the clock, as the listener's would.
  */
-const fromRecording = (folder: string) =>
+const fromRecording = (folder: string, read: () => Promise<RecordedMessages>) =>
   Effect.gen(function* () {
-    const dir = recordingDir(folder)
     const startedAt = yield* Clock.currentTimeMillis
-    const [due, box] = yield* Effect.promise(() =>
-      Promise.all([siriEtReplay(join(dir, 'messages.jsonl.gz')), readBox(join(dir, 'timetable'))]),
-    )
+    const { due, box } = yield* Effect.promise(read)
     const reader = siriEtReader({ box, listener: { version: `recording:${folder}`, startedAt } })
     return (now: number) =>
-      Effect.sync(() => {
-        for (const message of due(now)) reader.receive(message)
+      Effect.promise(async () => {
+        for (const message of await due(now)) reader.receive(message)
         return reader.table(now)
       })
   })
@@ -230,11 +247,12 @@ const withoutToken = (message: string, token: string): string =>
 
 /**
  * The feed `updates` sets up; the listener's table is fetched from `listener` through the client
- * provided.
+ * provided, and a recording's messages read from its folder unless `messages` reads them.
  */
 export const feedLayer = (
   updates: Updates,
   listener?: ListenerAddress,
+  messages?: () => Promise<RecordedMessages>,
 ): Layer.Layer<UpdateFeed, never, Http.HttpClient.HttpClient> =>
   Layer.effect(
     UpdateFeed,
@@ -247,7 +265,10 @@ export const feedLayer = (
           return { updates, table: (now: number) => readUpdateTable(client, listener, now) }
         }
         case 'recording':
-          return { updates, table: yield* fromRecording(updates.folder) }
+          return {
+            updates,
+            table: yield* fromRecording(updates.folder, messages ?? (() => onDisk(updates.folder))),
+          }
       }
     }),
   )

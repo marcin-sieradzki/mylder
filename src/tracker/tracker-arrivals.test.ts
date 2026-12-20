@@ -1,6 +1,5 @@
 import { describe, expect, it } from '@effect/vitest'
-import { Effect } from 'effect'
-import { pacing } from './budget'
+import { Effect, References } from 'effect'
 import { TestClock } from 'effect/testing'
 import type { Service } from './rejseplanen/answers'
 import { callsKey } from './rejseplanen/client'
@@ -9,16 +8,18 @@ import { readSource } from './source'
 import { Store } from './store'
 import { fixtureTimetable } from './testing'
 import { Tracker } from './tracker'
+import { join } from 'node:path'
+import { recordingDir } from './recording/layer'
+import { stoppedCpu } from './report'
+import { loadTimetable } from './timetable'
 
-// A stop's arrivals (docs/screens.md, "Stop panel"; docs/live-data.md, "The budget"): the trips
-// arriving at its platforms in the next 30 minutes, from one `multiArrivalBoard` call for the
-// stop's platforms when the budget allows it, cached a minute, else from the timetable plus the
-// snapshot's delays, on the weekday recording from 07:20 in Copenhagen on Tuesday 2026-06-16. The
-// recording keeps one stop's arrival board, København Syd St.'s, asked at 07:22; any other stop's
-// call fails, as an unknown call to Rejseplanen does.
+// A stop's arrivals (docs/screens.md, "Stop panel"): the trips arriving at its platforms in the
+// next 30 minutes, from the timetable plus the snapshot's delays, on the weekday recording from
+// 07:20 in Copenhagen on Tuesday 2026-06-16, which asks Rejseplanen for positions and nothing else.
 const timetable = await fixtureTimetable()
 const recording = readSource('recording:weekday')
 const prefix = keyPrefixOf(recording)
+const siriTimetable = await loadTimetable(join(recordingDir('siri-et'), 'timetable'))
 
 // As the recording was frozen: its position mode, and a run each minute from 07:20.
 const onTheRecording = trackerLayer({ timetable, source: recording })
@@ -49,7 +50,7 @@ const callsTo = (service: Service) =>
     return typeof calls === 'number' ? calls : 0
   })
 
-/** København Syd St., whose arrival board the recording keeps, asked at 07:22. */
+/** København Syd St., where trains arrive in the next half hour. */
 const KOBENHAVN_SYD = '8600783'
 
 /** Nørreport St., where buses and S-tog arrive in the next half hour. */
@@ -67,9 +68,12 @@ const VESTAMAGER = '8603317'
 /** Hillerød St., where the first trip to arrive, the A from Hundige, ends at 08:11. */
 const HILLEROD = '8600683'
 
+/** København H, where the SIRI-ET recording's IC arrives late. */
+const KOBENHAVN_H = '8600626'
+
 describe('the trips arriving at a stop', () => {
   it.effect(
-    'lists each arriving in the next 30 minutes, where it comes from, at its timetabled arrival shifted by the snapshot’s delay',
+    'lists each arriving in the next 30 minutes, where it comes from, at its timetabled arrival, since positions bring no delay',
     () =>
       Effect.gen(function* () {
         yield* playTo(21)
@@ -90,80 +94,80 @@ describe('the trips arriving at a stop', () => {
             origin: 'Holte St.',
             headsign: 'Køge St.',
             scheduled: at(7, 27),
-            expected: at(7, 29),
-            state: 'live',
+            expected: undefined,
+            state: 'timetable-only',
           },
           {
             line: '5C',
             origin: 'Sundbyvester Plads',
             headsign: 'Husum Torv',
             scheduled: at(7, 36),
-            expected: at(7, 38),
-            state: 'estimated',
+            expected: undefined,
+            state: 'timetable-only',
+          },
+          {
+            line: 'A',
+            origin: 'Hundige St.',
+            headsign: 'Hillerød St.',
+            scheduled: at(7, 36),
+            expected: undefined,
+            state: 'timetable-only',
           },
           {
             line: '5C',
             origin: 'Herlev Hospital, Sløjfen',
             headsign: 'Sundbyvester Plads',
             scheduled: at(7, 39),
-            expected: at(7, 39),
-            state: 'estimated',
-          },
-          {
-            line: 'A',
-            origin: 'Hundige St.',
-            headsign: 'Hillerød St.',
-            scheduled: at(7, 36),
-            expected: at(7, 40),
-            state: 'live',
+            expected: undefined,
+            state: 'timetable-only',
           },
           {
             line: 'A',
             origin: 'Hillerød St.',
             headsign: 'Hundige St.',
             scheduled: at(7, 39),
-            expected: at(7, 41),
-            state: 'live',
-          },
-          {
-            line: '5C',
-            origin: 'Sundbyvester Plads',
-            headsign: 'Husum Torv',
-            scheduled: at(7, 45),
-            expected: at(7, 44),
-            state: 'estimated',
+            expected: undefined,
+            state: 'timetable-only',
           },
           {
             line: '5C',
             origin: 'Husum Torv, Sløjfen',
             headsign: 'Sundbyvester Plads',
             scheduled: at(7, 44),
-            expected: at(7, 46),
-            state: 'live',
+            expected: undefined,
+            state: 'timetable-only',
+          },
+          {
+            line: '5C',
+            origin: 'Sundbyvester Plads',
+            headsign: 'Husum Torv',
+            scheduled: at(7, 45),
+            expected: undefined,
+            state: 'timetable-only',
           },
           {
             line: 'A',
             origin: 'Hundige St.',
             headsign: 'Hillerød St.',
             scheduled: at(7, 46),
-            expected: at(7, 47),
-            state: 'live',
+            expected: undefined,
+            state: 'timetable-only',
           },
           {
             line: 'E',
             origin: 'Køge St.',
             headsign: 'Holte St.',
             scheduled: at(7, 48),
-            expected: at(7, 49),
-            state: 'estimated',
+            expected: undefined,
+            state: 'timetable-only',
           },
           {
             line: 'A',
             origin: 'Hillerød St.',
             headsign: 'Hundige St.',
             scheduled: at(7, 49),
-            expected: at(7, 51),
-            state: 'live',
+            expected: undefined,
+            state: 'timetable-only',
           },
         ])
         expect(answer.source).toEqual({ kind: 'timetable' })
@@ -239,100 +243,47 @@ describe('the trips arriving at a stop', () => {
   )
 })
 
-describe('a stop’s arrivals from its arrival board', () => {
-  it.effect(
-    'makes one multiArrivalBoard call for the stop, and gives its expected times and tracks',
-    () =>
-      Effect.gen(function* () {
-        yield* playTo(22)
-        const answer = (yield* arrivalsAt(KOBENHAVN_SYD))!
-        expect(answer.source).toEqual({ kind: 'rejseplanen', at: at(7, 22) })
-        expect(yield* callsTo('multiArrivalBoard')).toBe(1)
-        expect(answer.arrivals.length).toBeGreaterThan(0)
-        // The simulation gives trains a made-up track, and an expected time with their prognosis.
-        const trains = answer.arrivals.filter((row) => ['s-tog', 'train'].includes(row.mode))
-        expect(trains.length).toBeGreaterThan(0)
-        for (const row of trains) {
-          expect(row.track).toMatch(/^[1-8]$/)
-          expect(row.expected).toBeDefined()
-          expect(row.origin).not.toBe('København Syd St.')
-        }
-        // Due again when the board's minute runs out, if the snapshot isn't due sooner.
-        expect(answer.nextDue).toBeLessThanOrEqual(at(7, 23))
-      }).pipe(Effect.provide(onTheRecording)),
-  )
-
-  it.effect('makes no second call when the stop’s Arrivals open again within the minute', () =>
+describe('a stop’s arrivals, on a source that asks Rejseplanen for positions', () => {
+  it.effect('make no call', () =>
     Effect.gen(function* () {
       yield* playTo(22)
-      yield* arrivalsAt(KOBENHAVN_SYD)
-      yield* TestClock.adjust('30 seconds')
-      const again = (yield* arrivalsAt(KOBENHAVN_SYD))!
-      expect(again.source).toEqual({ kind: 'rejseplanen', at: at(7, 22) })
-      expect(yield* callsTo('multiArrivalBoard')).toBe(1)
-    }).pipe(Effect.provide(onTheRecording)),
-  )
-
-  it.effect('keeps the arrival board’s cache apart from the departure board’s', () =>
-    Effect.gen(function* () {
-      yield* playTo(22)
-      const departures = (yield* (yield* Tracker).getStopDepartures(KOBENHAVN_SYD))!
-      expect(departures.source.kind).toBe('rejseplanen')
-      // Departures alone spend no arrival call.
-      expect(yield* callsTo('multiArrivalBoard')).toBe(0)
-      expect(yield* callsTo('multiDepartureBoard')).toBe(1)
-      expect((yield* arrivalsAt(KOBENHAVN_SYD))!.source.kind).toBe('rejseplanen')
-      expect(yield* callsTo('multiArrivalBoard')).toBe(1)
-      expect(yield* callsTo('multiDepartureBoard')).toBe(1)
-    }).pipe(Effect.provide(onTheRecording)),
-  )
-
-  it.effect(
-    'answers from the timetable with the snapshot’s delays when on-demand calls are stopped',
-    () =>
-      Effect.gen(function* () {
-        yield* playTo(22)
-        // 50 calls under the line: normal, but inside the cushion of 100.
-        const { line } = pacing({ calls: 0, now: at(7, 22), timezone: 'Europe/Copenhagen' })
-        yield* (yield* Store).set(callsKey(prefix, '2026-06'), Math.ceil(line) - 50)
-        const answer = (yield* arrivalsAt(NORREPORT))!
-        expect(answer.source).toEqual({ kind: 'timetable' })
-        expect(yield* callsTo('multiArrivalBoard')).toBe(0)
-        const { trips } = yield* (yield* Tracker).getSnapshot
-        const late = answer.arrivals.filter((row) => row.expected !== undefined)
-        expect(late.length).toBeGreaterThan(0)
-        for (const row of late) {
-          const trip = trips.find((each) => each.key === row.trip)!
-          expect(row.expected! - row.scheduled).toBe(trip.delay! * 1000)
-          expect(row.state).toBe(trip.state)
-        }
-      }).pipe(Effect.provide(onTheRecording)),
-  )
-
-  it.effect('answers from the timetable with the snapshot’s delays when the call fails', () =>
-    Effect.gen(function* () {
-      yield* playTo(21)
-      // The recording has no arrival board for Nørreport St.: Rejseplanen refuses the call.
-      const answer = (yield* arrivalsAt(NORREPORT))!
+      const answer = (yield* arrivalsAt(KOBENHAVN_SYD))!
       expect(answer.source).toEqual({ kind: 'timetable' })
-      expect(yield* callsTo('multiArrivalBoard')).toBe(1)
-      expect(answer.arrivals[0]).toMatchObject({
-        line: 'E',
-        origin: 'Holte St.',
-        scheduled: at(7, 27),
-        expected: at(7, 29),
-        state: 'live',
+      expect(answer.arrivals.length).toBeGreaterThan(0)
+      expect(yield* callsTo('multiArrivalBoard')).toBe(0)
+      expect(yield* callsTo('multiDepartureBoard')).toBe(0)
+    }).pipe(Effect.provide(onTheRecording)),
+  )
+})
+
+describe('a stop’s arrivals, on SIRI-ET’s delays', () => {
+  // The timetable source with `MYLDER_UPDATES=recording:siri-et`, on Saturday 31 October 2026, at
+  // 09:30 in Copenhagen: København H, where an IC arrives 7 min late.
+  const onDelays = trackerLayer({
+    timetable: siriTimetable,
+    source: { kind: 'timetable' },
+    updates: { kind: 'recording', folder: 'siri-et' },
+    cpu: stoppedCpu,
+  })
+
+  it.effect('carry the snapshot’s delays and states', () =>
+    Effect.gen(function* () {
+      yield* TestClock.setTime(Date.parse('2026-10-31T09:30:00+01:00'))
+      const tracker = yield* Tracker
+      const { trips } = yield* tracker.getSnapshot
+      const answer = (yield* tracker.getStopArrivals(KOBENHAVN_H))!
+      expect(answer.source.kind).toBe('timetable')
+      // Each Estimated trip arriving whose next calls the snapshot times here, at the time it gives.
+      const timed = answer.arrivals.flatMap((row) => {
+        const trip = trips.find((each) => each.key === row.trip)
+        const call = trip?.next.find((each) => each.stop === KOBENHAVN_H)
+        return trip?.state === 'estimated' && call ? [{ row, trip, call }] : []
       })
-    }).pipe(Effect.provide(onTheRecording)),
-  )
-
-  it.effect('makes no call at a stop where only the Metro arrives', () =>
-    Effect.gen(function* () {
-      yield* playTo(21)
-      const answer = (yield* arrivalsAt(BELLA_CENTER))!
-      expect(answer.intervals.map(({ line }) => line)).toEqual(['M1'])
-      expect(answer.source).toEqual({ kind: 'timetable' })
-      expect(yield* callsTo('multiArrivalBoard')).toBe(0)
-    }).pipe(Effect.provide(onTheRecording)),
+      expect(timed.some(({ call, row }) => (call.arrival ?? call.time) > row.scheduled)).toBe(true)
+      for (const { row, trip, call } of timed) {
+        expect(row.expected).toBe(call.arrival ?? call.time)
+        expect(row.state).toBe(trip.state)
+      }
+    }).pipe(Effect.provideService(References.MinimumLogLevel, 'Warn'), Effect.provide(onDelays)),
   )
 })

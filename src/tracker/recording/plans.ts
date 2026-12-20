@@ -22,15 +22,6 @@ export interface RecordingPlan {
   /** Fill every `journeyPos` answer to this many journeys, as a full box at a peak would be. */
   readonly fill?: number
   /**
-   * Stops a rider opens at the plan's `minute`, counted from 0, on Departures and then on Arrivals,
-   * so the recording keeps each one's departure board and arrival board, which answer that stop
-   * whenever it is opened on the recording.
-   */
-  readonly boards?: {
-    readonly minute: number
-    readonly stops: readonly string[]
-  }
-  /**
    * Route answers saved beside the snapshots, for screen tests: these stops' departures, these
    * stops' arrivals and these trips' details as the stop, arrivals and trip routes answer them from
    * the timetable and the snapshot of the plan's `minute`, counted from 0.
@@ -99,9 +90,6 @@ export const RECORDINGS: readonly RecordingPlan[] = [
         'bus.991.7ce514fd98.20260616.0730',
       ],
     },
-    // København Syd St. at 07:22, while the RE to Næstved stands at its track until 07:23, and the
-    // trains arriving there on its arrival board.
-    boards: { minute: 2, stops: ['8600783'] },
   },
   { name: 'empty', scenario: failingAll('empty'), start: RECORDING_START, minutes: 3 },
   { name: 'refused-key', scenario: failingAll('refused-key'), start: RECORDING_START, minutes: 3 },

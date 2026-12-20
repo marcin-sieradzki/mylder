@@ -550,7 +550,7 @@ describe('a board’s source line as its minute runs out', () => {
   })
 })
 
-/** A Metro row the stop's answer gives as ordinary, once the snapshot carried Metro realtime. */
+/** A Metro row the stop's answer gives as ordinary, once an update carried Metro realtime. */
 const LIVE_METRO: StopDeparture = {
   trip: 'metro.M1.0b1c2d3e4f.20260616.0703',
   line: 'M1',
@@ -560,7 +560,7 @@ const LIVE_METRO: StopDeparture = {
   platform: '8603313',
   scheduled: BELLA_CENTER.fetched + 2 * 60_000,
   expected: BELLA_CENTER.fetched + 3 * 60_000,
-  state: 'live',
+  state: 'estimated',
 }
 
 describe("a Metro platform's departures", () => {
@@ -603,7 +603,7 @@ describe("a Metro platform's departures", () => {
     answers.set('8603313', { ...BELLA_CENTER, departures: [LIVE_METRO], intervals: [] })
     openStop('en', '?stop=8603313')
     const metro = row(await panel('Bella Center St.'), 'Vestamager')
-    expect(metro).toHaveTextContent('Live')
+    expect(metro).toHaveTextContent('Estimated')
     expect(metro).toHaveTextContent('3 min')
     expect(within(metro).getByText('07:24')).toBeInTheDocument()
     expect(metro).not.toHaveTextContent('Every')
@@ -634,7 +634,7 @@ describe("a Metro platform's departures", () => {
     act(() => openPanel({ kind: 'stop', id: '8603313' }))
     openStop('da', '?stop=8603313')
     const live = row(await panel('Bella Center St.'), 'Vestamager')
-    expect(live).toHaveTextContent('Live')
+    expect(live).toHaveTextContent('Beregnet')
     expect(live).not.toHaveTextContent('Hvert')
   })
 })
@@ -653,7 +653,7 @@ const standingTrain = (n: number, change: Partial<StandingTrip> = {}): StandingT
   scheduled: REFSHALEOEN.fetched + n * 60_000,
   expected: REFSHALEOEN.fetched + n * 60_000,
   departs: REFSHALEOEN.fetched + n * 60_000,
-  state: 'live',
+  state: 'estimated',
   ...change,
 })
 
@@ -692,7 +692,7 @@ describe('the trips standing at a stop’s platforms', () => {
     openStop('en', '?stop=48645')
     const [train] = within(standingSection(await panel('Refshaleøen'))).getAllByRole('listitem')
     expect(train).toHaveTextContent('Track 5')
-    expect(train).toHaveTextContent('Live')
+    expect(train).toHaveTextContent('Estimated')
   })
 
   it('says a trip that ends here ends here, with no time it leaves', async () => {
@@ -1208,7 +1208,7 @@ describe('the trips standing at a stop’s platforms, on a phone', () => {
     expect(within(bus).getByText('07:23')).toHaveTextContent(/^~07:23$/)
     expect(train).toHaveTextContent('Destination 5')
     expect(train).toHaveTextContent('Track 5')
-    expect(train).toHaveTextContent('Live')
+    expect(train).toHaveTextContent('Estimated')
     expect(train).toHaveTextContent('07:26')
     expect(section.compareDocumentPosition(tabs(stop))).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
   })

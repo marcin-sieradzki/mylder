@@ -48,9 +48,7 @@
       "train": 1
     },
     "states": {
-      "estimated": 6,
-      "live": 7,
-      "timetable-only": 4
+      "timetable-only": 17
     },
     "cpuMs": 0,
     "timetable": {
@@ -67,31 +65,28 @@
       "mode": "bus",
       "pattern": 0,
       "headsign": "Husum Torv",
-      "state": "estimated",
-      "source": "computed",
-      "seen": 1781587200000,
-      "hadRealtime": true,
-      "delay": 120,
+      "state": "timetable-only",
+      "hadRealtime": false,
       "position": [
-        55.66789,
-        12.58682
+        55.6691,
+        12.58139
       ],
-      "progress": 3161,
+      "progress": 3530,
       "next": [
-        {
-          "index": 9,
-          "stop": "807",
-          "time": 1781587380000
-        },
         {
           "index": 10,
           "stop": "30091",
-          "time": 1781587560000
+          "time": 1781587440000
         },
         {
           "index": 11,
           "stop": "3005",
-          "time": 1781587620000
+          "time": 1781587500000
+        },
+        {
+          "index": 12,
+          "stop": "10844",
+          "time": 1781587680000
         }
       ],
       "journey": "215225@160626"
@@ -102,30 +97,27 @@
       "mode": "bus",
       "pattern": 0,
       "headsign": "Husum Torv",
-      "state": "estimated",
-      "source": "computed",
-      "seen": 1781587200000,
-      "hadRealtime": true,
-      "delay": -60,
+      "state": "timetable-only",
+      "hadRealtime": false,
       "position": [
-        55.66061,
-        12.60477
+        55.65794,
+        12.60806
       ],
-      "progress": 1680,
+      "progress": 1319,
       "next": [
+        {
+          "index": 4,
+          "stop": "27539",
+          "time": 1781587320000
+        },
         {
           "index": 5,
           "stop": "27526",
-          "time": 1781587380000
+          "time": 1781587440000
         },
         {
           "index": 6,
           "stop": "3001",
-          "time": 1781587440000
-        },
-        {
-          "index": 7,
-          "stop": "3002",
           "time": 1781587500000
         }
       ],
@@ -137,32 +129,28 @@
       "mode": "bus",
       "pattern": 1,
       "headsign": "Sundbyvester Plads",
-      "state": "live",
-      "source": "reported",
-      "seen": 1781587260000,
-      "reported": 1781587260000,
-      "hadRealtime": true,
-      "delay": 120,
+      "state": "timetable-only",
+      "hadRealtime": false,
       "position": [
-        55.70514895847944,
-        12.49397968684253
+        55.70485376301448,
+        12.502609332637638
       ],
-      "progress": 1637,
+      "progress": 2198,
       "next": [
-        {
-          "index": 5,
-          "stop": "2010",
-          "time": 1781587320000
-        },
         {
           "index": 6,
           "stop": "2012",
-          "time": 1781587500000
+          "time": 1781587380000
         },
         {
           "index": 7,
           "stop": "2149",
-          "time": 1781587620000
+          "time": 1781587500000
+        },
+        {
+          "index": 8,
+          "stop": "2150",
+          "time": 1781587560000
         }
       ],
       "journey": "123813@160626"
@@ -173,11 +161,8 @@
       "mode": "bus",
       "pattern": 2,
       "headsign": "Sundbyvester Plads",
-      "state": "estimated",
-      "source": "computed",
-      "seen": 1781587200000,
-      "hadRealtime": true,
-      "delay": 0,
+      "state": "timetable-only",
+      "hadRealtime": false,
       "position": [
         55.70664,
         12.51715
@@ -208,30 +193,27 @@
       "mode": "bus",
       "pattern": 2,
       "headsign": "Sundbyvester Plads",
-      "state": "estimated",
-      "source": "computed",
-      "seen": 1781587200000,
-      "hadRealtime": true,
-      "delay": 60,
+      "state": "timetable-only",
+      "hadRealtime": false,
       "position": [
-        55.72211,
-        12.44395
+        55.71983,
+        12.44967
       ],
-      "progress": 1328,
+      "progress": 1767,
       "next": [
-        {
-          "index": 2,
-          "stop": "2143",
-          "time": 1781587320000
-        },
         {
           "index": 3,
           "stop": "2146",
-          "time": 1781587500000
+          "time": 1781587440000
         },
         {
           "index": 4,
           "stop": "2148",
+          "time": 1781587620000
+        },
+        {
+          "index": 5,
+          "stop": "2275",
           "time": 1781587680000
         }
       ],
@@ -243,11 +225,8 @@
       "mode": "bus",
       "pattern": 3,
       "headsign": "Teglholmen",
-      "state": "estimated",
-      "source": "computed",
-      "seen": 1781587200000,
-      "hadRealtime": true,
-      "delay": 0,
+      "state": "timetable-only",
+      "hadRealtime": false,
       "position": [
         55.69105,
         12.60675
@@ -280,7 +259,6 @@
       "pattern": 4,
       "headsign": "Vestamager St. (Metro)",
       "state": "timetable-only",
-      "source": "timetable",
       "hadRealtime": false,
       "position": [
         55.6452,
@@ -314,7 +292,6 @@
       "pattern": 4,
       "headsign": "Vestamager St. (Metro)",
       "state": "timetable-only",
-      "source": "timetable",
       "hadRealtime": false,
       "position": [
         55.66342,
@@ -347,7 +324,6 @@
       "pattern": 5,
       "headsign": "Vanløse St. (Metro)",
       "state": "timetable-only",
-      "source": "timetable",
       "hadRealtime": false,
       "position": [
         55.68168,
@@ -380,7 +356,6 @@
       "pattern": 5,
       "headsign": "Vanløse St. (Metro)",
       "state": "timetable-only",
-      "source": "timetable",
       "hadRealtime": false,
       "position": [
         55.6843266178017,
@@ -411,31 +386,27 @@
       "mode": "s-tog",
       "pattern": 6,
       "headsign": "Hillerød St.",
-      "state": "live",
-      "source": "reported",
-      "seen": 1781587260000,
-      "reported": 1781587260000,
-      "hadRealtime": true,
-      "delay": 240,
+      "state": "timetable-only",
+      "hadRealtime": false,
       "position": [
-        55.62539,
-        12.4541
+        55.63996,
+        12.5
       ],
-      "progress": 9020,
+      "progress": 12550,
       "next": [
-        {
-          "index": 5,
-          "stop": "8600764",
-          "time": 1781587380000
-        },
-        {
-          "index": 6,
-          "stop": "8600763",
-          "time": 1781587500000
-        },
         {
           "index": 7,
           "stop": "8600783",
+          "time": 1781587380000
+        },
+        {
+          "index": 8,
+          "stop": "8600761",
+          "time": 1781587500000
+        },
+        {
+          "index": 9,
+          "stop": "8600760",
           "time": 1781587620000
         }
       ],
@@ -448,32 +419,28 @@
       "mode": "s-tog",
       "pattern": 6,
       "headsign": "Hillerød St.",
-      "state": "live",
-      "source": "reported",
-      "seen": 1781587260000,
-      "reported": 1781587260000,
-      "hadRealtime": true,
-      "delay": 60,
+      "state": "timetable-only",
+      "hadRealtime": false,
       "position": [
-        55.619327100895745,
-        12.365033451965278
+        55.62266059827756,
+        12.375878676487535
       ],
-      "progress": 3159,
+      "progress": 3945,
       "next": [
         {
           "index": 2,
           "stop": "8600767",
-          "time": 1781587380000
+          "time": 1781587320000
         },
         {
           "index": 3,
           "stop": "8600766",
-          "time": 1781587500000
+          "time": 1781587440000
         },
         {
           "index": 4,
           "stop": "8600765",
-          "time": 1781587680000
+          "time": 1781587620000
         }
       ],
       "vehicleNumber": "612123",
@@ -485,32 +452,28 @@
       "mode": "s-tog",
       "pattern": 7,
       "headsign": "Hundige St.",
-      "state": "live",
-      "source": "reported",
-      "seen": 1781587260000,
-      "reported": 1781587260000,
-      "hadRealtime": true,
-      "delay": 120,
+      "state": "timetable-only",
+      "hadRealtime": false,
       "position": [
-        55.814840912267385,
-        12.463133280186137
+        55.79559,
+        12.47327
       ],
-      "progress": 16653,
+      "progress": 19021,
       "next": [
-        {
-          "index": 4,
-          "stop": "8600677",
-          "time": 1781587320000
-        },
-        {
-          "index": 5,
-          "stop": "8600676",
-          "time": 1781587380000
-        },
         {
           "index": 6,
           "stop": "8600636",
-          "time": 1781587440000
+          "time": 1781587320000
+        },
+        {
+          "index": 7,
+          "stop": "8600675",
+          "time": 1781587500000
+        },
+        {
+          "index": 8,
+          "stop": "8600674",
+          "time": 1781587560000
         }
       ],
       "vehicleNumber": "611223",
@@ -522,32 +485,28 @@
       "mode": "s-tog",
       "pattern": 7,
       "headsign": "Hundige St.",
-      "state": "live",
-      "source": "reported",
-      "seen": 1781587260000,
-      "reported": 1781587260000,
-      "hadRealtime": true,
-      "delay": 120,
+      "state": "timetable-only",
+      "hadRealtime": false,
       "position": [
-        55.89244083191807,
-        12.337568121328951
+        55.87097,
+        12.35699
       ],
-      "progress": 4595,
+      "progress": 7273,
       "next": [
-        {
-          "index": 2,
-          "stop": "8600681",
-          "time": 1781587380000
-        },
         {
           "index": 3,
           "stop": "8600678",
-          "time": 1781587620000
+          "time": 1781587500000
         },
         {
           "index": 4,
           "stop": "8600677",
-          "time": 1781587920000
+          "time": 1781587800000
+        },
+        {
+          "index": 5,
+          "stop": "8600676",
+          "time": 1781587860000
         }
       ],
       "vehicleNumber": "612223",
@@ -559,31 +518,28 @@
       "mode": "s-tog",
       "pattern": 9,
       "headsign": "Holte St.",
-      "state": "estimated",
-      "source": "computed",
-      "seen": 1781587200000,
-      "hadRealtime": true,
-      "delay": 60,
+      "state": "timetable-only",
+      "hadRealtime": false,
       "position": [
-        55.56993135455262,
-        12.279854092534434
+        55.57615627456035,
+        12.286450025352618
       ],
-      "progress": 15804,
+      "progress": 16615,
       "next": [
         {
           "index": 6,
           "stop": "8600770",
-          "time": 1781587380000
+          "time": 1781587320000
         },
         {
           "index": 7,
           "stop": "8600769",
-          "time": 1781587500000
+          "time": 1781587440000
         },
         {
           "index": 8,
           "stop": "8600768",
-          "time": 1781587680000
+          "time": 1781587620000
         }
       ],
       "journey": "559566@160626"
@@ -594,31 +550,27 @@
       "mode": "s-tog",
       "pattern": 10,
       "headsign": "Køge St.",
-      "state": "live",
-      "source": "reported",
-      "seen": 1781587260000,
-      "reported": 1781587260000,
-      "hadRealtime": true,
-      "delay": 120,
+      "state": "timetable-only",
+      "hadRealtime": false,
       "position": [
-        55.72537211508858,
-        12.568978654848632
+        55.7158,
+        12.57835
       ],
-      "progress": 11745,
+      "progress": 13010,
       "next": [
-        {
-          "index": 8,
-          "stop": "8600654",
-          "time": 1781587380000
-        },
         {
           "index": 9,
           "stop": "8600653",
-          "time": 1781587500000
+          "time": 1781587380000
         },
         {
           "index": 10,
           "stop": "8600650",
+          "time": 1781587500000
+        },
+        {
+          "index": 11,
+          "stop": "8600646",
           "time": 1781587620000
         }
       ],
@@ -631,35 +583,31 @@
       "mode": "train",
       "pattern": 11,
       "headsign": "Næstved St.",
-      "state": "live",
-      "source": "reported",
-      "seen": 1781587260000,
-      "reported": 1781587260000,
-      "hadRealtime": true,
-      "delay": 60,
+      "state": "timetable-only",
+      "hadRealtime": false,
       "position": [
-        55.653132883169036,
-        12.533588373828469
+        55.65234,
+        12.51679
       ],
-      "progress": 3381,
+      "progress": 4501,
       "next": [
         {
           "index": 1,
           "stop": "8600783",
-          "arrival": 1781587320000,
-          "time": 1781587380000
+          "arrival": 1781587260000,
+          "time": 1781587320000
         },
         {
           "index": 2,
           "stop": "8600797",
-          "arrival": 1781588220000,
-          "time": 1781588280000
+          "arrival": 1781588160000,
+          "time": 1781588220000
         },
         {
           "index": 3,
           "stop": "8600792",
-          "arrival": 1781588460000,
-          "time": 1781588520000
+          "arrival": 1781588400000,
+          "time": 1781588460000
         }
       ],
       "vehicleNumber": "2427",

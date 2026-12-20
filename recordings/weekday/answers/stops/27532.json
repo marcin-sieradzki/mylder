@@ -40,8 +40,7 @@
       "headsign": "Køge St.",
       "platform": "8600646",
       "scheduled": 1781587620000,
-      "expected": 1781587740000,
-      "state": "live"
+      "state": "timetable-only"
     },
     {
       "trip": "bus.5C.32331e0e20.20260616.0707",
@@ -51,19 +50,7 @@
       "headsign": "Husum Torv",
       "platform": "50461",
       "scheduled": 1781588160000,
-      "expected": 1781588280000,
-      "state": "estimated"
-    },
-    {
-      "trip": "bus.5C.b4936c5f43.20260616.0700",
-      "line": "5C",
-      "mode": "bus",
-      "colour": "perron-color-transit-mode-bus",
-      "headsign": "Sundbyvester Plads",
-      "platform": "27532",
-      "scheduled": 1781588340000,
-      "expected": 1781588340000,
-      "state": "estimated"
+      "state": "timetable-only"
     },
     {
       "trip": "s-tog.A.0bc307e3eb.20260616.0707",
@@ -73,8 +60,17 @@
       "headsign": "Hillerød St.",
       "platform": "8600646",
       "scheduled": 1781588160000,
-      "expected": 1781588400000,
-      "state": "live"
+      "state": "timetable-only"
+    },
+    {
+      "trip": "bus.5C.b4936c5f43.20260616.0700",
+      "line": "5C",
+      "mode": "bus",
+      "colour": "perron-color-transit-mode-bus",
+      "headsign": "Sundbyvester Plads",
+      "platform": "27532",
+      "scheduled": 1781588340000,
+      "state": "timetable-only"
     },
     {
       "trip": "s-tog.A.79fbe8e1f8.20260616.0705",
@@ -84,19 +80,7 @@
       "headsign": "Hundige St.",
       "platform": "8600646",
       "scheduled": 1781588340000,
-      "expected": 1781588460000,
-      "state": "live"
-    },
-    {
-      "trip": "bus.5C.32331e0e20.20260616.0716",
-      "line": "5C",
-      "mode": "bus",
-      "colour": "perron-color-transit-mode-bus",
-      "headsign": "Husum Torv",
-      "platform": "50461",
-      "scheduled": 1781588700000,
-      "expected": 1781588640000,
-      "state": "estimated"
+      "state": "timetable-only"
     },
     {
       "trip": "bus.5C.a74214d87d.20260616.0714",
@@ -106,8 +90,17 @@
       "headsign": "Sundbyvester Plads",
       "platform": "27532",
       "scheduled": 1781588640000,
-      "expected": 1781588760000,
-      "state": "live"
+      "state": "timetable-only"
+    },
+    {
+      "trip": "bus.5C.32331e0e20.20260616.0716",
+      "line": "5C",
+      "mode": "bus",
+      "colour": "perron-color-transit-mode-bus",
+      "headsign": "Husum Torv",
+      "platform": "50461",
+      "scheduled": 1781588700000,
+      "state": "timetable-only"
     },
     {
       "trip": "s-tog.A.0bc307e3eb.20260616.0717",
@@ -117,8 +110,7 @@
       "headsign": "Hillerød St.",
       "platform": "8600646",
       "scheduled": 1781588760000,
-      "expected": 1781588820000,
-      "state": "live"
+      "state": "timetable-only"
     },
     {
       "trip": "s-tog.E.7c0294e28d.20260616.0705",
@@ -128,8 +120,7 @@
       "headsign": "Holte St.",
       "platform": "8600646",
       "scheduled": 1781588880000,
-      "expected": 1781588940000,
-      "state": "estimated"
+      "state": "timetable-only"
     },
     {
       "trip": "s-tog.A.79fbe8e1f8.20260616.0715",
@@ -139,8 +130,7 @@
       "headsign": "Hundige St.",
       "platform": "8600646",
       "scheduled": 1781588940000,
-      "expected": 1781589060000,
-      "state": "live"
+      "state": "timetable-only"
     }
   ],
   "intervals": [],

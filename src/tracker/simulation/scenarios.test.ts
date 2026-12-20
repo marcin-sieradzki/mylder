@@ -207,7 +207,7 @@ describe('scheduled failures', () => {
 
   it.effect('answer as a refused key', () =>
     Effect.gen(function* () {
-      const { status, body } = yield* call('himsearch', {})
+      const { status, body } = yield* call('journeyPos', CITY)
       expect(status).toBe(401)
       expect(JSON.parse(body)).toMatchObject({ errorCode: 'API_AUTH' })
     }).pipe(Effect.provide(simulation(failing('refused-key')))),

@@ -110,7 +110,8 @@ describe("a vehicle's detail on the timetable", () => {
     const trip = await panel(/to Hillerød St\./, 'Timetable · placed 07:21:00')
     expect(trip).toHaveTextContent('Timetable only')
     expect(fact(trip, 'Delay')).toHaveTextContent('—')
-    expect(fact(trip, 'Last seen')).toHaveTextContent('—')
+    // No vehicle reports, so the panel has no Last seen fact to leave empty.
+    expect(within(trip).queryByText('Last seen', { selector: 'dt' })).toBeNull()
     const items = within(within(trip).getByRole('list', { name: 'Stops' })).getAllByRole('listitem')
     expect(items[0]).toHaveTextContent('Hundige St.')
     expect(items[0]).toHaveTextContent('07:07')

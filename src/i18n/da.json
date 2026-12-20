@@ -88,17 +88,13 @@
     "notFoundDetail": "Mylders køreplan har ingen tur med denne nøgle i dag.",
     "failed": "Turen kunne ikke hentes",
     "failedDetail": "Prøver igen om lidt.",
-    "live": "Meldt af køretøjet; set {time}",
-    "ageing": "Sidst meldt {time}; kører efter køreplanen siden.",
     "estimatedDelay": "Beregnet ud fra passerede stop og køreplanen, forsinkelse {delay}; ikke GPS",
-    "computed": "Position beregnet af Rejseplanen",
     "timetableOnly": "Ingen realtid for denne tur i dag; placeret efter køreplanen.",
     "noSignal": "Intet signal siden {time}; kører efter køreplanen og sin seneste forsinkelse.",
     "interval": "Kører med fast interval",
     "cancelled": "Aflyst",
     "facts": "Om turen",
     "delay": "Forsinkelse",
-    "lastSeen": "Sidst set",
     "nextStop": "Næste stop",
     "at": "Ved {stop}",
     "between": "Mellem {from} og {to}",
@@ -110,9 +106,7 @@
     "delayUnknown": "Forsinkelse ukendt",
     "minutes": "{minutes} min",
     "fromTimetable": "Fra køreplanen",
-    "positionAt": "position {time}",
     "timesAt": "tider {time}",
-    "timesFromTimetable": "tider fra køreplanen",
     "timetableSource": "Køreplan",
     "messages": "Meddelelser",
     "later": "Senere",
@@ -128,7 +122,6 @@
   },
   "legend": {
     "label": "Datatilstande",
-    "noLive": "Intet køretøj kan være Live: Rejseplanen sender kun beregnede positioner.",
     "aircraftNoData": "Fly: ingen data siden {time}"
   },
   "credit": {
@@ -197,9 +190,7 @@
     },
     "states": {
       "title": "Datatilstande",
-      "live": "Køretøjet har selv meldt denne position inden for omtrent de seneste to forespørgsler.",
-      "ageing": "Køretøjets seneste melding er ældre end det, men under 5 minutter; prikken kører videre fra den langs linjen.",
-      "estimated": "Ingen GPS: positionen er regnet ud fra de stop, køretøjet har passeret, og køreplanen, eller beregnet af Rejseplanen.",
+      "estimated": "Ingen GPS: positionen er regnet ud fra de stop, køretøjet har passeret, og køreplanen.",
       "timetableOnly": "Ingen realtid for turen i dag, så den er placeret efter køreplanen. Det gælder alle metrotog.",
       "noSignal": "Turen havde realtid, og den stoppede for 5 minutter siden eller mere; prikken kører efter køreplanen og sin seneste forsinkelse."
     },
@@ -232,7 +223,7 @@
       "budgetLine": "Opdaterer hvert {interval} for at holde databudgettet.",
       "store": "Serverlager",
       "storeOk": "Tilgængeligt",
-      "storeUnavailable": "Utilgængeligt: intet køretøj kan være Ældre eller Intet signal, før det er tilbage.",
+      "storeUnavailable": "Utilgængeligt: intet køretøj kan være Intet signal, før det er tilbage.",
       "delays": "Forsinkelser",
       "delaysUpdated": "Rejseplanens SIRI-ET, opdateret {time}",
       "delaysNotYet": "Rejseplanens SIRI-ET, ingen opdatering endnu"
@@ -265,30 +256,20 @@
     "loading": "Henter byens puls…",
     "onTheMove": "I bevægelse",
     "inService": "af {total} i drift",
-    "reported": "Meldt i dette minut",
-    "reportedSub": "køretøjer, der meldte deres position",
     "averageDelay": "Gennemsnitlig forsinkelse",
     "averageDelaySub": "min, køretøjer med kendt forsinkelse, Metro udeladt",
-    "reportingLive": "Melder live",
-    "reportingLiveSub": "{count} af {total} køretøjer, der kunne melde",
-    "byMode": "Melder live, efter transportform",
     "withDelays": "Med forsinkelser, efter transportform",
     "modeShare": "{count}/{total} · {operator}",
     "unknown": {
-      "computed-only": "Rejseplanen sender kun beregnede positioner",
       "paused": "Positionerne er sat på pause",
-      "none-underway": "Ingen køretøjer undervejs",
       "too-few": "For få køretøjer med kendt forsinkelse",
       "metro": "Ingen realtid fra Metroen; placeret efter køreplanen",
-      "computed-meters": "Alle positioner er beregnet af Rejseplanen",
       "no-delays": "Rejseplanen sender ingen forsinkelser for denne transportform; placeret efter køreplanen"
     },
     "now": "På kortet nu",
     "howSure": "Hvor sikre er vi?",
     "states": {
-      "live": "Meldt af køretøjet i de seneste svar.",
-      "ageing": "Sidst meldt for få minutter siden; kører siden videre ad sin rute.",
-      "estimated": "Regnet ud fra passerede stop og køreplanen, eller beregnet af Rejseplanen; ikke GPS.",
+      "estimated": "Regnet ud fra passerede stop og køreplanen; ikke GPS.",
       "timetableOnly": "Ingen realtid for denne tur i dag; placeret efter køreplanen.",
       "noSignal": "Havde realtid, mangler i 5 min; kører videre efter køreplanen og sin seneste forsinkelse."
     },
@@ -358,7 +339,6 @@
     "source": "Køreplan",
     "placedAt": "placeret {time}",
     "byMode": "I bevægelse, efter transportform",
-    "noLivePositions": "Ingen livepositioner endnu; placeret efter køreplanen",
     "timetableOnly": "Ingen livepositioner endnu; placeret efter køreplanen."
   }
 }

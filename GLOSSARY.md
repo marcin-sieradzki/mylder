@@ -185,7 +185,7 @@ A trip's position reported by its vehicle, fresh or carried forward. Aircraft ke
 A trip's position as its vehicle sent it, from a `REPORT_ONLY` answer.
 
 **Computed position**:
-A position Rejseplanen worked out for a trip, from a `CALC_REPORT` answer or `journeyDetail`.
+A position Rejseplanen worked out for a trip, from a `CALC_REPORT` answer.
 
 **Position mode**:
 Which kind of `journeyPos` call the tracker made, `REPORT_ONLY` or `CALC_REPORT`.
@@ -197,7 +197,7 @@ The free key's 50,000 calls a month, and the pacing that stretched the poll as i
 A `departureBoard`, `multiDepartureBoard`, `multiArrivalBoard` or `journeyDetail` call made when a viewer opened a stop or a vehicle. Stop and trip panels answer from the timetable and SIRI-ET instead.
 
 **Disruption message**:
-One of Rejseplanen's messages about the network, as a stop's board or a trip's detail carries it. Mylder asks for none on its own: the Disruptions screen lists SIRI-ET's cancellations instead.
+One of Rejseplanen's messages about the network. Mylder asks for none: the Disruptions screen lists SIRI-ET's cancellations instead.
 
 **Paused**:
 The page condition for no answers from Rejseplanen, or a spent budget.

@@ -79,6 +79,11 @@
   color: inherit;
 }
 
+/* The average delay, the one figure beside On the move, takes the whole row rather than half. */
+.figure[data-primary] + .figure:last-child {
+  grid-column: 1 / -1;
+}
+
 .motif {
   position: absolute;
   z-index: -1;
@@ -86,4 +91,12 @@
   inset-block-start: 50%;
   transform: translateY(-50%);
   inline-size: 43%;
+}
+
+/* The strip of states and the key list only the states a vehicle can be in: Perron's draw all five,
+   and no vehicle is Live or Ageing (ADR 0020). Goes when Perron's parts take the states to list.
+   perron-stand-in: perron#255 */
+.states > [data-variant='live'],
+.states > [data-variant='ageing'] {
+  display: none;
 }

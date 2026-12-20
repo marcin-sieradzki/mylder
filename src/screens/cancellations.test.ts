@@ -14,7 +14,6 @@ const trip = (key: string, more: Partial<SnapshotTrip> = {}): SnapshotTrip => ({
   pattern: 0,
   headsign: 'Husum Torv',
   state: 'estimated',
-  source: 'timetable',
   hadRealtime: true,
   position: [55.68, 12.57],
   progress: 0,

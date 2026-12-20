@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { stopDeparturesFrom, tripDetailFrom, type SnapshotDelays } from './answers'
+import {
+  stopArrivalsFrom,
+  stopDeparturesFrom,
+  tripDetailFrom,
+  type SnapshotDelays,
+} from './answers'
 import type { SnapshotTrip } from './snapshot'
 import { fixtureTimetable, startingAtMidnight } from './testing'
 
@@ -181,6 +186,15 @@ describe('a stop’s departures', () => {
     )
   })
 
+  it('keeps an arrival its trip skips, marked cancelled', () => {
+    const skips = snapshot([{ key: late.key, state: 'estimated', cancelledCalls: [ahead] }])
+    const rows = stopArrivalsFrom(timetable, skips, stop.id)!.arrivals
+    expect(rows.find((each) => each.trip === late.key)?.cancelled).toBe(true)
+    expect(rows.filter((each) => each.trip !== late.key).every((each) => !each.cancelled)).toBe(
+      true,
+    )
+  })
+
   it('lists a No signal trip by its timetabled time, which its row shows', () => {
     // Forty minutes late by its last delay, which would take it past the half hour.
     const lost = snapshot([{ key: late.key, delay: 40 * 60, state: 'no-signal' }])
@@ -244,7 +258,7 @@ describe('a Metro platform’s departures', () => {
 
   it('lists a Metro line’s departures as any line’s once the snapshot carried its realtime', () => {
     const live = at(MOMENT, [
-      { key: metroTrip.key, line: 'M1', mode: 'metro', state: 'live', hadRealtime: true },
+      { key: metroTrip.key, line: 'M1', mode: 'metro', state: 'estimated', hadRealtime: true },
     ])
     const answer = stopDeparturesFrom(timetable, live, BELLA_CENTER)!
     expect(answer.intervals).toEqual([])

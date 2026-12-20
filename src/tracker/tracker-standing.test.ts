@@ -1,35 +1,29 @@
 import { describe, expect, it } from '@effect/vitest'
-import { Effect } from 'effect'
+import { Effect, References } from 'effect'
 import { TestClock } from 'effect/testing'
-import { clockMoment, clockTime } from '../timetable/time'
 import { departuresAt, findStop, stopDeparturesFrom, type SnapshotDelays } from './answers'
-import { pacing } from './budget'
 import type { History } from './build'
-import * as Http from './http'
-import type { DepartureBoardAnswer } from './rejseplanen/answers'
 import { callsKey } from './rejseplanen/client'
 import { keyPrefixOf, timetableDirOf, trackerLayer } from './runtime'
 import type { SnapshotTrip } from './snapshot'
 import { readSource } from './source'
-import { simulatedClient } from './simulation/layer'
 import { Store } from './store'
 import type { PlannedTrip } from '../timetable/trips'
 import { fixtureTimetable } from './testing'
 import { loadTimetable } from './timetable'
 import { Tracker } from './tracker'
+import { join } from 'node:path'
+import { recordingDir } from './recording/layer'
+import { stoppedCpu } from './report'
 
 // The trips standing at a stop's platforms now (docs/screens.md, "Stop panel"), worked out from
 // the stop's calls in the timetable and the snapshot, on the weekday recording from 07:20 in
-// Copenhagen on Tuesday 2026-06-16. The recording's one departure board is København Syd St.'s,
-// asked at 07:22, so every other stop there answers from the timetable plus the snapshot's
-// delays; a board in hand elsewhere is the simulation's, and an order the fixture never shows is
-// a snapshot made by hand.
+// Copenhagen on Tuesday 2026-06-16, every stop from the timetable plus the snapshot's delays; an
+// order the fixture never shows is a snapshot made by hand.
 const timetable = await fixtureTimetable()
 const recording = readSource('recording:weekday')
 
 const onTheRecording = trackerLayer({ timetable, source: recording, positionMode: 'CALC_REPORT' })
-
-const ZONE = 'Europe/Copenhagen'
 
 /** A moment on the recording's day, by its Copenhagen clock time. */
 const at = (hours: number, minutes: number, seconds = 0) =>
@@ -40,26 +34,6 @@ const standingAt = (stopId: string) =>
     return (yield* (yield* Tracker).getStopDepartures(stopId))!.standing
   })
 
-const tripDetail = (tripKey: string) =>
-  Effect.gen(function* () {
-    return (yield* (yield* Tracker).getTripDetail(tripKey))!
-  })
-
-/** What the tracker's history remembers of a trip, as its last run stored it. */
-const remembered = (tripKey: string) =>
-  Effect.gen(function* () {
-    const history = (yield* (yield* Store).get(`${keyPrefixOf(recording)}:history`)) as
-      History | undefined
-    return history?.[tripKey]
-  })
-
-/** A trip as the snapshot draws it, or undefined when it is not on the map. */
-const onTheMap = (tripKey: string) =>
-  Effect.gen(function* () {
-    const { trips } = yield* (yield* Tracker).getSnapshot
-    return trips.find((trip) => trip.key === tripKey)
-  })
-
 /** Refshaleøen, where the 991 from 07:00 stands from 07:17 to 07:23 by its timetable. */
 const REFSHALEOEN = '48645'
 const BUS_991_0700 = 'bus.991.7ce514fd98.20260616.0700'
@@ -68,15 +42,8 @@ const BUS_991_0700 = 'bus.991.7ce514fd98.20260616.0700'
 const ORIENTKAJ = '54307'
 const BUS_991_0730 = 'bus.991.7ce514fd98.20260616.0730'
 
-/** Hillerød St., where the A from Hundige at 07:07 ends, at 08:11 by its timetable. */
-const HILLEROD = '8600683'
+/** The A from Hundige at 07:07, which ends at Hillerød St. at 08:11 by its timetable. */
 const A_0707 = 's-tog.A.0bc307e3eb.20260616.0707'
-
-/** København Syd St., where the RE to Næstved stands from 07:22 to 07:23 on the recording. */
-const KOBENHAVN_SYD = '8600783'
-
-/** Nørreport St., which the recording has no board for. */
-const NORREPORT = '27532'
 
 /** Bella Center St., where M1 stands from 07:22 to 07:23; Vestamager St., where it ends at 07:26. */
 const BELLA_CENTER = '8603313'
@@ -113,58 +80,6 @@ describe('the trips standing at a stop', () => {
       expect(yield* standingAt(ORIENTKAJ)).toEqual([
         expect.objectContaining({ trip: BUS_991_0730, scheduled: at(7, 30), departs: at(7, 30) }),
       ])
-    }).pipe(Effect.provide(onTheRecording)),
-  )
-
-  it.effect(
-    'keeps a late trip that ends here for 2 minutes after its delayed arrival, Estimated, then drops it',
-    () =>
-      Effect.gen(function* () {
-        // Its panel's expected arrival at its last stop, and its delay, while it is underway.
-        yield* TestClock.setTime(at(8, 0))
-        const arrives = (yield* tripDetail(A_0707)).calls.at(-1)!.expectedArrival!
-        expect(arrives).toBeGreaterThan(at(8, 11))
-        const { delay } = (yield* onTheMap(A_0707))!
-        expect(delay).toBe((arrives - at(8, 11)) / 1000)
-        yield* TestClock.setTime(arrives - 30_000)
-        expect(yield* standingAt(HILLEROD)).toEqual([])
-        yield* TestClock.setTime(arrives)
-        const [ended] = yield* standingAt(HILLEROD)
-        expect(ended).toMatchObject({ trip: A_0707, line: 'A', ends: true, state: 'estimated' })
-        expect(ended).not.toHaveProperty('departs')
-        // A run after it arrived has taken it off the map; the history keeps its delay, so it
-        // still stands at its delayed arrival, Estimated.
-        yield* TestClock.setTime(arrives + 119_000)
-        expect(yield* onTheMap(A_0707)).toBeUndefined()
-        expect((yield* remembered(A_0707))?.delay).toBe(delay)
-        expect(yield* standingAt(HILLEROD)).toEqual([
-          expect.objectContaining({ trip: A_0707, ends: true, state: 'estimated' }),
-        ])
-        yield* TestClock.setTime(arrives + 120_000)
-        expect(yield* standingAt(HILLEROD)).toEqual([])
-        // The next run, past the 2 minutes, forgets it.
-        yield* TestClock.adjust('1 minute')
-        expect(yield* standingAt(HILLEROD)).toEqual([])
-        expect(yield* remembered(A_0707)).toBeUndefined()
-      }).pipe(Effect.provide(onTheRecording)),
-  )
-
-  it.effect('shows the track of the train standing at the stop the recording has a board for', () =>
-    Effect.gen(function* () {
-      yield* TestClock.setTime(at(7, 22, 30))
-      const tracker = yield* Tracker
-      const answer = (yield* tracker.getStopDepartures(KOBENHAVN_SYD))!
-      expect(answer.source.kind).toBe('rejseplanen')
-      expect(answer.standing).toEqual([
-        expect.objectContaining({
-          line: 'RE',
-          headsign: 'Næstved St.',
-          track: expect.stringMatching(/^[1-8]$/),
-          departs: at(7, 23),
-        }),
-      ])
-      // Any other stop has no board on the recording, and answers from the timetable.
-      expect((yield* tracker.getStopDepartures(NORREPORT))!.source).toEqual({ kind: 'timetable' })
     }).pipe(Effect.provide(onTheRecording)),
   )
 
@@ -301,81 +216,96 @@ const callsTo = (service: 'multiDepartureBoard' | 'journeyDetail') =>
     return typeof calls === 'number' ? calls : 0
   })
 
-/**
- * The simulated Rejseplanen, its departure boards putting the S-tog to Køge 90 s behind the
- * timetable at track 5, where its positions have it a minute late.
- */
-const boardSaysOtherwise = (() => {
-  const simulation = simulatedClient({ timetable })
-  return Http.layer(
-    Http.client((request, url) =>
-      Effect.gen(function* () {
-        const response = yield* simulation.execute(request)
-        if (!url.pathname.endsWith('multiDepartureBoard')) return response
-        const answer = (yield* response.json) as DepartureBoardAnswer
-        const Departure = answer.Departure?.map((departure) => {
-          if (departure.direction !== 'Køge St.') return departure
-          const planned = clockMoment(departure.date, departure.time, ZONE)!
-          const late = clockTime(planned + 90_000, ZONE, { seconds: true })
-          return { ...departure, rtTime: late, rtTrack: '5' }
-        })
-        return Http.json(request, 200, { ...answer, Departure })
-      }).pipe(Effect.orDie),
-    ),
-  )
-})()
-
-describe('the trips standing at a stop, with its board in hand', () => {
-  const onTheSimulation = (http?: typeof boardSaysOtherwise) =>
-    trackerLayer({
-      timetable,
-      source: simulated,
-      positionMode: 'CALC_REPORT',
-      ...(http ? { http } : {}),
-    })
-
-  it.effect('shows the board’s expected time and track over the snapshot’s', () =>
-    Effect.gen(function* () {
-      yield* TestClock.setTime(at(7, 32, 45))
-      const answer = (yield* (yield* Tracker).getStopDepartures(KOBENHAVN_H))!
-      expect(answer.source.kind).toBe('rejseplanen')
-      expect(answer.standing).toEqual([
-        expect.objectContaining({
-          line: 'E',
-          headsign: 'Køge St.',
-          track: '5',
-          scheduled: at(7, 32),
-          expected: at(7, 33, 30),
-          departs: at(7, 33, 30),
-          state: 'estimated',
-        }),
-      ])
-    }).pipe(Effect.provide(onTheSimulation(boardSaysOtherwise))),
-  )
-
-  it.effect('spends no call of its own beside the stop’s one board call', () =>
+describe('the trips standing at a stop, on a source that asks Rejseplanen for positions', () => {
+  it.effect('stand by the snapshot’s times, and spend no call', () =>
     Effect.gen(function* () {
       yield* TestClock.setTime(at(7, 32, 30))
-      const answer = (yield* (yield* Tracker).getStopDepartures(KOBENHAVN_H))!
-      expect(answer.standing.map(({ line, track }) => [line, track])).toEqual([['E', '8']])
-      expect(yield* callsTo('multiDepartureBoard')).toBe(1)
-      expect(yield* callsTo('journeyDetail')).toBe(0)
-    }).pipe(Effect.provide(onTheSimulation())),
-  )
-
-  it.effect('is there when on-demand calls are stopped, and spends none', () =>
-    Effect.gen(function* () {
-      yield* TestClock.setTime(at(7, 32, 30))
-      // 50 calls under the line: normal, but inside the cushion of 100, so no on-demand calls.
-      const pace = pacing({ calls: 0, now: at(7, 32, 30), timezone: ZONE })
-      yield* (yield* Store).set(callsKey(prefix, '2026-06'), Math.ceil(pace.line) - 50)
       const answer = (yield* (yield* Tracker).getStopDepartures(KOBENHAVN_H))!
       expect(answer.source).toEqual({ kind: 'timetable' })
       expect(answer.standing.map(({ line, departs }) => [line, departs])).toEqual([
-        ['E', at(7, 33)],
+        ['A', at(7, 33)],
       ])
+      expect(answer.standing[0]).not.toHaveProperty('track')
       expect(yield* callsTo('multiDepartureBoard')).toBe(0)
       expect(yield* callsTo('journeyDetail')).toBe(0)
-    }).pipe(Effect.provide(onTheSimulation())),
+    }).pipe(
+      Effect.provide(trackerLayer({ timetable, source: simulated, positionMode: 'CALC_REPORT' })),
+    ),
+  )
+})
+
+const RECORDING = 'siri-et'
+const siriTimetable = await loadTimetable(join(recordingDir(RECORDING), 'timetable'))
+
+describe('the trips standing at a stop, on SIRI-ET’s delays', () => {
+  // The timetable source with `MYLDER_UPDATES=recording:siri-et`, on Saturday 31 October 2026.
+  const onDelays = trackerLayer({
+    timetable: siriTimetable,
+    source: { kind: 'timetable' },
+    updates: { kind: 'recording', folder: RECORDING },
+    cpu: stoppedCpu,
+  })
+  const cph = (time: string) => Date.parse(`2026-10-31T${time}+01:00`)
+  /** Bus 2A of 08:57, which ends at Refshaleøen at 09:46 by its timetable, 3 min late there. */
+  const BUS_2A = 'bus.2A.643c65fb6f.20261031.0857'
+  const quiet = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
+    effect.pipe(Effect.provideService(References.MinimumLogLevel, 'Warn'))
+
+  it.effect('stands the RE to Helsingør at København H by its delay, with no track', () =>
+    quiet(
+      Effect.gen(function* () {
+        // Timetabled to leave at 09:22, it leaves at 09:32 by its update, so stands there at 09:30.
+        yield* TestClock.setTime(cph('09:30:00'))
+        const answer = (yield* (yield* Tracker).getStopDepartures(KOBENHAVN_H))!
+        expect(answer.source.kind).toBe('timetable')
+        const re = answer.standing.filter((each) => each.line === 'RE')
+        expect(re).toEqual([
+          expect.objectContaining({
+            headsign: 'Helsingør St.',
+            scheduled: cph('09:22:00'),
+            departs: cph('09:32:00'),
+            state: 'estimated',
+          }),
+        ])
+        expect(re[0]).not.toHaveProperty('track')
+      }),
+    ).pipe(Effect.provide(onDelays)),
+  )
+
+  it.effect(
+    'keeps a late trip that ends here standing after its delayed arrival, Estimated, then drops it',
+    () =>
+      quiet(
+        Effect.gen(function* () {
+          yield* TestClock.setTime(cph('09:47:00'))
+          const tracker = yield* Tracker
+          yield* tracker.getSnapshot
+          const last = (yield* tracker.getTripDetail(BUS_2A))!.calls.at(-1)!
+          const arrives = last.expectedArrival!
+          expect(arrives).toBeGreaterThan(last.arrival)
+          const stop = siriTimetable.stops.stopForPlatform(last.stop)!.id
+          const standing = () =>
+            tracker.getStopDepartures(stop).pipe(Effect.map((answer) => answer!.standing))
+          const ours = (trips: readonly { readonly trip: string }[]) =>
+            trips.filter((each) => each.trip === BUS_2A)
+          yield* TestClock.setTime(arrives - 30_000)
+          expect(ours(yield* standing())).toEqual([])
+          yield* TestClock.setTime(arrives)
+          expect(ours(yield* standing())).toEqual([
+            expect.objectContaining({ ends: true, state: 'estimated' }),
+          ])
+          // A run after it arrived has taken it off the map; the history keeps its delay, so it
+          // still stands, Estimated.
+          yield* TestClock.setTime(arrives + 100_000)
+          const { trips } = yield* tracker.getSnapshot
+          expect(trips.some((trip) => trip.key === BUS_2A)).toBe(false)
+          expect(ours(yield* standing())).toEqual([
+            expect.objectContaining({ ends: true, state: 'estimated' }),
+          ])
+          // Some 2 minutes past its arrival it has gone (`ENDED_STANDS_FOR`).
+          yield* TestClock.setTime(arrives + 4 * 60_000)
+          expect(ours(yield* standing())).toEqual([])
+        }),
+      ).pipe(Effect.provide(onDelays)),
   )
 })
