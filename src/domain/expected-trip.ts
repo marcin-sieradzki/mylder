@@ -38,10 +38,14 @@ export interface Known {
   readonly waitsAt?: number
 }
 
-/** A call ahead of a trip: its index, and its expected departure, or arrival at the last stop. */
+/**
+ * A call ahead of a trip: its index, its expected departure, or arrival at the last stop, and its
+ * expected arrival when that is earlier: the trip stands at the stop between the two.
+ */
 export interface NextCallTime {
   readonly index: number
   readonly time: number
+  readonly arrival?: number
 }
 
 /** A trip's calls as Mylder expects them, for any moment. */
@@ -116,7 +120,10 @@ export function expectedTrip(calls: readonly Call[], known: Known = {}): Expecte
       const { times } = timing()
       const ahead: NextCallTime[] = []
       times.forEach((_, index) => {
-        if (isAhead(times, index, now)) ahead.push({ index, time: shownAt(times, index) })
+        if (!isAhead(times, index, now)) return
+        const time = shownAt(times, index)
+        const { arrival } = times[index]
+        ahead.push(arrival < time ? { index, time, arrival } : { index, time })
       })
       return ahead
     },

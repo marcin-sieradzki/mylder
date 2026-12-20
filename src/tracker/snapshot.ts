@@ -22,11 +22,17 @@ export const Mode = Schema.Literals(['bus', 'metro', 's-tog', 'train', 'light-ra
 
 /**
  * One of the calls ahead of a trip, cancelled or not, which its dot moves through: its index in the
- * pattern, its platform and when it leaves. Its next call is the first it still serves.
+ * pattern, its platform, when it arrives and when it leaves. Its next call is the first it still
+ * serves.
  */
 export const NextCall = Schema.Struct({
   index: Schema.Number,
   stop: Schema.String,
+  /**
+   * The expected arrival, only when it is before `time`: the trip stands at the stop between the
+   * two, so its dot does too.
+   */
+  arrival: optional(Schema.Number),
   /** The expected departure, or the arrival at the last stop. */
   time: Schema.Number,
 })
