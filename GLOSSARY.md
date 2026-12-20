@@ -51,7 +51,7 @@ A trip on the map, waiting or underway, as passengers see it. Its fleet number i
 _Avoid_: Bus (for the general case), unit
 
 **Extra trip**:
-A trip an answer adds that the timetable doesn't have.
+A trip an update adds that the timetable doesn't have.
 _Avoid_: Unplanned trip, added trip
 
 **Cancelled trip**:
@@ -83,17 +83,17 @@ A call seen from the stop's side as its trip comes in, as a stop's Arrivals list
 _Avoid_: Incoming, inbound, next arrival
 
 **Aircraft**:
-A plane or helicopter on the map, from the aircraft feed; not a Vehicle or a Trip, and not a Mode. It carries the same data states as a trip, but never Timetable only.
+A plane or helicopter on the map, from the aircraft feed; not a Vehicle or a Trip, and not a Mode. Its data state is Live, Ageing, Estimated or No signal, never Timetable only.
 _Avoid_: Flight, plane (in code)
 
 ## Realtime
 
 **Answer**:
-One reply from Rejseplanen to one call Mylder makes: the whole city's positions, one stop's departures, or one trip's calls. Everything realtime carries the time of the answer that last brought it.
+One reply to one call Mylder makes, such as the listener's update table or the aircraft feed's planes.
 _Avoid_: Response, feed, message (that is SIRI-ET's)
 
 **Update**:
-An answer, or the part of one, that revises a trip's calls: expected times, platforms or a cancellation. An update also comes from SIRI-ET, as journeys in SIRI-ET messages: a message carries only some of a journey's calls, so a trip's update is every message about its journey merged.
+What revises a trip's calls: expected times, platforms or a cancellation. It comes from SIRI-ET, as journeys in SIRI-ET messages: a message carries only some of a journey's calls, so a trip's update is every message about its journey merged.
 _Avoid_: Report, prediction, event
 
 **SIRI-ET message**:
@@ -101,7 +101,7 @@ One delivery of Rejseplanen's SIRI-ET push feed from Dataudveksleren to the list
 _Avoid_: Answer, event, push
 
 **Journey**:
-A feed's record of one trip, before the tracker joins it to a trip of the timetable: in SIRI-ET, an `EstimatedVehicleJourney`, named by its service day and `DatedVehicleJourneyRef`, with its line, first and last stops, train number and the calls its messages carried; in Rejseplanen's answers, the journey a position or a `journeyDetail` answer names by its reference. A journey that joins no trip stays a journey.
+A feed's record of one trip, before the tracker joins it to a trip of the timetable: in SIRI-ET, an `EstimatedVehicleJourney`, named by its service day and `DatedVehicleJourneyRef`, with its line, first and last stops, train number and the calls its messages carried. A journey that joins no trip stays a journey.
 _Avoid_: Trip (before the join), vehicle journey
 
 **Update table**:
@@ -112,14 +112,6 @@ _Avoid_: Delay feed, delay cache
 The one always-on process, outside the app, that receives SIRI-ET messages, keeps the update table and serves it over HTTPS, behind a token, for the tracker to fetch on each run.
 _Avoid_: Consumer, worker, daemon
 
-**Report**:
-A trip's position at a moment, as its vehicle sent it, from an answer that holds reports only. A computed position is not one.
-_Avoid_: Ping, fix, update, GPS
-
-**Computed position**:
-A position Rejseplanen works out for a trip from its timetable and realtime, rather than one its vehicle sent. An answer never says which positions are computed; the kind of call does.
-_Avoid_: Calculated position, last position, estimate
-
 **Delay**:
 How far a trip runs behind its timetable: expected minus scheduled time, at its next call wherever Mylder shows one (an opened vehicle's panel, the Vehicles list, City pulse's average), which can differ from the delay it ends on. Negative when early. A trip with no next call, or off the map in the tracker's history, carries the delay at its latest updated call.
 _Avoid_: Lateness, deviation
@@ -129,7 +121,7 @@ Where a trip's delay changes along its calls: the call it changes at and the del
 _Avoid_: Delay profile, per-stop delay
 
 **Expected trip**:
-A trip's calls at the times Mylder expects them, worked out from its plan and what is known of it: an answer's expected times, an update's delay steps, its last Delay and its cancellations. The map, the stop panel, the trips standing at a stop and the vehicle panel all read a trip's times, its next call and its Delay from it.
+A trip's calls at the times Mylder expects them, worked out from its plan and what is known of it: an update's delay steps, its last Delay and its cancellations. The map, the stop panel, the trips standing at a stop and the vehicle panel all read a trip's times, its next call and its Delay from it.
 _Avoid_: Shifted trip, timed calls, delayed times
 
 **Next call**:
@@ -147,19 +139,19 @@ _Avoid_: Location, coordinates
 ## Data states
 
 **Data state**:
-How much Mylder knows about a trip right now, one of Live, Ageing, Estimated, Timetable only and No signal. A departure shows its trip's data state.
+How much Mylder knows about a trip right now: Estimated, Timetable only or No signal. An aircraft's is Live, Ageing, Estimated or No signal. A departure shows its trip's data state.
 _Avoid_: Status, freshness, quality
 
 **Live**:
-The trip's position is a report no older than about two polls, so the vehicle itself said where it is.
+An aircraft's position is one it broadcast itself, younger than two of the aircraft feed's polls (20 s), so the aircraft itself said where it is. No trip is Live: no source Mylder reads reports a vehicle's position.
 _Avoid_: Real-time, GPS
 
 **Ageing**:
-The trip's latest report is older than about two polls and under five minutes, carried forward along its path.
+An aircraft's broadcast position is 20 to 60 s old, carried forward along its track. No trip is Ageing.
 _Avoid_: Old, delayed
 
 **Estimated**:
-The trip's position is worked out, by Rejseplanen or by Mylder, from its timetable and its realtime, with no fresh report.
+The position is worked out rather than sent: a trip's by Mylder, from its timetable and its update from SIRI-ET; an aircraft's by ground receivers.
 _Avoid_: Predicted, calculated
 
 **Timetable only**:
@@ -167,25 +159,45 @@ The trip has had no realtime this service day, so it is placed where its timetab
 _Avoid_: Scheduled, scheduled only, static
 
 **No signal**:
-The trip had realtime, and it stopped: the trip has been missing from the answers for five minutes, or no answers have come for five minutes, or, for a trip with an update from SIRI-ET, its feed has sent no message for five minutes.
+The trip had realtime, and it stopped: SIRI-ET's feed has sent no message for five minutes. An aircraft is No signal when its position is 60 s old or its feed has failed for over 60 s.
 _Avoid_: Stale, lost, offline
 
 ## Page conditions
 
-**Paused**:
-Mylder gets no answers from Rejseplanen, because calls fail or the month's calls are spent. The page says so and why, dots keep moving on what Mylder has, and data states age by the clock. A condition of the page, not a data state.
-_Avoid_: Outage, down, No signal (for the page)
-
 **Disconnected**:
 The browser's own polls of Mylder fail. The page says so at once, dots keep moving on what the browser has, and data states age by the clock. A condition of the page, not a data state.
-_Avoid_: Offline, No signal (for the page)
+_Avoid_: Offline, No signal (for the page), Paused
 
 ## Disruptions
 
-**Disruption**:
-One of Rejseplanen's messages about the network that belongs to Copenhagen, shown in its own words and language. It is active from its start until its end, and listed under Later when it starts within the next 7 days.
-_Avoid_: Alert, incident, notice
-
 **Data card**:
-Mylder's own card in the Disruptions list for a gap in its data, such as no answer from Rejseplanen, no positions for a mode or no delays from SIRI-ET's feed for five minutes, shown first and marked as Mylder's.
+Mylder's own card in the Disruptions list for a gap in its data, such as no delays from SIRI-ET's feed for five minutes, shown first and marked as Mylder's.
 _Avoid_: System alert, status card
+
+## Retired
+
+Words that left with the Rejseplanen API (ADR 0020). Don't use them for anything Mylder does now; code that still names them goes with the API's code.
+
+**Live and Ageing (for a trip)**:
+A trip's position reported by its vehicle, fresh or carried forward. Aircraft keep both words.
+
+**Report**:
+A trip's position as its vehicle sent it, from a `REPORT_ONLY` answer.
+
+**Computed position**:
+A position Rejseplanen worked out for a trip, from a `CALC_REPORT` answer or `journeyDetail`.
+
+**Position mode**:
+Which kind of `journeyPos` call the tracker made, `REPORT_ONLY` or `CALC_REPORT`.
+
+**Budget**:
+The free key's 50,000 calls a month, and the pacing that stretched the poll as it ran down (ADR 0009).
+
+**On-demand call**:
+A `departureBoard`, `multiDepartureBoard`, `multiArrivalBoard` or `journeyDetail` call made when a viewer opened a stop or a vehicle. Stop and trip panels answer from the timetable and SIRI-ET instead.
+
+**Disruption message**:
+One of Rejseplanen's `himsearch` messages about the network. The Disruptions screen lists SIRI-ET's cancellations instead.
+
+**Paused**:
+The page condition for no answers from Rejseplanen, or a spent budget.
