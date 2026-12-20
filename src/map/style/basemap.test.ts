@@ -14,7 +14,7 @@ import { basemapStyle, paintTokens, STOP_LAYERS } from './basemap.ts'
 
 // The basemap as the page paints it: Perron's own token sheet on the document, and the weekday
 // recording's network (lines 5C, 991, M1, A, E and RE).
-const dir = join(process.cwd(), 'recordings', 'weekday', 'timetable')
+const dir = join(process.cwd(), 'recordings', 'timetable-source', 'timetable')
 const read = (name: string): unknown => JSON.parse(readFileSync(join(dir, name), 'utf8'))
 const manifest = read('manifest.json') as { files: Record<string, string> }
 const network = readNetwork({

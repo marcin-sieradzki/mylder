@@ -138,18 +138,21 @@ export type TimetablePlan = Pick<RecordingPlan, 'name' | 'start' | 'minutes' | '
 export const ON_TIMETABLE: TimetablePlan = {
   name: 'timetable-source',
   start: RECORDING_START,
-  // To 07:25, when the 991 stands Waiting at Orientkaj St.
-  minutes: 6,
-  // Nørreport, with buses and S-tog; Orientkaj St., where the 991 leaves at 07:30; Bella Center
-  // St., where the Metro runs to an interval. An S-tog, a bus and a Metro trip underway.
+  // To 07:29, the 991 standing Waiting at Orientkaj St. from 07:25.
+  minutes: 10,
+  // Nørreport, with buses and S-tog; Orientkaj St., where the 991 leaves at 07:30; Hillerød St.,
+  // with none in the next 30 minutes; Bella Center St., where the Metro runs to an interval;
+  // Refshaleøen, where a bus stands at the stop. An S-tog, a bus and a Metro trip underway, and
+  // the 991 that stands Waiting at Orientkaj St.
   answers: {
     minute: 1,
-    stops: ['27532', '54307', '8603313'],
-    arrivals: ['27532', '8603313'],
+    stops: ['27532', '54307', '8600683', '8603313', '48645'],
+    arrivals: ['27532', '8603313', '8600683', '48645'],
     trips: [
       's-tog.A.0bc307e3eb.20260616.0707',
       'bus.5C.32331e0e20.20260616.0707',
       'metro.M1.7f21f99145.20260616.0707',
+      'bus.991.7ce514fd98.20260616.0730',
     ],
   },
 }

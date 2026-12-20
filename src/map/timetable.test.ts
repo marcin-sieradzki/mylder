@@ -6,7 +6,7 @@ import { timetableLoader } from './timetable.ts'
 // The browser's side of the timetable routes, answered from the weekday recording's files as the
 // routes would serve them under `MYLDER_SOURCE=recording:weekday`.
 const VERSION = '2026-06-02-4f2b8119'
-const dir = join(process.cwd(), 'recordings', 'weekday', 'timetable')
+const dir = join(process.cwd(), 'recordings', 'timetable-source', 'timetable')
 const read = (name: string): unknown => JSON.parse(readFileSync(join(dir, name), 'utf8'))
 
 function server() {
