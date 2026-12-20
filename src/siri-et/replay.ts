@@ -66,7 +66,7 @@ export function streamedReplay(
       const run = turn.then(async () => {
         const due: SiriEtMessage[] = []
         if (done) return due
-        for (pending ??= await next(); pending && pending.receivedAt <= now; ) {
+        for (pending ??= await next(); pending && pending.receivedAt <= now;) {
           due.push(pending)
           pending = await next()
         }

@@ -267,10 +267,7 @@ export const feedLayer = (
         case 'recording':
           return {
             updates,
-            table: yield* fromRecording(
-              updates.folder,
-              messages ?? (() => onDisk(updates.folder)),
-            ),
+            table: yield* fromRecording(updates.folder, messages ?? (() => onDisk(updates.folder))),
           }
       }
     }),

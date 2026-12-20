@@ -11,21 +11,11 @@ import * as RecordedHttpClient from './recording/layer.ts'
 import { recordingDir } from './recording/layer.ts'
 import * as SimulatedRejseplanen from './simulation/layer.ts'
 import { DEFAULT_SCENARIO, scenarioNamed } from './simulation/scenarios.ts'
-import type { Snapshot } from './snapshot.ts'
+import { refusingLayer, snapshotSourceOf, type Source } from './source-kind.ts'
 import type { Timetable } from './timetable.ts'
 import { UPDATES_VARIABLE, updatesSetting, type Updates } from './updates.ts'
 
-/**
- * A source as the tracker runs it, with the scenario or recording it needs. What a rider is told
- * about each is `describeSource`'s (src/domain/source.ts); this module alone tells them apart, to
- * read the variable, build each one's API and name it in the snapshot.
- */
-export type Source =
-  /** The timetable alone: no call of any kind, every trip Timetable only. */
-  | { readonly kind: 'timetable' }
-  | { readonly kind: 'simulated'; readonly scenario: string }
-  | { readonly kind: 'recording'; readonly folder: string }
-  | { readonly kind: 'rejseplanen' }
+export { refusingLayer, snapshotSourceOf, type Source }
 
 /** The variable that holds the Rejseplanen key. Production only, never `NEXT_PUBLIC_`. */
 export const KEY_VARIABLE = 'REJSEPLANEN_KEY'
@@ -58,29 +48,6 @@ const missingKey = Http.client((request) =>
     Effect.as(errorAnswer(request, 401, REFUSED_KEY, `No ${KEY_VARIABLE} is set`)),
   ),
 )
-
-/**
- * The timetable source's API: none. Every request is a bug, so it logs an error naming the source
- * and dies, failing the request it came from rather than falling back to the timetable unseen.
- */
-const refusing = Http.client((_request, url) => {
-  const service = url.pathname.split('/').at(-1)
-  const message = `MYLDER_SOURCE=timetable makes no calls, yet a call to ${service} reached its API; it is refused`
-  return Effect.logError(message).pipe(Effect.andThen(Effect.die(new Error(message))))
-})
-
-/** A source as the snapshot names it: its kind, and the scenario or recording it runs. */
-export function snapshotSourceOf(source: Source): Snapshot['source'] {
-  switch (source.kind) {
-    case 'simulated':
-      return { kind: source.kind, name: source.scenario }
-    case 'recording':
-      return { kind: source.kind, name: source.folder }
-    case 'timetable':
-    case 'rejseplanen':
-      return { kind: source.kind }
-  }
-}
 
 /**
  * The saved folder in `recordings/` a source runs on, its timetable and its clock: a recording's
@@ -118,7 +85,7 @@ export function apiLayer(settings: SourceSettings): Layer.Layer<Http.HttpClient.
   const { source } = settings
   switch (source.kind) {
     case 'timetable':
-      return Http.layer(refusing)
+      return refusingLayer()
     case 'simulated':
       return SimulatedRejseplanen.layer({
         timetable: settings.timetable,

@@ -3,48 +3,33 @@
 import 'server-only'
 import { Effect, Layer, Logger, type ManagedRuntime, Schema } from 'effect'
 import { join } from 'node:path'
+import {
+  DEFAULT_POSITION_MODE,
+  keyPrefixOf,
+  runOn,
+  trackerLayerOn,
+  type RunTracker,
+  type TrackerLayerOptions,
+} from './layer.ts'
 import { sharedStartingAt } from './recording/clock.ts'
 import { readStart, recordingDir } from './recording/layer.ts'
 import { rememberRuntime } from './remember.ts'
-import { CpuClock, processCpu } from './report.ts'
 import { PositionMode as PositionModeSchema } from './snapshot.ts'
-import * as Rejseplanen from './rejseplanen/client.ts'
-import * as Http from './http.ts'
 import {
   apiLayer,
   KEY_VARIABLE,
   readSource,
   savedFolderOf,
-  snapshotSourceOf,
   type Source,
   updatesFor,
 } from './source.ts'
-import { memoryLayer, type Store } from './store.ts'
-import { loadTimetable, TIMETABLE_DIR, type Timetable } from './timetable.ts'
-import {
-  feedLayer,
-  type ListenerAddress,
-  readListener,
-  readUpdates,
-  type RecordedMessages,
-  UPDATES_VARIABLE,
-  type Updates,
-} from './updates.ts'
-import {
-  clientSettings,
-  layer as trackerServiceLayer,
-  TimetableService,
-  Tracker,
-  type TrackerShape,
-  TrackerConfig,
-  type PositionMode,
-  type TrackerSettings,
-} from './tracker.ts'
+import type { Store } from './store.ts'
+import { loadTimetable, TIMETABLE_DIR } from './timetable.ts'
+import { readListener, readUpdates, UPDATES_VARIABLE, type Updates } from './updates.ts'
+import type { PositionMode, Tracker } from './tracker.ts'
 
 /** The variable that picks the position mode; alternating until the first day with the key (#35). */
 export const POSITION_MODE_VARIABLE = 'MYLDER_POSITION_MODE'
-
-export const DEFAULT_POSITION_MODE: PositionMode = 'alternating'
 
 const isPositionMode = Schema.is(PositionModeSchema)
 
@@ -56,67 +41,14 @@ export function readPositionMode(value: string | undefined): PositionMode {
   )
 }
 
-/** Each source keeps its own state, so a simulated call never touches a live counter. */
-export function keyPrefixOf(source: Source): string {
-  const { kind, name } = snapshotSourceOf(source)
-  return name ? `mylder:${kind}:${name}` : `mylder:${kind}`
-}
-
-export interface TrackerLayerOptions {
-  readonly timetable: Timetable
-  readonly source: Source
-  readonly positionMode?: PositionMode
-  /** The `HttpClient` the API answers through; the source's own when left out. */
-  readonly http?: Layer.Layer<Http.HttpClient.HttpClient>
-  readonly key?: string
-  /** The CPU clock runs measure themselves by; the process's own when left out. */
-  readonly cpu?: Layer.Layer<CpuClock>
-  /** Where updates come from (`MYLDER_UPDATES`); off when left out. */
-  readonly updates?: Updates
-  /**
-   * A recording's messages, when updates come from one, read some other way than from its folder
-   * in `recordings/`, as the demo's worker fetches them.
-   */
-  readonly messages?: () => Promise<RecordedMessages>
-  /** Where `siri` fetches the listener's table (`MYLDER_UPDATES_URL`, `MYLDER_UPDATES_TOKEN`). */
-  readonly listener?: ListenerAddress
-  /** The `HttpClient` the listener's table is fetched through; the real network when left out. */
-  readonly updatesHttp?: Layer.Layer<Http.HttpClient.HttpClient>
-  /** The store; in memory when left out, as it is wherever no Redis URL is set. */
-  readonly store?: Layer.Layer<Store>
-}
-
 /** The tracker with all it needs: the store in memory, the timetable, the source's client. */
 export function trackerLayer(options: TrackerLayerOptions): Layer.Layer<Tracker | Store> {
-  const settings: TrackerSettings = {
-    source: options.source,
-    positionMode: options.positionMode ?? DEFAULT_POSITION_MODE,
-    keyPrefix: keyPrefixOf(options.source),
-  }
-  const http =
-    options.http ??
-    apiLayer({ source: options.source, timetable: options.timetable, key: options.key })
-  const client = Rejseplanen.layer(clientSettings(settings, options.timetable, options.key)).pipe(
-    Layer.provide(http),
-  )
-  const base = Layer.mergeAll(
-    options.store ?? memoryLayer,
-    Layer.succeed(TimetableService, options.timetable),
-    Layer.succeed(TrackerConfig, settings),
-    options.cpu ?? processCpu,
-  )
-  const feed = feedLayer(
-    options.updates ?? { kind: 'off' },
-    options.listener,
-    options.messages,
-  ).pipe(
-    Layer.provide(options.updatesHttp ?? Http.fetchLayer),
-  )
-  return trackerServiceLayer.pipe(
-    Layer.provide(client),
-    Layer.provide(feed),
-    Layer.provideMerge(base),
-  )
+  return trackerLayerOn({
+    ...options,
+    http:
+      options.http ??
+      apiLayer({ source: options.source, timetable: options.timetable, key: options.key }),
+  })
 }
 
 /**
@@ -192,18 +124,14 @@ export const trackerRuntime: () => Promise<ManagedRuntime.ManagedRuntime<Tracker
     ),
   )
 
-/** Runs one use of the tracker, as a plain promise. */
-export type RunTracker = <A>(use: (tracker: TrackerShape) => Effect.Effect<A>) => Promise<A>
-
-/** Runs one use of the tracker on the runtime `built` gives, once it is built. */
-export const runOn =
-  (built: () => Promise<ManagedRuntime.ManagedRuntime<Tracker | Store, never>>): RunTracker =>
-  async (use) =>
-    (await built()).runPromise(
-      Effect.gen(function* () {
-        return yield* use(yield* Tracker)
-      }),
-    )
+export {
+  DEFAULT_POSITION_MODE,
+  keyPrefixOf,
+  runOn,
+  trackerLayerOn,
+  type RunTracker,
+  type TrackerLayerOptions,
+}
 
 /** Runs one use of the tracker on this instance's runtime, as a plain promise. */
 export const runTracker: RunTracker = runOn(trackerRuntime)

@@ -15,16 +15,18 @@ const lines = [
 ]
 
 /** The lines gzipped, delivered a few bytes at a time, so a line spans several chunks. */
-const gzipped = (text: string, chunk = 7) => () => {
-  const bytes = new Uint8Array(gzipSync(text))
-  let at = 0
-  return new ReadableStream<Uint8Array<ArrayBuffer>>({
-    pull(controller) {
-      if (at >= bytes.length) return controller.close()
-      controller.enqueue(bytes.slice(at, (at += chunk)))
-    },
-  })
-}
+const gzipped =
+  (text: string, chunk = 7) =>
+  () => {
+    const bytes = new Uint8Array(gzipSync(text))
+    let at = 0
+    return new ReadableStream<Uint8Array<ArrayBuffer>>({
+      pull(controller) {
+        if (at >= bytes.length) return controller.close()
+        controller.enqueue(bytes.slice(at, (at += chunk)))
+      },
+    })
+  }
 
 describe('a replay of gzipped messages', () => {
   it('gives the messages received by each moment that no earlier call gave, in order', async () => {
