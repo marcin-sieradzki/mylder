@@ -1,0 +1,16 @@
+fetched main 1793434122396 branch 1793434172642 diff ms 50246
+trips main 570 branch 576 only main 11 only branch 17
+state differs 12 ['bus.4A.d595d8c954.20261031.0908', 'bus.7A.86bba27819.20261031.0902', 'bus.133.00dca6df06.20261031.0908', 'bus.147.e3ecbe1b38.20261031.0909', 'bus.156.bcce260eba.20261031.0908']
+position diff m: median 353.8 p95 1377.7 max 2112.1
+main states Counter({'estimated': 382, 'timetable-only': 188})
+branch states Counter({'estimated': 385, 'timetable-only': 191})
+cancelled main 0 branch 0
+--- main next snapshot vs branch snapshot nearest in recording time
+branch fetched diff ms -10510
+ trips main 576 branch 576 common 576
+ state differs 2  delay differs 44
+ main {'timetable-only': 189, 'estimated': 387} branch {'timetable-only': 191, 'estimated': 385}
+branch-next fetched diff ms -10510
+ trips main 576 branch-next 576 common 576
+ state differs 2  delay differs 44
+ main {'timetable-only': 189, 'estimated': 387} branch-next {'timetable-only': 191, 'estimated': 385}

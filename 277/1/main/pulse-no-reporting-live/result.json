@@ -1,0 +1,9 @@
+{
+  "journey": "pulse-no-reporting-live",
+  "pass": false,
+  "error": "expect(locator).toHaveCount(expected) failed\n\nLocator:  getByRole('dialog', { name: 'Overview' }).getByRole('region', { name: /Reporting live/ })\nExpected: 0\nReceived: 1\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" getByRole('dialog', { name: 'Overview' }).getByRole('region', { name: /Reporting live/ }) with timeout 5000ms\n  - waiting for getByRole('dialog', { name: 'Overview' }).getByRole('region', { name: /Reporting live/ })\n    13 × locator resolved to 1 element\n       - unexpected value \"1\"\n",
+  "steps": [
+    "01-city-pulse: city pulse (http://localhost:4201/en)",
+    "02-failure: failure (http://localhost:4201/en)"
+  ]
+}

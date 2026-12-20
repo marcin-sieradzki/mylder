@@ -1,0 +1,9 @@
+{
+  "journey": "pulse-no-reporting-live",
+  "pass": true,
+  "steps": [
+    "01-city-pulse: city pulse (http://localhost:4202/en)",
+    "02-how-sure-are-we: how sure are we (http://localhost:4202/en)",
+    "03-city-pulse-in-danish: city pulse in Danish (http://localhost:4202/da)"
+  ]
+}

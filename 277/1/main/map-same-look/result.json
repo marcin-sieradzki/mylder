@@ -1,0 +1,9 @@
+{
+  "journey": "map-same-look",
+  "pass": true,
+  "steps": [
+    "01-city-at-zoom-13: city at zoom 13 (http://localhost:4201/en?map=13.00/55.67600/12.56800)",
+    "02-centre-at-zoom-15-paused: centre at zoom 15 paused (http://localhost:4201/en?map=15.00/55.67600/12.56800)",
+    "03-estimated-bus-card: estimated bus card (http://localhost:4201/en?map=15.00/55.71098/12.57759)"
+  ]
+}

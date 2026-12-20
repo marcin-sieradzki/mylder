@@ -1,0 +1,10 @@
+{
+  "journey": "reg-overview",
+  "pass": true,
+  "steps": [
+    "01-city-pulse-with-delays: city pulse with delays (http://localhost:4202/en)",
+    "02-vehicles-list: vehicles list (http://localhost:4202/en?tab=vehicles)",
+    "03-search-5c: search 5C (http://localhost:4202/en?tab=vehicles)",
+    "04-search-zzz: search zzz (http://localhost:4202/en?tab=vehicles)"
+  ]
+}

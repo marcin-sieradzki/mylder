@@ -1,0 +1,10 @@
+{
+  "journey": "about-three-states",
+  "pass": false,
+  "error": "expect(received).toEqual(expected) // deep equality\n\n- Expected  - 0\n+ Received  + 2\n\n  Array [\n+   \"Live\",\n+   \"Ageing\",\n    \"Estimated\",\n    \"Timetable\",\n    \"No\",\n  ]",
+  "steps": [
+    "01-map-loaded: map loaded (http://localhost:4201/en)",
+    "02-about-open: about open (http://localhost:4201/en)",
+    "03-failure: failure (http://localhost:4201/en)"
+  ]
+}

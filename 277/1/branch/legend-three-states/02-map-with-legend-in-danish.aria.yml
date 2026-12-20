@@ -1,0 +1,113 @@
+- main:
+  - heading "Mylder" [level=1]
+  - region "Kort over Københavns trafik, ud fra køreplaner og forsinkelser"
+- banner:
+  - link "Mylder":
+    - /url: /da
+  - time: Opdateret 09:02:12
+  - group "Filtre":
+    - button "Bus 351" [pressed]
+    - button "Metro 37" [pressed]
+    - button "S-tog 27" [pressed]
+    - button "Tog 66" [pressed]
+    - button "Letbane 21" [pressed]
+    - button "Fly 8" [pressed]
+  - navigation "Sprog":
+    - link "English":
+      - /url: /en
+  - button "Om Mylder"
+  - button "Mest forsinket nu 144 24 min forsinket ved Porsager (Herstedvestervej)"
+  - text: 144 mod Vallensbæk St., mellem Porsager (Herstedvestervej) og Hvidager (Herstedvestervej)
+- status: "Fly: optagne data fra adsb.lol."
+- list "Datatilstande":
+  - listitem: Beregnet
+  - listitem: Kun køreplan
+  - listitem: Intet signal
+  - listitem: Fly
+- text: Målestok 1 km
+- toolbar "Kortknapper":
+  - button "Zoom ind"
+  - button "Zoom ud"
+  - separator
+  - button "Centrér kortet"
+  - separator
+  - button "3D-visning"
+  - button "Drej mod nord"
+  - separator
+  - button "Pause"
+- text: "Trafikdata:"
+- link "Rejseplanen":
+  - /url: https://www.rejseplanen.dk/
+- text: (
+- link "CC BY 4.0":
+  - /url: https://creativecommons.org/licenses/by/4.0/
+- text: ") · Forsinkelser: Rejsekort & Rejseplan A/S · Fly:"
+- link "© adsb.lol-bidragydere":
+  - /url: https://adsb.lol/
+- text: under
+- link "ODbL":
+  - /url: https://opendatacommons.org/licenses/odbl/
+- text: ·
+- link "© OpenStreetMap-bidragydere":
+  - /url: https://www.openstreetmap.org/copyright
+- text: ·
+- link "© OpenMapTiles":
+  - /url: https://openmaptiles.org/
+- text: ·
+- link "OpenFreeMap":
+  - /url: https://openfreemap.org/
+- dialog "Overblik":
+  - heading "Overblik" [level=2]
+  - button "Luk"
+  - tablist "Overblik":
+    - tab "Byens puls" [selected]
+    - tab "Køretøjer 559"
+    - tab "Driftsforstyrrelser"
+  - tabpanel "Byens puls":
+    - group "I bevægelse":
+      - text: I bevægelse 502
+      - paragraph: af 559 i drift
+    - group "Gennemsnitlig forsinkelse":
+      - text: Gennemsnitlig forsinkelse +1,0
+      - paragraph: min, køretøjer med kendt forsinkelse, Metro udeladt
+    - paragraph:
+      - text: Køreplan ·
+      - time: placeret 09:02:12
+    - list "På kortet nu":
+      - listitem: Beregnet 316
+      - listitem: Kun køreplan 243
+      - listitem: Intet signal 0
+    - region "I bevægelse, efter transportform":
+      - heading "I bevægelse, efter transportform" [level=3]
+      - term: Bus
+      - definition: "351"
+      - term: Metro
+      - definition: "37"
+      - term: S-tog
+      - definition: "27"
+      - term: Tog
+      - definition: "66"
+      - term: Letbane
+      - definition: "21"
+    - region "Med forsinkelser, efter transportform":
+      - heading "Med forsinkelser, efter transportform" [level=3]
+      - meter "Bus": Bus x
+      - paragraph: 285/391 · Movia
+      - meter "Metro": Metro x
+      - paragraph: Ingen realtid fra Metroen; placeret efter køreplanen
+      - meter "S-tog": S-tog x
+      - paragraph: 14/29 · DSB
+      - meter "Tog": Tog x
+      - paragraph: 17/71 · DSB
+      - meter "Letbane": Letbane x
+      - paragraph: Rejseplanen sender ingen forsinkelser for denne transportform; placeret efter køreplanen
+    - status:
+      - paragraph: Indlæser
+    - region "Hvor sikre er vi?":
+      - heading "Hvor sikre er vi?" [level=3]
+      - list "Hvor sikre er vi?":
+        - listitem: Beregnet 316 Regnet ud fra passerede stop og køreplanen; ikke GPS.
+        - listitem: Kun køreplan 243 Ingen livepositioner endnu; placeret efter køreplanen.
+        - listitem: Intet signal 0 Havde realtid, mangler i 5 min; kører videre efter køreplanen og sin seneste forsinkelse.
+- alert
+- region "Notifikationer"

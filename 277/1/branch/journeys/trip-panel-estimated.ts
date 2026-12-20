@@ -1,0 +1,35 @@
+import type { Journey } from '../../../.claude/skills/verify-mylder/scripts/drive.ts'
+
+// Pass rule: open an Estimated bus from the Vehicles list → its panel reads Estimated, with Delay and
+// Next stop and no Last seen; the list's rows read only Estimated or Timetable only.
+export default async ({ page, step, expect }: Journey) => {
+  await page.goto('/en')
+  await expect(page.getByRole('banner').getByText(/^Updated \d\d:\d\d:\d\d$/)).toBeVisible({ timeout: 60_000 })
+  const sheet = page.getByRole('dialog', { name: 'Overview' })
+  await sheet.getByRole('tab', { name: /^Vehicles/ }).click()
+  await expect(page).toHaveURL(/tab=vehicles/)
+  const table = sheet.getByRole('table', { name: 'Vehicles' })
+  await expect(table).toBeVisible()
+  await step('vehicles list')
+  const tableText = await table.innerText()
+  expect(tableText).not.toMatch(/\bLive\b|\bAgeing\b/)
+  await sheet.getByLabel('Search lines and destinations').fill('5C')
+  await step('searched 5C')
+  const row = table.getByRole('row').filter({ hasText: 'Estimated' }).first()
+  await expect(row).toBeVisible()
+  await row.getByRole('link').first().click()
+  await expect(page).toHaveURL(/trip=/)
+  const panel = page.getByRole('dialog', { name: / to / })
+  await expect(panel).toBeVisible()
+  await step('trip panel')
+  const text = await panel.innerText()
+  console.log('PANEL:\n' + text)
+  expect(text).toMatch(/Estimated/)
+  expect(text).toMatch(/Delay/)
+  expect(text).toMatch(/Next stop/)
+  expect(text).not.toMatch(/Last seen/)
+  expect(text).not.toMatch(/\bLive\b|\bAgeing\b/)
+  await page.keyboard.press('Escape')
+  await expect(page).not.toHaveURL(/trip=/)
+  await step('closed')
+}

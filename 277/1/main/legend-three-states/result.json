@@ -1,0 +1,9 @@
+{
+  "journey": "legend-three-states",
+  "pass": false,
+  "error": "expect(locator).toHaveText(expected) failed\n\nLocator: getByRole('list', { name: 'Data states' }).getByRole('listitem')\nTimeout: 5000ms\n- Expected  - 4\n+ Received  + 6\n\n  Array [\n-   /^Estimated/,\n-   /^Timetable only/,\n-   /^No signal/,\n-   /^Planes/,\n+   \"Live\",\n+   \"Ageing\",\n+   \"Estimated\",\n+   \"Timetable only\",\n+   \"No signal\",\n+   \"Planes\",\n  ]\n\nCall log:\n  - Expect \"toHaveText\" getByRole('list', { name: 'Data states' }).getByRole('listitem') with timeout 5000ms\n  - waiting for getByRole('list', { name: 'Data states' }).getByRole('listitem')\n    13 × locator resolved to 6 elements\n",
+  "steps": [
+    "01-map-with-legend: map with legend (http://localhost:4201/en)",
+    "02-failure: failure (http://localhost:4201/en)"
+  ]
+}
