@@ -3,8 +3,8 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { timetableLoader } from './timetable.ts'
 
-// The browser's side of the timetable routes, answered from the weekday recording's files as the
-// routes would serve them under `MYLDER_SOURCE=recording:weekday`.
+// The browser's side of the timetable routes, answered from the timetable source's saved files as
+// the routes would serve them under `MYLDER_TIMETABLE_FROM=timetable-source`.
 const VERSION = '2026-06-02-4f2b8119'
 const dir = join(process.cwd(), 'recordings', 'timetable-source', 'timetable')
 const read = (name: string): unknown => JSON.parse(readFileSync(join(dir, name), 'utf8'))
@@ -71,7 +71,7 @@ describe('the timetable loader', () => {
       loader.dayProfiles(VERSION),
     ])
     expect(again).toBe(profiles)
-    // The weekday recording's Tuesday: 14 trips underway at 07:30, the morning's most.
+    // The saved Tuesday: 14 trips underway at 07:30, the morning's most.
     expect(profiles.day('2026-06-16')?.[30]).toBe(14)
     expect(requests).toEqual([`/api/timetable/${VERSION}/dayProfiles`])
   })

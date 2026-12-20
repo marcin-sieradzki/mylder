@@ -7,7 +7,7 @@ import { snapshotStore, useLiveSnapshot, useSnapshot, type SnapshotStore } from 
 
 const saved = (name: string): Snapshot =>
   JSON.parse(
-    readFileSync(join(process.cwd(), 'recordings', 'weekday', 'snapshots', name), 'utf8'),
+    readFileSync(join(process.cwd(), 'recordings', 'timetable-source', 'snapshots', name), 'utf8'),
   ) as Snapshot
 
 function Trips({ store }: { store: SnapshotStore }) {

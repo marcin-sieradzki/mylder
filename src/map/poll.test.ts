@@ -7,7 +7,7 @@ import { aircraftRoute } from './aircraft.ts'
 import { liveStore, snapshotStore } from './live.ts'
 import { pagePoll, snapshotPoller, snapshotRoute, type PollerDeps, type PollRoute } from './poll.ts'
 
-// The browser's poll (docs/live-data.md, "Polling") against the weekday recording's saved
+// The browser's poll (docs/live-data.md, "Polling") against the timetable source's saved
 // snapshots, on fake timers. Only what is outside Mylder is faked: the network, the timers, the
 // clock, the page's visibility and the jitter's random draw.
 const saved = (minute: number): Snapshot =>
@@ -16,7 +16,7 @@ const saved = (minute: number): Snapshot =>
       join(
         process.cwd(),
         'recordings',
-        'weekday',
+        'timetable-source',
         'snapshots',
         `${String(minute).padStart(4, '0')}.json`,
       ),

@@ -5,13 +5,13 @@ import type { StopArrivals, StopDepartures } from '../tracker/index.ts'
 import { panelAnswers, stopArrivals, type PanelDeps } from './panels.ts'
 import { addressView } from './view.ts'
 
-// The open panel's answer against the weekday recording's saved stop answers, on fake timers.
+// The open panel's answer against the timetable source's saved stop answers, on fake timers.
 // Only what is outside Mylder is faked: the network, the timers, the server's clock and the
 // jitter's random draw.
 const saved = (stop: string): StopDepartures =>
   JSON.parse(
     readFileSync(
-      join(process.cwd(), 'recordings', 'weekday', 'answers', 'stops', `${stop}.json`),
+      join(process.cwd(), 'recordings', 'timetable-source', 'answers', 'stops', `${stop}.json`),
       'utf8',
     ),
   ) as StopDepartures
@@ -22,7 +22,7 @@ const HILLEROD = saved('8600683')
 /** Nørreport St.'s arrivals, saved with the recording beside its departures. */
 const NORREPORT_ARRIVALS = JSON.parse(
   readFileSync(
-    join(process.cwd(), 'recordings', 'weekday', 'answers', 'arrivals', '27532.json'),
+    join(process.cwd(), 'recordings', 'timetable-source', 'answers', 'arrivals', '27532.json'),
     'utf8',
   ),
 ) as StopArrivals

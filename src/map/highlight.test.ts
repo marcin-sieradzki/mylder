@@ -17,8 +17,8 @@ import {
 
 // The map's highlight (docs/screens.md, "The highlight chip"): what is highlighted, from Show
 // whole line or a disruption's Show on map, where the camera fits it, and the store the canvas
-// and the chip read. On the weekday recording's own timetable.
-const recording = join(process.cwd(), 'recordings', 'weekday')
+// and the chip read. On the timetable source's saved timetable.
+const recording = join(process.cwd(), 'recordings', 'timetable-source')
 const read = (path: string): unknown => JSON.parse(readFileSync(join(recording, path), 'utf8'))
 const manifest = read('timetable/manifest.json') as { files: Record<string, string> }
 const network = readNetwork({
@@ -78,8 +78,18 @@ describe("a trip's whole line", () => {
   })
 })
 
-/** The weekday recording's messages, as the disruption route served them. */
-const [busDiversion, signalFault] = (read('answers/disruptions/0001.json') as Disruptions).messages
+/**
+ * The weekday recording's disruption messages, as the disruption route served them: Rejseplanen's
+ * himsearch messages, which only that recording has.
+ */
+const [busDiversion, signalFault] = (
+  JSON.parse(
+    readFileSync(
+      join(process.cwd(), 'recordings', 'weekday', 'answers', 'disruptions', '0001.json'),
+      'utf8',
+    ),
+  ) as Disruptions
+).messages
 const SEVERITY = 'perron-color-transit-severity-notice'
 
 describe("a disruption's stretch and stops", () => {
