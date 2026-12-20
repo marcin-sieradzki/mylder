@@ -17,12 +17,12 @@ import { Providers } from './Providers'
 // recordings. The server's clock is set through the offset the poll would have read from the
 // answer's date header, so each notice is seen at a chosen moment of the recording.
 
-const saved = (name: string, recording = 'timetable-source'): Snapshot =>
+const saved = (name: string, recording = 'weekday'): Snapshot =>
   JSON.parse(
     readFileSync(join(process.cwd(), 'recordings', recording, 'snapshots', name), 'utf8'),
   ) as Snapshot
 
-/** The timetable routes as the server answers them on the weekday recording. */
+/** The timetable routes as the server answers them on the timetable source's saved run. */
 const timetableRoutes = async (input: RequestInfo | URL): Promise<Response> => {
   const folder = join(process.cwd(), 'recordings', 'timetable-source', 'timetable')
   const manifest = JSON.parse(readFileSync(join(folder, 'manifest.json'), 'utf8')) as {
@@ -63,8 +63,11 @@ const notices = () =>
 
 const updatedLine = () => within(screen.getByRole('banner')).getByText(/^(Updated|Opdateret) /)
 
-/** The weekday's fourth minute, fetched at 07:23:00 in Copenhagen, as the live tracker serves it. */
-const live = (): Snapshot => ({ ...saved('0004.json'), source: { kind: 'rejseplanen' } })
+/** The timetable source's fourth minute, fetched at 07:23:00 in Copenhagen, as production serves it. */
+const live = (): Snapshot => saved('0004.json', 'timetable-source')
+
+/** The weekday's fourth minute, fetched at 07:23:00, as a tracker on Rejseplanen serves it. */
+const reported = (): Snapshot => ({ ...saved('0004.json'), source: { kind: 'rejseplanen' } })
 
 beforeEach(() => {
   window.history.replaceState(null, '', '/en')
@@ -160,7 +163,7 @@ describe('the source banner', () => {
   })
 
   it('says recorded planes are recorded when the transit is Rejseplanen’s, and live ones nothing', () => {
-    land(live())
+    land(reported())
     act(() => liveAircraft.update({ snapshot: aircraft('recording') }))
     renderScreen('en')
     expect(notices()).toEqual(['Planes: recorded adsb.lol data.'])
@@ -169,7 +172,7 @@ describe('the source banner', () => {
   })
 
   it('is not there when the data is Rejseplanen’s', () => {
-    land(live())
+    land(reported())
     renderScreen('en')
     expect(notices()).toEqual([])
   })
@@ -288,13 +291,13 @@ describe('the Disconnected notice', () => {
     expect(notices()).toEqual([
       'Ingen forbindelse siden 07:24. Køretøjerne bevæger sig på de seneste data fra 07:23:00.',
     ])
-    land({ ...saved('0005.json'), source: { kind: 'rejseplanen' } }, '2026-06-16T05:24:31Z')
+    land(saved('0005.json', 'timetable-source'), '2026-06-16T05:24:31Z')
     expect(notices()).toEqual([])
     expect(updatedLine()).toHaveTextContent('Opdateret 07:24:00')
   })
 
   it('names the last answer’s time, as the Updated line does, not the last snapshot’s', () => {
-    land(live())
+    land(reported())
     renderScreen('en')
     // The next runs failed, so the snapshot of 07:25:00 carries the answer of 07:23:00 on.
     land(failing(), '2026-06-16T05:25:31Z')
@@ -329,7 +332,7 @@ const failing = (
 
 describe('the Paused notice', () => {
   it('says at once when the month is spent, naming the day live data resumes', () => {
-    land(live())
+    land(reported())
     renderScreen('en')
     // The month's calls ran out at the next run: Rejseplanen's quota error.
     land({ ...saved('0002.json', 'spent'), source: { kind: 'rejseplanen' } })
@@ -348,7 +351,7 @@ describe('the Paused notice', () => {
 
   it('names the time Rejseplanen stopped answering, once that is past the Live limit', () => {
     // Alternating modes report every other minute: the Live limit is 4 min, so 07:27:00.
-    land(live())
+    land(reported())
     renderScreen('en')
     land(failing(), '2026-06-16T05:26:59Z')
     expect(notices()).toEqual([])
@@ -374,7 +377,7 @@ describe('the Paused notice', () => {
   })
 
   it('says it in Danish, and lifts on the first good answer', () => {
-    land(live())
+    land(reported())
     renderScreen('da')
     land(failing(), '2026-06-16T05:28:10Z')
     expect(notices()).toEqual(['Rejseplanen har ikke svaret siden 07:23.'])
@@ -415,7 +418,7 @@ describe('the budget line', () => {
 })
 
 describe('the timetable notice', () => {
-  /** The weekday's fourth minute, with `daysLeft` of service left in its timetable. */
+  /** The timetable source's fourth minute, with `daysLeft` of service left in its timetable. */
   const runningOut = (daysLeft: number): Snapshot => {
     const snapshot = live()
     const { timetable } = snapshot.status
@@ -458,7 +461,7 @@ describe('the timetable notice', () => {
 
 describe('Disconnected and Paused together', () => {
   it('shows Disconnected, with the last snapshot’s Paused notice kept beneath it', () => {
-    land(live())
+    land(reported())
     land({ ...saved('0002.json', 'spent'), source: { kind: 'rejseplanen' } })
     renderScreen('en')
     failingFrom('2026-06-16T05:23:04Z')

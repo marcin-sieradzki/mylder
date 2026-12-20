@@ -19,10 +19,7 @@ const MINUTE = 60_000
 
 /** The weekday recording's first minute: 07:20 in Copenhagen on Tuesday 16 June 2026. */
 const snapshot = JSON.parse(
-  readFileSync(
-    join(process.cwd(), 'recordings', 'timetable-source', 'snapshots', '0001.json'),
-    'utf8',
-  ),
+  readFileSync(join(process.cwd(), 'recordings', 'weekday', 'snapshots', '0001.json'), 'utf8'),
 ) as Snapshot
 const NOW = snapshot.fetched
 
@@ -33,7 +30,7 @@ const savedSnapshot = (name: string, recording: string): Snapshot =>
   ) as Snapshot
 
 /** A saved answer of the disruption route, from a recording's minute. */
-const savedList = (name: string, recording = 'timetable-source'): Disruptions =>
+const savedList = (name: string, recording = 'weekday'): Disruptions =>
   JSON.parse(
     readFileSync(
       join(process.cwd(), 'recordings', recording, 'answers', 'disruptions', name),
