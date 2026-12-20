@@ -1,6 +1,6 @@
 # SIRI-ET recording
 
-56 minutes of Rejseplanen's SIRI-ET from Dataudveksleren, the four datasets that cover Copenhagen, cut to the journeys that call inside a box round the transit box. For the SIRI-ET reader's tests and the verifier (#212).
+56 minutes of Rejseplanen's SIRI-ET from Dataudveksleren, the four datasets that cover Copenhagen, cut to the journeys that call inside a box round the transit box. For the SIRI-ET reader's tests, the verifier (#212) and the GitHub Pages demo, which fetches its timetable and messages from beside its worker (`src/demo/README.md`).
 
 ## How it was recorded
 

@@ -7,6 +7,7 @@ import { gunzipSync } from 'node:zlib'
 import type { Box } from '../timetable/format.ts'
 import { boxOf, stopsFileOf } from './box.ts'
 import type { ReaderBox, SiriEtMessage } from './reader.ts'
+import { messageOf } from './replay.ts'
 
 /** A recording's messages, in the order they were received. */
 export async function readSiriEtMessages(file: string): Promise<SiriEtMessage[]> {
@@ -14,7 +15,7 @@ export async function readSiriEtMessages(file: string): Promise<SiriEtMessage[]>
   return text
     .split('\n')
     .filter((line) => line.length > 0)
-    .map(message)
+    .map(messageOf)
 }
 
 /**
@@ -31,7 +32,7 @@ export async function siriEtReplay(file: string): Promise<(now: number) => SiriE
       const end = bytes.indexOf(10, from)
       const line = bytes.toString('utf8', from, end < 0 ? bytes.length : end)
       from = end < 0 ? bytes.length : end + 1
-      if (line.length > 0) return message(line)
+      if (line.length > 0) return messageOf(line)
     }
     return undefined
   }
@@ -42,12 +43,6 @@ export async function siriEtReplay(file: string): Promise<(now: number) => SiriE
     }
     return due
   }
-}
-
-/** One line of a recording as its message. */
-function message(line: string): SiriEtMessage {
-  const { dataset, receivedAt, body } = JSON.parse(line) as Record<string, string>
-  return { dataset, receivedAt: Date.parse(receivedAt), body }
 }
 
 /**

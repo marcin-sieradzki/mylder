@@ -14,7 +14,7 @@ Until the Rejseplanen key arrives, production runs on the timetable source, `MYL
 
 Every trip on the map, Waiting or underway, is Timetable only, placed by its planned times along its pattern's path ([`data-states.md`](data-states.md), "Where a trip is drawn"), as the Metro is on every source. The snapshot names its source `timetable`, its position mode is none whatever `MYLDER_POSITION_MODE` says, the API health stays `ok`, the budget `normal` with no call counted, last seen by mode empty and disruptions null. The run's log line reports no calls, the trips per mode and per state and the timetable's age. The source's store keys are its own, so switching to `rejseplanen` starts from a clean history and a zero call counter. What each screen says on it is in [`screens.md`](screens.md).
 
-Going live stays one environment change: the key in `REJSEPLANEN_KEY` and `MYLDER_SOURCE=rejseplanen` in Production ("First day with the key", below). The simulated Rejseplanen stays for development, the recordings and the GitHub Pages demo, chosen by name with `MYLDER_SOURCE=simulated`.
+Going live stays one environment change: the key in `REJSEPLANEN_KEY` and `MYLDER_SOURCE=rejseplanen` in Production ("First day with the key", below). The simulated Rejseplanen stays for development and the recordings, chosen by name with `MYLDER_SOURCE=simulated`; the GitHub Pages demo runs on the timetable source with the SIRI-ET recording's messages ([ADR 0020](adr/0020-mylder-drops-the-rejseplanen-api.md), `src/demo/README.md`).
 
 ## SIRI-ET: delays and cancellations before the key
 
