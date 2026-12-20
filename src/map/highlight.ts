@@ -1,8 +1,8 @@
 // The map's highlight (docs/screens.md, "The highlight chip"): one thing in focus at a time, a
 // trip's whole line from Show whole line in vehicle detail. Whoever raises it says what to draw
 // and what the chip calls it; the canvas draws it over the dimmed lines and fits the camera to it
-// (BaseMap.tsx), and the highlight chip reads it, so neither knows who raised it. It lasts until it is cleared or another takes its place, through a
-// panel closing, but not through a reload.
+// (BaseMap.tsx), and the highlight chip reads it, so neither knows who raised it. It lasts until
+// it is cleared or another takes its place, through a panel closing, but not through a reload.
 import 'client-only'
 import { useSyncExternalStore } from 'react'
 import type { LatLon } from '../domain/trip-motion.ts'

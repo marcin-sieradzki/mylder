@@ -2,8 +2,9 @@
 // whether it asks Rejseplanen, whether it has positions, and the words that name and credit it, as
 // keys into the dictionary. The domain's rules, the screens and the tracker's run read this
 // description, never the kind itself: only src/tracker/source.ts tells its sources apart, to build
-// each one. A new source changes this one place. Beside it, `NOT_IN_SIRI_ET`: the modes SIRI-ET's delays never reach, whatever the source,
-// which the tracker's join leaves alone and City pulse's shares with an update read as "—".
+// each one. A new source changes this one place. Beside it, `NOT_IN_SIRI_ET`: the modes SIRI-ET's
+// delays never reach, whatever the source, which the tracker's join leaves alone and City pulse's
+// shares with an update read as "—".
 
 /** Every source the snapshot can name. */
 export const SOURCE_KINDS = ['timetable', 'simulated', 'recording', 'rejseplanen'] as const
