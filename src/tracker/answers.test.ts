@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { stopDeparturesFrom, tripDetailFrom, type SnapshotDelays } from './answers'
+import {
+  stopArrivalsFrom,
+  stopDeparturesFrom,
+  tripDetailFrom,
+  type SnapshotDelays,
+} from './answers'
 import type { SnapshotTrip } from './snapshot'
 import { fixtureTimetable, startingAtMidnight } from './testing'
 
@@ -175,6 +180,15 @@ describe('a stop’s departures', () => {
   it('marks a departure cancelled when its trip skips this call', () => {
     const skips = snapshot([{ key: late.key, state: 'estimated', cancelledCalls: [ahead] }])
     const rows = stopDeparturesFrom(timetable, skips, stop.id)!.departures
+    expect(rows.find((each) => each.trip === late.key)?.cancelled).toBe(true)
+    expect(rows.filter((each) => each.trip !== late.key).every((each) => !each.cancelled)).toBe(
+      true,
+    )
+  })
+
+  it('keeps an arrival its trip skips, marked cancelled', () => {
+    const skips = snapshot([{ key: late.key, state: 'estimated', cancelledCalls: [ahead] }])
+    const rows = stopArrivalsFrom(timetable, skips, stop.id)!.arrivals
     expect(rows.find((each) => each.trip === late.key)?.cancelled).toBe(true)
     expect(rows.filter((each) => each.trip !== late.key).every((each) => !each.cancelled)).toBe(
       true,

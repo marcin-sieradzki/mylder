@@ -26,7 +26,7 @@ import {
 } from '../domain/trip-motion.ts'
 import { clockMoment } from '../timetable/time.ts'
 import type { PlannedTrip } from '../timetable/trips.ts'
-import { joinJourney, type Corrections } from './join.ts'
+import { joinJourney } from './join.ts'
 import type { PositionJourney, Stop } from './rejseplanen/answers.ts'
 import type { SnapshotTrip } from './snapshot.ts'
 import type { Timetable } from './timetable.ts'
@@ -72,8 +72,6 @@ export interface TripHistory {
   readonly cancelledCalls?: readonly number[]
   /** Rejseplanen's journey, `ZI@DA`. */
   readonly journey?: string
-  /** The journey's whole reference, which an opened trip's `journeyDetail` call asks with. */
-  readonly ref?: string
 }
 
 /** Each trip's history, by trip key. */
@@ -84,8 +82,6 @@ export interface BuildInput {
   readonly now: number
   readonly answer?: PositionAnswer
   readonly history?: History
-  /** The join's corrections, from the `journeyDetail` calls opened trips made. */
-  readonly corrections?: Corrections
   /** By trip key, the updates SIRI-ET's table gives the trips it joins (./updates.ts). */
   readonly updates?: ReadonlyMap<string, TripUpdate>
   readonly context: Omit<DataStateContext, 'now' | 'fetched'> & { readonly health: ApiHealth }
@@ -168,21 +164,6 @@ function positionToDraw(
 }
 
 /**
- * The history with each corrected journey's entry under the trip the correction names: what an
- * earlier run saw of a journey was that trip's, whatever the first guess was.
- */
-function correctedHistory(history: History, corrections: Corrections): History {
-  const moved = Object.entries(history).filter(
-    ([key, entry]) => entry.journey !== undefined && (corrections[entry.journey] ?? key) !== key,
-  )
-  if (moved.length === 0) return history
-  const corrected: Record<string, TripHistory> = { ...history }
-  for (const [key] of moved) delete corrected[key]
-  for (const [, entry] of moved) corrected[corrections[entry.journey!]] ??= entry
-  return corrected
-}
-
-/**
  * The snapshot's trips: every trip the timetable puts on the map at the moment, and every
  * journey of the answer joined to its trip, with what earlier runs saw of them. A trip the
  * answer leaves out keeps its history and ages by the clock; a journey no trip fits is counted,
@@ -192,20 +173,16 @@ export function buildTrips({
   timetable,
   now,
   answer,
-  history: stored = {},
-  corrections = {},
+  history = {},
   updates = new Map(),
   context,
 }: BuildInput): Built {
-  const history = correctedHistory(stored, corrections)
-  const joined = new Map<string, { journey: PositionJourney; id: string; ref: string }>()
+  const joined = new Map<string, { journey: PositionJourney; id: string }>()
   let unmatched = 0
   for (const journey of answer?.journeys ?? []) {
-    const match = joinJourney(timetable, journey, joined, corrections)
-    if (match) {
-      const ref = journey.JourneyDetailRef.ref
-      joined.set(match.trip.key, { journey, id: match.ref.journey, ref })
-    } else unmatched++
+    const match = joinJourney(timetable, journey, joined)
+    if (match) joined.set(match.trip.key, { journey, id: match.ref.journey })
+    else unmatched++
   }
   const ctx: DataStateContext = { ...context, now, fetched: now }
   const { platforms } = timetable.stops
@@ -254,7 +231,6 @@ export function buildTrips({
       }
       const reportedNow = position && answer?.mode === 'REPORT_ONLY'
       const journey = realtime?.id ?? before?.journey
-      const ref = realtime?.ref ?? before?.ref
       const seen = position ?? before?.seen
       const reported = reportedNow ? position : before?.reported
       const updated = update?.received ?? before?.updated
@@ -265,7 +241,6 @@ export function buildTrips({
         ...(delay === undefined ? {} : { delay }),
         ...carried,
         ...(journey ? { journey } : {}),
-        ...(ref ? { ref } : {}),
       }
       const hadRealtime = realtime !== undefined || before !== undefined || update !== undefined
       if (hadRealtime) kept[trip.key] = remembered
