@@ -63,8 +63,6 @@ The free Rejseplanen key allows about one call a minute, so browsers never call 
 - [x] Production and previews on Vercel, live at [mylder.marcinsieradzki.com](https://mylder.marcinsieradzki.com/en)
 - [ ] The tracker's state in a hosted Redis
 
-**Once the API key arrives:** reported positions and disruption messages from the Rejseplanen API, on top of the timetable and SIRI-ET.
-
 **Later:** harbour ships from AIS, car traffic flow, replay of a past rush hour, a full-screen kiosk mode, more cities.
 
 ## Stack
@@ -89,7 +87,7 @@ npm install
 npm run dev
 ```
 
-It runs on the timetable source, as production does until the Rejseplanen key arrives, so no API key is needed: every vehicle is placed where its timetable says it should be, and nothing is invented. To see the simulated Rejseplanen instead, with every data state from Live to No signal, start it with `MYLDER_SOURCE=simulated npm run dev` (or `simulated:<scenario>`, a scenario in `src/tracker/simulation/scenarios.ts`). The interface lives at `/en` and `/da`; `/` sends a visit to the language its browser asks for, English when it asks for neither.
+It runs on the timetable source, as production does, so no API key is needed: every vehicle is placed where its timetable says it should be, and nothing is invented. To see the simulated Rejseplanen instead, with every data state from Live to No signal, start it with `MYLDER_SOURCE=simulated npm run dev` (or `simulated:<scenario>`, a scenario in `src/tracker/simulation/scenarios.ts`). The interface lives at `/en` and `/da`; `/` sends a visit to the language its browser asks for, English when it asks for neither.
 
 Before the first e2e run, install a browser with `npx playwright install chromium`.
 
@@ -131,7 +129,7 @@ Tests sit beside the code they test; Playwright journeys are in `e2e/`, and the 
 
 ## Data
 
-Transit data from [Rejseplanen Labs](https://labs.rejseplanen.dk), used under its non-commercial guidelines. Aircraft from [adsb.lol](https://adsb.lol/)'s contributors under the ODbL, or [adsb.fi](https://adsb.fi/) when adsb.lol doesn't answer. API keys stay on the server and are never committed.
+Mylder runs on two transit sources only, and makes no call to the Rejseplanen API ([ADR 0020](docs/adr/0020-mylder-drops-the-rejseplanen-api.md)): the [Rejseplanen Labs](https://labs.rejseplanen.dk) GTFS timetable, used under CC BY 4.0 and Labs' non-commercial guidelines, and Rejseplanen's SIRI-ET delays and cancellations from Dataudveksleren, the national access point, through one always-on listener ([ADR 0019](docs/adr/0019-siri-et-brings-delays-and-cancellations-through-one-always-on-listener.md)), credited to Rejsekort & Rejseplan A/S with no licence named until Rejseplanen says which applies. Aircraft from [adsb.lol](https://adsb.lol/)'s contributors under the ODbL, or [adsb.fi](https://adsb.fi/) when adsb.lol doesn't answer. Keys and tokens stay on the server and are never committed.
 
 ## About
 
