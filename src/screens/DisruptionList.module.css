@@ -1,4 +1,5 @@
-/* The Disruptions tab: Running normally, the cards active now, Later, then the footer. */
+/* The Disruptions tab: Mylder's own cards, the cancelled trips, the trips skipping stops, then the
+   source line. */
 .list {
   display: flex;
   flex-direction: column;
@@ -14,47 +15,55 @@
   list-style: none;
 }
 
-.cards p {
+.cards p,
+.sentence {
   margin: 0;
 }
 
-.later {
+.section {
   display: flex;
   flex-direction: column;
-  gap: var(--perron-space-200);
+  gap: var(--perron-space-100);
 }
 
-.later h3 {
+.section h3 {
   margin: 0;
 }
 
-/* The full text behind "More", and the modes as tags, under the lead. */
-.more {
-  margin-block: var(--perron-space-100);
-}
-
-.modes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--perron-space-100);
-  margin: var(--perron-space-150) 0 0;
+.rows {
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.footer {
-  display: flex;
-  flex-direction: column;
-  gap: var(--perron-space-050);
+/* A row: the badge, then the destination over what is cancelled, long stop names wrapping rather
+   than pushing the row past the sheet. */
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: first baseline;
+  column-gap: var(--perron-space-200);
+  padding-block: var(--perron-space-200);
+  padding-inline: var(--perron-space-100);
 }
 
-.footer p,
-.loading {
-  margin: 0;
+.row + .row {
+  border-block-start: 1px solid var(--perron-color-border-subtle);
+}
+
+.rowWords {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 .footer {
   padding-block-start: var(--perron-space-300);
   border-block-start: 1px solid var(--perron-color-border-subtle);
   font-variant-numeric: tabular-nums;
+}
+
+.footer p {
+  margin: 0;
 }

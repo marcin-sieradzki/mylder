@@ -58,7 +58,7 @@ export function MapHighlight({ below }: MapHighlightProps) {
 }
 
 const labelOf = (label: HighlightLabel, words: { line: string }) =>
-  label.kind === 'line' ? fill(words.line, { line: label.line }) : label.text
+  fill(words.line, { line: label.line })
 
 /**
  * Where the bottom edge of `element` is, in pixels from its offset parent's top, while `watching`,

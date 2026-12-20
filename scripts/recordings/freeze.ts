@@ -1,8 +1,8 @@
 // Freezes the recordings in `recordings/` from their plans (src/tracker/recording/plans.ts), and
 // with them the saved snapshots screen tests use: `npm run recordings`. Each folder is rewritten
 // whole: its plan's fixture timetable prepared into `timetable/`, `clock.json`, each service's answers
-// in call order, the tracker's snapshot of every minute in `snapshots/`, and in `answers/` its
-// disruption list of every minute and the stop answers the plan saves. Its `aircraft/` folder is
+// in call order, the tracker's snapshot of every minute in `snapshots/`, and in `answers/` the stop
+// answers the plan saves. Its `aircraft/` folder is
 // kept as it is, and the aircraft snapshot of each of its calls saved in `answers/aircraft/`. The
 // timetable source's plans are saved the same way, with no answers, since that source makes no
 // call and they are no recordings to replay; their `clock.json` is the moment
@@ -19,7 +19,6 @@ import {
 } from '../../src/tracker/recording/layer.ts'
 import {
   aircraftFile,
-  disruptionsFile,
   freeze,
   onTimetable,
   replayAircraft,
@@ -60,19 +59,16 @@ async function emptied(name: string, fixture = 'gtfs'): Promise<Timetable> {
   return loadTimetable(join(dir, 'timetable'))
 }
 
-/** Saves what the routes served over a plan: its snapshots, lists and route answers. */
+/** Saves what the routes served over a plan: its snapshots and route answers. */
 async function saveServed(
   plan: Pick<RecordingPlan, 'name' | 'answers'>,
   timetable: Timetable,
-  { snapshots, disruptions }: Served,
+  { snapshots }: Served,
 ): Promise<string> {
   const dir = recordingDir(plan.name)
   const answers = savedAnswers(plan, timetable, snapshots)
   for (const [i, snapshot] of snapshots.entries()) {
     await writeJson(join(dir, 'snapshots', callFile(i)), snapshot)
-  }
-  for (const [i, list] of disruptions.entries()) {
-    await writeJson(join(dir, disruptionsFile(callFile(i))), list)
   }
   for (const [file, answer] of answers) await writeJson(join(dir, file), answer)
   return `${snapshots.length} snapshots` + (answers.size ? `, ${answers.size} route answers` : '')

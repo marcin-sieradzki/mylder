@@ -98,7 +98,6 @@ export function demoRoutes({ read: readFolder, aircraft, beneath = Layer.empty }
     const [api, name, ...rest] = segmentsOf(path) ?? []
     if (api !== 'api') return notFound('route')
     if (name === 'snapshot' && rest.length === 0) return answers.snapshot()
-    if (name === 'disruptions' && rest.length === 0) return answers.disruptions()
     if (name === 'stops' && rest.length === 1) return answers.stop(rest[0])
     if (name === 'stops' && rest.length === 2 && rest[1] === 'arrivals')
       return answers.arrivals(rest[0])

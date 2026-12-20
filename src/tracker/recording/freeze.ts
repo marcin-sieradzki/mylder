@@ -1,6 +1,6 @@
 // Freezing and replaying recordings: the tracker runs over a plan's minutes on the test clock,
 // once against the simulated Rejseplanen with every answer kept, and once against the recorded
-// layer, and both give the same snapshots and disruption lists (docs/testing-seams.md). The stop
+// layer, and both give the same snapshots (docs/testing-seams.md). The stop
 // and trip answers a plan saves for screen tests are worked out from those snapshots. The
 // timetable source's plan runs the same way on that source, which needs nothing to replay. A
 // recording's `aircraft/` folder is recorded from the feed, never frozen: the aircraft snapshots
@@ -21,7 +21,6 @@ import { Aircraft } from '../aircraft/aircraft.ts'
 import { aircraftLayer } from '../aircraft/runtime.ts'
 import type { AircraftSnapshot } from '../aircraft/snapshot.ts'
 import { RECORDED_AIRCRAFT } from '../aircraft/source.ts'
-import type { Disruptions } from '../disruptions.ts'
 import * as Http from '../http.ts'
 import { RECORDED_REJSEPLANEN } from '../rejseplanen/responses.ts'
 import { stoppedCpu } from '../report.ts'
@@ -41,17 +40,12 @@ const MINUTE = 60_000
 /** What the tracker's routes served at each of a plan's minutes. */
 export interface Served {
   readonly snapshots: readonly Snapshot[]
-  /** The disruption list's route answer, after that minute's snapshot. */
-  readonly disruptions: readonly Disruptions[]
 }
 
 /** A frozen recording: each folder's calls in order, and what the routes served each minute. */
 export interface Frozen extends Served {
   readonly calls: Calls
 }
-
-/** Where a minute's disruption list is saved in a recording's folder, for screen tests. */
-export const disruptionsFile = (file: string) => join('answers', 'disruptions', file)
 
 /** Where the aircraft snapshot of each call is saved in a recording's folder, for the screens. */
 export const aircraftFile = (file: string) => join('answers', 'aircraft', file)
@@ -121,8 +115,8 @@ export function savedAnswers(
 const sourceOf = (plan: RecordingPlan): Source => ({ kind: 'recording', folder: plan.name })
 
 /**
- * The tracker's snapshot at the start of each of a plan's minutes, and its disruption list, with
- * the stops whose boards it keeps opened at theirs, on both tabs.
+ * The tracker's snapshot at the start of each of a plan's minutes, with the stops whose boards it
+ * keeps opened at theirs, on both tabs.
  */
 const play = (
   plan: Pick<RecordingPlan, 'start' | 'minutes' | 'boards'>,
@@ -130,18 +124,16 @@ const play = (
   Effect.gen(function* () {
     const tracker = yield* Tracker
     const snapshots: Snapshot[] = []
-    const disruptions: Disruptions[] = []
     for (let minute = 0; minute < plan.minutes; minute++) {
       yield* TestClock.setTime(plan.start + minute * MINUTE)
       snapshots.push(yield* tracker.getSnapshot)
-      disruptions.push(yield* tracker.getDisruptions)
       if (plan.boards?.minute !== minute) continue
       for (const stop of plan.boards.stops) {
         yield* tracker.getStopDepartures(stop)
         yield* tracker.getStopArrivals(stop)
       }
     }
-    return { snapshots, disruptions }
+    return { snapshots }
   }).pipe(
     // Each run's report line is noise here; warnings still show.
     Effect.provideService(References.MinimumLogLevel, 'Warn'),

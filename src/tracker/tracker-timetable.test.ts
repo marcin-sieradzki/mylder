@@ -70,9 +70,10 @@ const expectTimetableOnly = (s: Snapshot) => {
     api: { status: 'ok' },
     budget: { level: 'normal', calls: 0 },
     lastSeen: {},
-    disruptions: null,
     pollInterval: 60,
   })
+  // No disruption message is asked for, so the snapshot carries no summary of any.
+  expect(s).not.toHaveProperty('disruptions')
   expect(s.answerMode).toBeUndefined()
   expect(s.apiTime).toBeUndefined()
   expect(s.status.calls).toEqual([])
@@ -194,7 +195,6 @@ describe('the tracker on the timetable source', () => {
         yield* tracker.getStopDepartures('27532')
         yield* tracker.getStopArrivals('27532')
         yield* tracker.getTripDetail(s.trips[0].key)
-        yield* tracker.getDisruptions
         yield* TestClock.adjust('60 seconds')
       }
       expect(logged.filter(({ level }) => level !== 'Info')).toEqual([])

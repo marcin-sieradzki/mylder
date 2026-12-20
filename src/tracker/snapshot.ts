@@ -95,18 +95,6 @@ export const Budget = Schema.Struct({
   resumes: optional(Schema.String),
 })
 
-/** The disruption list's state; the list itself has its own route. */
-export const DisruptionsSummary = Schema.Struct({
-  /** When the list was last fetched, or null when no fetch has worked yet. */
-  fetched: Schema.NullOr(Schema.Number),
-  /** When it was last asked for, and whether that worked. */
-  checked: Schema.Number,
-  ok: Schema.Boolean,
-  count: Schema.Number,
-  /** Changes whenever the list does, so the browser fetches it again. */
-  version: Schema.String,
-})
-
 export const SnapshotSource = Schema.Struct({
   /** The kinds `SOURCE_DESCRIPTIONS` describes (src/domain/source.ts), every one required. */
   kind: Schema.Literals(SOURCE_KINDS),
@@ -186,8 +174,6 @@ export const Snapshot = Schema.Struct({
    * still running are dropped, so a mode no answer has carried since then is absent.
    */
   lastSeen: Schema.Record(Schema.String, Schema.Number),
-  /** Null until the first `himsearch` (#57). */
-  disruptions: Schema.NullOr(DisruptionsSummary),
   source: SnapshotSource,
   updates: SnapshotUpdates,
   status: Status,

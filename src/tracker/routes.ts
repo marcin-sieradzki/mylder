@@ -42,7 +42,6 @@ export function trackerAnswers(run: RunTracker) {
     stop: (stopId: string) => answer('stop', (tracker) => tracker.getStopDepartures(stopId)),
     arrivals: (stopId: string) => answer('arrivals', (tracker) => tracker.getStopArrivals(stopId)),
     trip: (tripKey: string) => answer('trip', (tracker) => tracker.getTripDetail(tripKey)),
-    disruptions: () => answer('disruptions', (tracker) => tracker.getDisruptions),
   }
 }
 
@@ -55,8 +54,6 @@ export const stopResponse = answers.stop
 export const stopArrivalsResponse = answers.arrivals
 
 export const tripResponse = answers.trip
-
-export const disruptionsResponse = answers.disruptions
 
 /**
  * The source the environment names, read at request time as the tracker's is; one it can't read

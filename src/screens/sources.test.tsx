@@ -5,20 +5,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import da from '../i18n/da.json'
 import en from '../i18n/en.json'
 import type { Lang } from '../i18n/lang'
-import { disruptionListStore } from '../map/disruptions'
 import { liveSnapshot } from '../map/live'
 import type { Snapshot } from '../tracker/index'
 import { aboutDialog } from './about'
 import { AboutDialog } from './AboutDialog'
-import { DisruptionList } from './DisruptionList'
 import { MapLegend } from './MapLegend'
 import { PageNotices } from './PageNotices'
 import { Providers } from './Providers'
 
 // What each screen says of the page's source, in English and Danish, on every saved snapshot the
 // screens are tested with and on a simulated and a live one: the source banner, the legend's note,
-// the About dialog's source, note, credit, realtime and messages, and the Disruptions tab's
-// sentence in place of the messages.
+// and the About dialog's source, note, credit and realtime.
 
 const saved = (recording: string, name: string): Snapshot =>
   JSON.parse(
@@ -33,21 +30,15 @@ const WORDS = {
     about: 'About Mylder',
     source: 'Source',
     realtime: "Rejseplanen's realtime",
-    disruptions: 'Disruptions',
     notConnected: 'Not connected yet',
     legendNote: "Every vehicle is Timetable only for now: live positions aren't connected yet.",
-    noMessages:
-      "Disruption messages come with Rejseplanen's live connection, which isn't connected yet.",
   },
   da: {
     about: 'Om Mylder',
     source: 'Kilde',
     realtime: 'Rejseplanens realtid',
-    disruptions: 'Driftsforstyrrelser',
     notConnected: 'Ikke koblet på endnu',
     legendNote: 'Alle køretøjer er Kun køreplan indtil videre: der er endnu ingen livepositioner.',
-    noMessages:
-      'Driftsmeddelelser kommer med Rejseplanens liveforbindelse, som ikke er koblet på endnu.',
   },
 } satisfies Record<Lang, unknown>
 
@@ -58,10 +49,8 @@ interface Reads {
   readonly source: string
   readonly note: string | undefined
   readonly credit: string
-  /** Whether About's realtime and messages are connected, rather than "not connected yet". */
+  /** Whether About's realtime is connected, rather than "not connected yet". */
   readonly connected: boolean
-  /** Whether Disruptions says the messages come with the live connection, in their place. */
-  readonly noMessages: boolean
 }
 
 const recorded = (name: string): Record<Lang, Reads> => ({
@@ -72,7 +61,6 @@ const recorded = (name: string): Record<Lang, Reads> => ({
     note: 'The vehicles on this page are not real.',
     credit: 'Realtime data and the timetable: Rejseplanen, under CC BY 4.0.',
     connected: true,
-    noMessages: false,
   },
   da: {
     banner: 'Optagne data fra 16. juni 2026.',
@@ -81,7 +69,6 @@ const recorded = (name: string): Record<Lang, Reads> => ({
     note: 'Køretøjerne på denne side er ikke rigtige.',
     credit: 'Realtidsdata og køreplan: Rejseplanen, under CC BY 4.0.',
     connected: true,
-    noMessages: false,
   },
 })
 
@@ -93,7 +80,6 @@ const ON_TIMETABLE: Record<Lang, Reads> = {
     note: "The positions on this page are the timetable's plan, not reports from the vehicles.",
     credit: 'Timetable data: Rejseplanen, under CC BY 4.0.',
     connected: false,
-    noMessages: true,
   },
   da: {
     banner: undefined,
@@ -102,7 +88,6 @@ const ON_TIMETABLE: Record<Lang, Reads> = {
     note: 'Positionerne på denne side er køreplanens plan, ikke meldinger fra køretøjerne.',
     credit: 'Køreplansdata: Rejseplanen, under CC BY 4.0.',
     connected: false,
-    noMessages: true,
   },
 }
 
@@ -162,14 +147,11 @@ describe('what the screens say of the source', () => {
   )('on %s, in %s', (_, lang, snapshot, reads) => {
     const words = WORDS[lang]
     liveSnapshot.update({ snapshot, clockOffset: 0 })
-    // A list that never lands, so the tab shows what it shows before one.
-    const store = disruptionListStore(() => new Promise(() => {}))
     render(
       <Providers lang={lang} dictionary={lang === 'da' ? da : en}>
         <PageNotices />
         <MapLegend />
         <AboutDialog />
-        <DisruptionList store={store} />
       </Providers>,
     )
     const banners = screen
@@ -178,7 +160,6 @@ describe('what the screens say of the source', () => {
       .filter((text) => everyOf(lang, 'banner').includes(text ?? ''))
     expect(banners).toEqual(reads.banner === undefined ? [] : [reads.banner])
     expect(screen.queryAllByText(words.legendNote).length > 0).toBe(reads.legendNote)
-    expect(screen.queryByText(words.noMessages) !== null).toBe(reads.noMessages)
 
     act(() => aboutDialog.open())
     const dialog = screen.getByRole('dialog', { name: words.about })
@@ -188,6 +169,5 @@ describe('what the screens say of the source', () => {
     }
     expect(dialog).toHaveTextContent(reads.credit)
     expect(fact(dialog, words.realtime) === words.notConnected).toBe(!reads.connected)
-    expect(fact(dialog, words.disruptions) === words.notConnected).toBe(!reads.connected)
   })
 })

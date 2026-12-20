@@ -12,7 +12,6 @@ import { loadTimetable } from '../timetable'
 import { sharedStartingAt, startingAt } from './clock'
 import {
   aircraftFile,
-  disruptionsFile,
   onTimetable,
   replay,
   replayAircraft,
@@ -79,7 +78,7 @@ describe('a frozen recording', () => {
     ([, plan]) =>
       Effect.gen(function* () {
         const dir = recordingDir(plan.name)
-        const { snapshots, disruptions } = yield* replay(plan, dir)
+        const { snapshots } = yield* replay(plan, dir)
         const saved = (path: (file: string) => string) =>
           Effect.promise(() =>
             Promise.all(snapshots.map((_, i) => readJson(join(dir, path(callFile(i)))))),
@@ -88,7 +87,6 @@ describe('a frozen recording', () => {
         expect(JSON.parse(JSON.stringify(snapshots))).toEqual(
           yield* saved((file) => join('snapshots', file)),
         )
-        expect(JSON.parse(JSON.stringify(disruptions))).toEqual(yield* saved(disruptionsFile))
         const recorded = yield* Effect.promise(() => loadTimetable(join(dir, 'timetable')))
         const answers = savedAnswers(plan, recorded, snapshots)
         expect(answers.size).toBe(
@@ -110,7 +108,7 @@ describe('a frozen recording', () => {
         const plan = ON_TIMETABLE
         const dir = recordingDir(plan.name)
         const recorded = yield* Effect.promise(() => loadTimetable(join(dir, 'timetable')))
-        const { snapshots, disruptions } = yield* onTimetable(plan, recorded)
+        const { snapshots } = yield* onTimetable(plan, recorded)
         const saved = (path: (file: string) => string) =>
           Effect.promise(() =>
             Promise.all(snapshots.map((_, i) => readJson(join(dir, path(callFile(i)))))),
@@ -119,7 +117,6 @@ describe('a frozen recording', () => {
         expect(JSON.parse(JSON.stringify(snapshots))).toEqual(
           yield* saved((file) => join('snapshots', file)),
         )
-        expect(JSON.parse(JSON.stringify(disruptions))).toEqual(yield* saved(disruptionsFile))
         const answers = savedAnswers(plan, recorded, snapshots)
         expect([...answers.keys()]).toEqual([
           'answers/stops/27532.json',
@@ -296,11 +293,11 @@ describe('the recorded layer', () => {
         RECORDED_REJSEPLANEN,
         new Map([
           ['journeyPos', [answer(1), answer(2)]],
-          ['himsearch', [answer(9)]],
+          ['journeyDetail', [answer(9)]],
         ]),
       )
       const bodies = []
-      for (const service of ['journeyPos', 'himsearch', 'journeyPos', 'journeyPos']) {
+      for (const service of ['journeyPos', 'journeyDetail', 'journeyPos', 'journeyPos']) {
         bodies.push(JSON.parse((yield* callWith(client, service)).text))
       }
       expect(bodies).toEqual([{ n: 1 }, { n: 9 }, { n: 2 }, { n: 2 }])
@@ -313,12 +310,18 @@ describe('the recorded layer', () => {
         RECORDED_REJSEPLANEN,
         new Map([
           ['journeyPos', [answer(1), answer(2)]],
-          ['himsearch', [answer(9)]],
+          ['journeyDetail', [answer(9)]],
         ]),
         'loop',
       )
       const bodies = []
-      for (const service of ['journeyPos', 'himsearch', 'journeyPos', 'journeyPos', 'himsearch']) {
+      for (const service of [
+        'journeyPos',
+        'journeyDetail',
+        'journeyPos',
+        'journeyPos',
+        'journeyDetail',
+      ]) {
         bodies.push(JSON.parse((yield* callWith(client, service)).text))
       }
       expect(bodies).toEqual([{ n: 1 }, { n: 9 }, { n: 2 }, { n: 1 }, { n: 9 }])
@@ -331,14 +334,14 @@ describe('the recorded layer', () => {
         RECORDED_REJSEPLANEN,
         new Map([
           ['journeyPos', [{ status: 503 }]],
-          ['himsearch', [{ status: 401, body: { errorCode: 'API_AUTH' } }]],
+          ['journeyDetail', [{ status: 401, body: { errorCode: 'API_AUTH' } }]],
         ]),
       )
       expect(yield* callWith(client, 'journeyPos')).toEqual({ status: 503, text: '' })
-      const refused = yield* callWith(client, 'himsearch')
+      const refused = yield* callWith(client, 'journeyDetail')
       expect(refused.status).toBe(401)
       expect(JSON.parse(refused.text)).toEqual({ errorCode: 'API_AUTH' })
-      expect((yield* callWith(client, 'journeyDetail')).status).toBe(400)
+      expect((yield* callWith(client, 'multiArrivalBoard')).status).toBe(400)
     }),
   )
 

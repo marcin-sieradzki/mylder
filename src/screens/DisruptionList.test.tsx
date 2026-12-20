@@ -6,503 +6,198 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import da from '../i18n/da.json'
 import en from '../i18n/en.json'
 import type { Lang } from '../i18n/lang'
-import { disruptionListStore } from '../map/disruptions'
-import { mapHighlight } from '../map/highlight'
 import { liveSnapshot } from '../map/live'
-import { timetableRoutes } from '../test/timetableRoutes'
-import type { Disruption, Disruptions, Snapshot } from '../tracker/index'
+import { mapView, openPanel } from '../map/view'
+import { timetableRoutesOf } from '../test/timetableRoutes'
+import type { Snapshot } from '../tracker/index'
 import { DisruptionList } from './DisruptionList'
-import { MapScreen } from './MapScreen'
 import { Providers } from './Providers'
 
-const MINUTE = 60_000
-
-/** The weekday recording's first minute: 07:20 in Copenhagen on Tuesday 16 June 2026. */
-const snapshot = JSON.parse(
-  readFileSync(join(process.cwd(), 'recordings', 'weekday', 'snapshots', '0001.json'), 'utf8'),
+// The Disruptions tab (docs/screens.md, "Disruptions") on the SIRI-ET recording's second minute,
+// 09:22:00 in Copenhagen on Saturday 31 October 2026, the delays' last message at 09:21:52: two
+// 102A buses cancelled, both due at their next stop at 09:22, and 13 trips skipping stops ahead,
+// the A train to Køge St. seven of them and twelve buses one or two each.
+const minute2 = JSON.parse(
+  readFileSync(join(process.cwd(), 'recordings', 'siri-et', 'snapshots', '0002.json'), 'utf8'),
 ) as Snapshot
-const NOW = snapshot.fetched
 
-/** A saved snapshot of a recording's minute. */
-const savedSnapshot = (name: string, recording: string): Snapshot =>
-  JSON.parse(
-    readFileSync(join(process.cwd(), 'recordings', recording, 'snapshots', name), 'utf8'),
-  ) as Snapshot
-
-/** A saved answer of the disruption route, from a recording's minute. */
-const savedList = (name: string, recording = 'weekday'): Disruptions =>
-  JSON.parse(
-    readFileSync(
-      join(process.cwd(), 'recordings', recording, 'answers', 'disruptions', name),
-      'utf8',
-    ),
-  ) as Disruptions
-
-/**
- * The weekday recording's list: a 5C diversion, an S-tog signal fault and weekend works, checked
- * when the snapshot was fetched.
- */
-const weekday = savedList('0001.json')
-const [busDiversion, signalFault, weekendWorks] = weekday.messages as [
-  Disruption,
-  Disruption,
-  Disruption,
-]
-
-/** The route's answer, changed. */
-const answer = (change: Partial<Disruptions> = {}): Disruptions => ({ ...weekday, ...change })
-
-/**
- * Shows the tab with `list` as the route's answer, once it has landed, and `live` as the snapshot
- * the latest poll brought, at the server's moment `polled`.
- */
-async function show(
-  lang: Lang,
-  list: Disruptions,
-  { live = snapshot, polled = NOW }: { live?: Snapshot; polled?: number } = {},
-) {
-  const store = disruptionListStore(() => Promise.resolve(list))
-  liveSnapshot.update({ snapshot: live, lastGoodPoll: polled - 20_000, clockOffset: 20_000 })
+/** Shows the tab in `lang` on `snapshot`, the server's clock `after` ms past its fetch. */
+async function show(lang: Lang, snapshot: Snapshot = minute2, after = 20_000) {
+  act(() =>
+    liveSnapshot.update({
+      snapshot,
+      lastGoodPoll: Date.now(),
+      clockOffset: snapshot.fetched + after - Date.now(),
+    }),
+  )
   render(
     <Providers lang={lang} dictionary={lang === 'da' ? da : en}>
-      <DisruptionList store={store} />
+      <DisruptionList />
     </Providers>,
   )
-  await act(async () => {})
+  // The timetable's network, which names the stops, lands from its route.
+  await screen.findByRole('heading', { name: lang === 'da' ? 'Aflyste ture' : 'Cancelled trips' })
 }
 
-/** Each card's title, in the order a list shows them. */
-const titlesIn = (list: HTMLElement) =>
-  within(list)
-    .getAllByRole('listitem')
-    .filter((item) => item.parentElement === list)
-    .map((card) => card.querySelector('.pn-DisruptionCard-title')?.textContent)
+/** A trip as SIRI-ET would have sent it with nothing cancelled. */
+const uncancelled = (trip: Snapshot['trips'][number]) => {
+  const { cancelled, cancelledCalls, ...rest } = trip
+  void cancelled
+  void cancelledCalls
+  return rest
+}
+
+const list = (name: string) => screen.getByRole('list', { name })
+const rows = (name: string) => within(list(name)).getAllByRole('listitem')
 
 beforeEach(() => {
-  // jsdom has no server: the timetable comes from the recording's files.
-  vi.stubGlobal('fetch', timetableRoutes)
+  window.history.replaceState(null, '', '/en?tab=disruptions')
+  vi.stubGlobal('fetch', timetableRoutesOf('siri-et'))
 })
 
 afterEach(() => {
-  mapHighlight.clear()
+  cleanup()
+  act(() => openPanel(undefined))
   liveSnapshot.update({ snapshot: undefined, lastGoodPoll: undefined, clockOffset: 0 })
   vi.unstubAllGlobals()
 })
 
-describe('the Disruptions tab', () => {
-  it('lists the messages active now, newest first, then Later, in English', async () => {
-    await show('en', answer())
-    expect(titlesIn(screen.getByRole('list', { name: 'Active now' }))).toEqual([
-      'Færre S-tog mellem København H og Hellerup',
-      'Linje 5C kører en anden rute ved Langebro',
+describe('the Disruptions tab with SIRI-ET’s delays', () => {
+  it('lists the cancelled trips, each with the stop and time it was due at', async () => {
+    await show('en')
+    expect(rows('Cancelled trips').map((row) => row.textContent)).toEqual([
+      '102AHerfølge HolmebækskolenWas due at Møllebækvej (Tessebøllevej) at 09:22',
+      '102AKøge St.Was due at Præstebanken (Hestehavevej) at 09:22',
     ])
-    expect(titlesIn(screen.getByRole('list', { name: 'Later' }))).toEqual([
-      'Ingen S-tog mellem Hellerup og Holte i weekenden',
-    ])
-    expect(screen.getByRole('region', { name: 'Later' })).toBeInTheDocument()
-    expect(screen.queryByText(/^Running normally/)).not.toBeInTheDocument()
   })
 
-  it('gives each card its kind, its stops, its time and its modes', async () => {
-    await show('en', answer())
-    const [fault, diversion] = within(screen.getByRole('list', { name: 'Active now' }))
-      .getAllByRole('listitem')
-      .filter((item) => item.classList.contains('pn-DisruptionCard'))
-    // Its fields say no kind yet; running more than a day makes the diversion Planned works.
-    expect(fault).toHaveTextContent('Service notice')
-    expect(fault).toHaveTextContent('Between København H and Hellerup St.')
-    expect(fault).toHaveTextContent('05:00 to 23:30')
-    expect(within(fault).getByRole('list', { name: 'Modes' })).toHaveTextContent('S-tog')
-    expect(diversion).toHaveTextContent('Planned works')
-    expect(diversion).toHaveTextContent('15 to 18 June')
-    const [weekend] = within(screen.getByRole('list', { name: 'Later' })).getAllByRole('listitem')
-    expect(weekend).toHaveTextContent('20 to 21 June')
+  it('lists the trips skipping stops ahead, each with the stops it skips', async () => {
+    await show('en')
+    const skipping = rows('Trips skipping stops')
+    expect(skipping).toHaveLength(13)
+    // The trains first, as the Vehicles list orders the modes.
+    expect(skipping[0]).toHaveTextContent(
+      "AKøge St.Doesn't stop at Greve St., Karlslunde St., Solrød Strand St., Jersie St., Køge Nord St., Ølby St. and Køge St.",
+    )
+    expect(skipping.find((row) => row.textContent?.startsWith('77Bella Center'))).toHaveTextContent(
+      "Doesn't stop at Brydes Allé (Sundholmsvej)",
+    )
   })
 
-  it('keeps Rejseplanen’s Danish words, marked as Danish in the English interface', async () => {
-    await show('en', answer())
-    const title = screen.getByText('Færre S-tog mellem København H og Hellerup')
-    expect(title).toHaveAttribute('lang', 'da')
-    expect(screen.getByText(/^Signalfejl ved Østerport/)).toHaveAttribute('lang', 'da')
-    expect(screen.getAllByText('From Rejseplanen, in Danish')).toHaveLength(3)
-  })
-
-  it('opens the full text behind More', async () => {
+  it('names each row’s button for its trip and what is cancelled, and opens the trip', async () => {
     const user = userEvent.setup()
-    await show('en', answer({ messages: [signalFault] }))
-    const more = screen.getByRole('button', { name: 'More' })
-    expect(more).toHaveAttribute('aria-expanded', 'false')
-    await user.click(more)
-    expect(more).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByText(/^På grund af en signalfejl ved Østerport/)).toBeVisible()
-  })
-
-  it('says the same in Danish, with no caption on the Danish words', async () => {
-    await show('da', answer())
-    expect(titlesIn(screen.getByRole('list', { name: 'Aktuelle nu' }))).toHaveLength(2)
-    expect(titlesIn(screen.getByRole('list', { name: 'Senere' }))).toEqual([
-      'Ingen S-tog mellem Hellerup og Holte i weekenden',
-    ])
-    expect(screen.getByRole('list', { name: 'Aktuelle nu' })).toHaveTextContent('15. til 18. juni')
-    expect(screen.queryByText('Fra Rejseplanen, på dansk')).not.toBeInTheDocument()
-    expect(screen.getByText('Meddelelser fra Rejseplanen, tjekket 07:20.')).toBeInTheDocument()
-    expect(screen.getByText('Tjekkes hvert 15. minut, mens kortet er åbent.')).toBeInTheDocument()
-  })
-
-  it('says when the list was checked, and how often', async () => {
-    await show('en', answer())
-    expect(screen.getByText('Messages from Rejseplanen, checked 07:20.')).toBeInTheDocument()
-    expect(screen.getByText('Checked every 15 min while the map is open.')).toBeInTheDocument()
-  })
-
-  it('checks every 30 minutes at the tight level', async () => {
-    await show('en', answer(), { live: { ...snapshot, budget: { level: 'tight', calls: 46_000 } } })
-    expect(screen.getByText('Checked every 30 min while the map is open.')).toBeInTheDocument()
-  })
-
-  it('says nothing of how often once the month is spent', async () => {
-    await show('en', answer(), { live: { ...snapshot, budget: { level: 'spent', calls: 49_500 } } })
-    expect(screen.queryByText(/^Checked every/)).not.toBeInTheDocument()
-  })
-
-  it('shows Running normally once, with its check’s time, when nothing is active and the check succeeded', async () => {
-    await show('en', answer({ messages: [], received: 0 }))
-    expect(screen.getAllByText(/^Running normally/)).toHaveLength(1)
-    expect(screen.getByText('Running normally, checked 07:20')).toBeInTheDocument()
-    expect(screen.queryByRole('list', { name: 'Active now' })).not.toBeInTheDocument()
-  })
-
-  it('says Kører normalt in Danish', async () => {
-    await show('da', answer({ messages: [], received: 0 }))
-    expect(screen.getAllByText('Kører normalt, tjekket 07:20')).toHaveLength(1)
-  })
-
-  it('still runs normally with only Later messages', async () => {
-    await show('en', answer({ messages: [weekendWorks] }))
-    expect(screen.getAllByText(/^Running normally/)).toHaveLength(1)
-    expect(screen.getByRole('region', { name: 'Later' })).toBeInTheDocument()
-  })
-
-  it('closes a time ending at midnight on the day before it', async () => {
-    const midnight = (date: string) => Date.parse(`${date}T00:00:00+02:00`)
-    await show(
-      'en',
-      answer({
-        messages: [
-          { ...signalFault, to: midnight('2026-06-17') },
-          { ...busDiversion, to: midnight('2026-06-19') },
-        ],
-      }),
-    )
-    const [fault, diversion] = within(screen.getByRole('list', { name: 'Active now' }))
-      .getAllByRole('listitem')
-      .filter((item) => item.classList.contains('pn-DisruptionCard'))
-    expect(fault).toHaveTextContent('05:00 to 00:00')
-    expect(diversion).toHaveTextContent('15 to 18 June')
-  })
-
-  it('gives a failed check the last good one’s time, and no Running normally', async () => {
-    const fetched = NOW - 15 * MINUTE
-    await show('en', answer({ fetched, ok: false, messages: [], received: 0 }))
-    expect(screen.getByText('Last checked 07:05; the latest check failed.')).toBeInTheDocument()
-    expect(screen.queryByText(/^Running normally/)).not.toBeInTheDocument()
-  })
-
-  it('says so in Danish', async () => {
-    const fetched = NOW - 15 * MINUTE
-    await show('da', answer({ fetched, ok: false, messages: [], received: 0 }))
-    expect(
-      screen.getByText('Sidst tjekket 07:05; det seneste tjek mislykkedes.'),
-    ).toBeInTheDocument()
-    expect(screen.queryByText(/^Kører normalt/)).not.toBeInTheDocument()
-  })
-
-  it('says a check failed before any worked', async () => {
-    await show('en', answer({ fetched: null, ok: false, messages: [], received: 0 }))
-    expect(
-      screen.getByText('Messages from Rejseplanen: the latest check failed.'),
-    ).toBeInTheDocument()
-  })
-
-  it('says the list has not been checked before the first check, as a spent month’s', async () => {
-    await show('en', savedList('0002.json', 'spent'))
-    expect(screen.getByText('Messages from Rejseplanen, not checked yet.')).toBeInTheDocument()
-    expect(screen.queryByText(/^Running normally/)).not.toBeInTheDocument()
-  })
-
-  it('marks a list more than an hour old as maybe out of date', async () => {
-    const fetched = NOW - 2 * 60 * MINUTE
-    await show('en', answer({ fetched, checked: fetched, messages: [], received: 0 }))
-    expect(screen.getByText('Messages from Rejseplanen, checked 05:20.')).toBeInTheDocument()
-    expect(screen.getByText('May be out of date.')).toBeInTheDocument()
-    expect(screen.queryByText(/^Running normally/)).not.toBeInTheDocument()
-  })
-
-  it('warns that an answer of 100 messages may be incomplete, in both languages', async () => {
-    await show('en', answer({ received: 100 }))
-    expect(
-      screen.getByText('Rejseplanen sends at most 100 messages, so the list may be incomplete.'),
-    ).toBeInTheDocument()
-  })
-
-  it('warns so in Danish', async () => {
-    await show('da', answer({ received: 100 }))
-    expect(
-      screen.getByText(
-        'Rejseplanen sender højst 100 meddelelser, så listen kan være ufuldstændig.',
-      ),
-    ).toBeInTheDocument()
-  })
-
-  it('says so while the list is on its way', () => {
-    liveSnapshot.update({ snapshot })
-    render(
-      <Providers lang="en" dictionary={en}>
-        <DisruptionList store={disruptionListStore(() => new Promise(() => {}))} />
-      </Providers>,
-    )
-    expect(screen.getByText('Loading messages from Rejseplanen…')).toBeInTheDocument()
-  })
-
-  it('counts its cards on the tab, loaded with the page before the tab opens', async () => {
-    // Mylder's own card at once, from a spent month's snapshot, then Rejseplanen's once they come.
-    let comes: (response: Response) => void = () => {}
-    const list = new Promise<Response>((resolve) => (comes = resolve))
-    vi.stubGlobal('fetch', (input: RequestInfo | URL) =>
-      String(input) === '/api/disruptions' ? list : new Promise(() => {}),
-    )
-    const spent = savedSnapshot('0003.json', 'spent')
-    liveSnapshot.update({ snapshot: spent, lastGoodPoll: spent.fetched, clockOffset: 0 })
-    render(
-      <Providers lang="en" dictionary={en}>
-        <MapScreen />
-      </Providers>,
-    )
-    const tab = await screen.findByRole('tab', { name: /^Disruptions/ })
-    expect(tab).toHaveTextContent('Disruptions 1')
-    comes(Response.json(weekday))
-    await vi.waitFor(() => expect(tab).toHaveTextContent('Disruptions 4'))
-    expect(screen.queryByRole('list', { name: 'Active now' })).not.toBeInTheDocument()
-  })
-})
-
-describe('Show on map', () => {
-  /** The timetable's routes and the disruption route, as the server answers them. */
-  const routes = (input: RequestInfo | URL) =>
-    String(input) === '/api/disruptions'
-      ? Promise.resolve(Response.json(weekday))
-      : timetableRoutes(input)
-
-  beforeEach(() => {
-    vi.stubGlobal('fetch', routes)
-  })
-
-  it('rings the stops a card affects and draws its stretch, named by its heading', async () => {
-    const user = userEvent.setup()
-    await show('en', answer({ messages: [signalFault] }))
-    const button = screen.getByRole('button', { name: 'Show on map' })
-    await vi.waitFor(() => expect(button).toBeEnabled())
-    await user.click(button)
-    const shown = mapHighlight.get()
-    expect(shown?.label).toEqual({ kind: 'text', text: signalFault.message.head })
-    expect(shown?.stops.map(({ id }) => id)).toEqual(['8600626', '8600655'])
-    expect(shown?.stops[0]?.colour).toBe('perron-color-transit-severity-notice')
-    expect(shown?.lines.length).toBeGreaterThan(0)
-  })
-
-  it('is not offered on a message that names no stops', async () => {
-    const {
-      affectedStops: _,
-      validFromStop: __,
-      validToStop: ___,
-      ...noStops
-    } = signalFault.message
-    await show('en', answer({ messages: [{ ...signalFault, message: noStops }] }))
-    expect(screen.queryByRole('button', { name: 'Show on map' })).not.toBeInTheDocument()
-  })
-
-  it('has nothing to show for a message whose stops the timetable does not know', async () => {
-    const aarhus = { name: 'Aarhus H', extId: '8600053', lon: 10.2, lat: 56.15 }
-    const { validFromStop: _, validToStop: __, ...elsewhere } = signalFault.message
-    await show(
-      'en',
-      answer({
-        messages: [
-          { ...signalFault, message: { ...elsewhere, affectedStops: { StopLocation: [aarhus] } } },
-        ],
-      }),
-    )
-    // Once the timetable has loaded, it knows none of them.
-    await act(() => new Promise((resolve) => setTimeout(resolve, 50)))
-    expect(screen.getByRole('button', { name: 'Show on map' })).toBeDisabled()
-  })
-
-  it('raises the chip over the map, in Danish, and Clear takes it down', async () => {
-    const user = userEvent.setup()
-    window.history.replaceState(null, '', '/da?tab=disruptions')
-    liveSnapshot.update({ snapshot, lastGoodPoll: NOW, clockOffset: 0 })
-    render(
-      <Providers lang="da" dictionary={da}>
-        <MapScreen />
-      </Providers>,
-    )
-    const active = await screen.findByRole('list', { name: 'Aktuelle nu' })
-    const [fault] = within(active)
-      .getAllByRole('listitem')
-      .filter((item) => item.classList.contains('pn-DisruptionCard'))
-    const button = within(fault!).getByRole('button', { name: 'Vis på kortet' })
-    await vi.waitFor(() => expect(button).toBeEnabled())
-    await user.click(button)
-    const chip = screen.getByRole('button', {
-      name: `Viser: ${signalFault.message.head} · Ryd`,
+    await show('en')
+    const [first] = rows('Cancelled trips')
+    const button = within(first).getByRole('button', {
+      name: 'Bus 102A to Herfølge Holmebækskolen, cancelled',
     })
-    await user.click(chip)
-    expect(mapHighlight.get()).toBeUndefined()
-    expect(chip).not.toBeInTheDocument()
+    expect(
+      within(rows('Trips skipping stops')[0]).getByRole('button', {
+        name: /^S-tog A to Køge St\., doesn't stop at Greve St\., /,
+      }),
+    ).toBeInTheDocument()
+    await user.click(button)
+    expect(mapView.get().panel).toEqual({
+      kind: 'trip',
+      id: 'bus.102A.4a8f8e09fc.20261031.0904',
+    })
+  })
+
+  it('says where the cancellations come from and when SIRI-ET last sent', async () => {
+    await show('en')
+    expect(screen.getByText("Rejseplanen's cancellations · updated 09:21")).toBeInTheDocument()
+  })
+
+  it('lists only the modes the filters show', async () => {
+    window.history.replaceState(null, '', '/en?tab=disruptions&hide=bus')
+    act(() =>
+      liveSnapshot.update({
+        snapshot: minute2,
+        lastGoodPoll: Date.now(),
+        clockOffset: minute2.fetched + 20_000 - Date.now(),
+      }),
+    )
+    render(
+      <Providers lang="en" dictionary={en}>
+        <DisruptionList />
+      </Providers>,
+    )
+    await screen.findByRole('heading', { name: 'Trips skipping stops' })
+    expect(screen.queryByRole('heading', { name: 'Cancelled trips' })).not.toBeInTheDocument()
+    expect(rows('Trips skipping stops')).toHaveLength(1)
+  })
+
+  it('says so once when nothing is cancelled, and shows no message, no Later and no footer of checks', async () => {
+    const calm: Snapshot = {
+      ...minute2,
+      trips: minute2.trips.map(uncancelled),
+    }
+    act(() =>
+      liveSnapshot.update({
+        snapshot: calm,
+        lastGoodPoll: Date.now(),
+        clockOffset: calm.fetched + 20_000 - Date.now(),
+      }),
+    )
+    render(
+      <Providers lang="en" dictionary={en}>
+        <DisruptionList />
+      </Providers>,
+    )
+    expect(await screen.findByText('No trip or stop is cancelled now.')).toBeInTheDocument()
+    expect(screen.queryByRole('list')).not.toBeInTheDocument()
+    for (const gone of ['Later', 'Active now', 'Messages from Rejseplanen', 'Show on map']) {
+      expect(document.body).not.toHaveTextContent(gone)
+    }
+  })
+
+  it('puts the quiet feed’s card first, above the cancellations it can no longer vouch for', async () => {
+    await show('en', minute2, minute2.updates.lastMessage! + 6 * 60_000 - minute2.fetched)
+    const cards = list('From Mylder')
+    expect(cards).toHaveTextContent('Delays from Rejseplanen not updated since 09:21')
+    expect(
+      cards.compareDocumentPosition(list('Cancelled trips')) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
+  it('says it all in Danish', async () => {
+    window.history.replaceState(null, '', '/da?tab=disruptions')
+    await show('da')
+    expect(rows('Aflyste ture')[0]).toHaveTextContent(
+      'Skulle have været ved Møllebækvej (Tessebøllevej) kl. 09:22',
+    )
+    expect(rows('Ture der springer stop over')[0]).toHaveTextContent(
+      'Stopper ikke ved Greve St., Karlslunde St., Solrød Strand St., Jersie St., Køge Nord St., Ølby St. og Køge St.',
+    )
+    expect(
+      within(rows('Aflyste ture')[0]).getByRole('button', {
+        name: 'Bus 102A mod Herfølge Holmebækskolen, aflyst',
+      }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Rejseplanens aflysninger · opdateret 09:21')).toBeInTheDocument()
   })
 })
 
-describe("Mylder's own data cards", () => {
-  const mine = () => screen.queryByRole('list', { name: 'From Mylder' })
-  const titles = () => titlesIn(screen.getByRole('list', { name: 'From Mylder' }))
-  const failing: Snapshot = { ...snapshot, api: { status: 'error', since: NOW } }
-
-  it('are none on a healthy snapshot, in either language', async () => {
-    await show('en', answer())
-    expect(mine()).not.toBeInTheDocument()
-    cleanup()
-    await show('da', answer())
-    expect(screen.queryByRole('list', { name: 'Fra Mylder' })).not.toBeInTheDocument()
-  })
-
-  it('are none on the timetable source, hours after its last snapshot, in either language', async () => {
-    // No call is made there, so no gap is Mylder's to report, however old its snapshot.
-    const onTimetable = savedSnapshot('0006.json', 'timetable-source')
-    const list = savedList('0006.json', 'timetable-source')
-    const later = { live: onTimetable, polled: onTimetable.fetched + 3 * 60 * MINUTE }
-    await show('en', list, later)
-    expect(mine()).not.toBeInTheDocument()
-    cleanup()
-    await show('da', list, later)
-    expect(screen.queryByRole('list', { name: 'Fra Mylder' })).not.toBeInTheDocument()
-  })
-
-  it('say live data is paused until the 1st while the month is spent, first in the list', async () => {
-    await show('en', answer(), { live: savedSnapshot('0003.json', 'spent') })
-    expect(titles()).toEqual(['Live data paused until 1 July'])
-    const [card] = within(mine()!).getAllByRole('listitem')
-    expect(card).toHaveTextContent('Data feed problems')
-    expect(card).toHaveTextContent('From Mylder, about its own data')
-    const lists = screen
-      .getAllByRole('list')
-      .filter((list) => list.parentElement?.tagName === 'DIV')
-    expect(lists[0]).toBe(mine())
-  })
-
-  it('say so in Danish', async () => {
-    await show('da', answer(), { live: savedSnapshot('0003.json', 'spent') })
-    expect(titlesIn(screen.getByRole('list', { name: 'Fra Mylder' }))).toEqual([
-      'Livedata er sat på pause indtil 1. juli',
-    ])
-  })
-
-  it('say Rejseplanen has not answered once it has answered nothing for 5 minutes', async () => {
-    // Rejseplanen failing since 07:20, the minute its last answer carried every mode.
-    await show('en', answer(), { live: failing, polled: NOW + 4 * MINUTE })
-    expect(mine()).not.toBeInTheDocument()
-    cleanup()
-    await show('en', answer(), { live: failing, polled: NOW + 5 * MINUTE })
-    expect(titles()).toEqual(['No answer from Rejseplanen since 07:20'])
-  })
-
-  it('say Intet svar fra Rejseplanen in Danish', async () => {
-    await show('da', answer(), { live: failing, polled: NOW + 6 * MINUTE })
-    expect(titlesIn(screen.getByRole('list', { name: 'Fra Mylder' }))).toEqual([
-      'Intet svar fra Rejseplanen siden 07:20',
-    ])
-  })
-
-  it('name a mode whose positions stopped 5 minutes ago while its trips run', async () => {
-    const quietBuses = {
-      ...snapshot,
-      lastSeen: { ...snapshot.lastSeen, bus: NOW - 6 * MINUTE },
+describe('the Disruptions tab with the delays off', () => {
+  it('says the cancellations come with the delays, in both languages', async () => {
+    const off: Snapshot = {
+      ...minute2,
+      updates: { kind: 'off', fresh: false, withUpdate: {}, unmatched: {} },
+      trips: minute2.trips.map(uncancelled),
     }
-    await show('en', answer(), { live: quietBuses })
-    expect(titles()).toEqual(['No bus positions since 07:14'])
-    cleanup()
-    await show('da', answer(), { live: quietBuses })
-    expect(titlesIn(screen.getByRole('list', { name: 'Fra Mylder' }))).toEqual([
-      'Ingen buspositioner siden 07:14',
-    ])
-  })
-
-  it('say the messages are not updated a while after a failed check', async () => {
-    const failed = {
-      ...snapshot,
-      disruptions: { ...snapshot.disruptions!, fetched: NOW - 20 * MINUTE, ok: false },
+    for (const [lang, sentence] of [
+      ['en', "Cancellations come with Rejseplanen's delays, which are off on this map."],
+      ['da', 'Aflysninger kommer med Rejseplanens forsinkelser, som er slået fra på dette kort.'],
+    ] as const) {
+      act(() => liveSnapshot.update({ snapshot: off, lastGoodPoll: Date.now(), clockOffset: 0 }))
+      render(
+        <Providers lang={lang} dictionary={lang === 'da' ? da : en}>
+          <DisruptionList />
+        </Providers>,
+      )
+      expect(await screen.findByText(sentence)).toBeInTheDocument()
+      expect(screen.queryByText(/updated|opdateret/)).not.toBeInTheDocument()
+      cleanup()
     }
-    await show('en', answer(), { live: failed })
-    expect(titles()).toEqual(['Disruption messages not updated since 07:00'])
-    cleanup()
-    await show('da', answer(), { live: failed })
-    expect(titlesIn(screen.getByRole('list', { name: 'Fra Mylder' }))).toEqual([
-      'Driftsmeddelelser ikke opdateret siden 07:00',
-    ])
-  })
-})
-
-describe("Mylder's card for a quiet SIRI-ET feed", () => {
-  // The SIRI-ET recording's saved minute of 09:22:00 on the timetable source, whose feed's last
-  // message came at 09:21:52: Rejseplanen's messages need the live connection, so the tab says so,
-  // and the delays' card, shown first, says when they were last updated.
-  const withDelays = savedSnapshot('0002.json', 'siri-et')
-  const list = savedList('0002.json', 'siri-et')
-  const lastMessage = withDelays.updates.lastMessage!
-  const quiet = { live: withDelays, polled: lastMessage + 5 * MINUTE }
-  const noMessages = {
-    en: "Disruption messages come with Rejseplanen's live connection, which isn't connected yet.",
-  }
-  const mine = (name = 'From Mylder') => screen.queryByRole('list', { name })
-
-  it('is none while the feed is fresh', async () => {
-    await show('en', list, { live: withDelays, polled: lastMessage + 5 * MINUTE - 1000 })
-    expect(mine()).not.toBeInTheDocument()
-    expect(screen.getByText(noMessages.en)).toBeInTheDocument()
-  })
-
-  it('says the delays are not updated since the last message, 5 minutes on, first', async () => {
-    await show('en', list, quiet)
-    expect(titlesIn(mine()!)).toEqual(['Delays from Rejseplanen not updated since 09:21'])
-    const [card] = within(mine()!).getAllByRole('listitem')
-    expect(card).toHaveTextContent('Data feed problems')
-    expect(card).toHaveTextContent('From Mylder, about its own data')
-    // Above the sentence in place of Rejseplanen's messages.
-    const sentence = screen.getByText(noMessages.en)
-    expect(mine()!.compareDocumentPosition(sentence)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
-  })
-
-  it('says so in Danish', async () => {
-    await show('da', list, quiet)
-    expect(titlesIn(mine('Fra Mylder')!)).toEqual([
-      'Forsinkelser fra Rejseplanen ikke opdateret siden 09:21',
-    ])
-  })
-
-  it('says none has come yet when the feed has never sent one, in either language', async () => {
-    const { lastMessage: _, ...never } = withDelays.updates
-    const live = { ...withDelays, updates: never }
-    await show('en', list, { live })
-    expect(titlesIn(mine()!)).toEqual(['Delays from Rejseplanen not received yet'])
-    cleanup()
-    await show('da', list, { live })
-    expect(titlesIn(mine('Fra Mylder')!)).toEqual([
-      'Forsinkelser fra Rejseplanen endnu ikke modtaget',
-    ])
-  })
-
-  it('goes with the next message', async () => {
-    const next = { ...withDelays, updates: { ...withDelays.updates, lastMessage: quiet.polled } }
-    await show('en', list, { live: next, polled: quiet.polled + 20_000 })
-    expect(mine()).not.toBeInTheDocument()
   })
 })

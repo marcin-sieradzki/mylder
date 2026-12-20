@@ -290,22 +290,21 @@ describe('a stop’s on-demand departures', () => {
       yield* TestClock.setTime(MOMENT)
       const answer = (yield* departures(KOBENHAVN_H))!
       expect(answer.source.kind).toBe('rejseplanen')
-      // The S-tog signal fault names København H; no disruption list was fetched.
+      // The S-tog signal fault names København H, on its board.
       expect(answer.messages.map(({ message }) => message.id)).toEqual(['simulated-2'])
       expect(answer.messages[0]).toMatchObject({
         fieldsKind: 'service-notice',
         message: { head: 'Færre S-tog mellem København H og Hellerup' },
       })
-    }).pipe(Effect.provide(tracker(failing('himsearch')))),
+    }).pipe(Effect.provide(tracker())),
   )
 
-  it.effect('answers from the timetable when the board call fails, with the list’s messages', () =>
+  it.effect('answers from the timetable when the board call fails', () =>
     Effect.gen(function* () {
       yield* TestClock.setTime(MOMENT)
       const answer = (yield* departures(KOBENHAVN_H))!
       expect(answer.source).toEqual({ kind: 'timetable' })
       expect(answer.departures.length).toBeGreaterThan(0)
-      expect(answer.messages.map(({ message }) => message.id)).toEqual(['simulated-2'])
       // A 503 is tried once more, and both count.
       expect(yield* boardCalls).toBe(2)
     }).pipe(Effect.provide(tracker(failing('multiDepartureBoard')))),

@@ -4,7 +4,6 @@ import { clockTime } from '../../timetable/time'
 import {
   ArrivalBoardAnswer,
   DepartureBoardAnswer,
-  HimSearchAnswer,
   JourneyDetailAnswer,
   JourneyPosAnswer,
 } from '../rejseplanen/answers'
@@ -26,8 +25,6 @@ const arrivals = (idList: string, moment = MOMENT) =>
 
 const detail = (id: string, moment = MOMENT) =>
   call('journeyDetail', { id }, moment).pipe(decoded(JourneyDetailAnswer))
-
-const messages = (moment = MOMENT) => call('himsearch', {}, moment).pipe(decoded(HimSearchAnswer))
 
 describe('the simulated multiDepartureBoard', () => {
   it.effect("lists a stop's departures over the window, in order, decoding with the schema", () =>
@@ -226,49 +223,6 @@ describe('the simulated journeyDetail', () => {
       const { status, body } = yield* call('journeyDetail', { id: '2|#ZI#1#DA#160626#' })
       expect(status).toBe(400)
       expect(JSON.parse(body)).toMatchObject({ errorCode: 'SVC_PARAM' })
-    }).pipe(Effect.provide(simulation)),
-  )
-})
-
-describe('the simulated himsearch', () => {
-  it.effect("returns the scenario's active and later messages by the clock", () =>
-    Effect.gen(function* () {
-      const active = (answer: typeof HimSearchAnswer.Type) =>
-        Object.fromEntries((answer.Message ?? []).map((m) => [m.id, m.act]))
-      // 04:30 in Copenhagen: the 5C diversion has begun, the signal fault not yet.
-      expect(active(yield* messages(Date.UTC(2026, 5, 16, 2, 30)))).toEqual({
-        'simulated-1': true,
-        'simulated-2': false,
-        'simulated-3': false,
-      })
-      // 07:20: both are on; the weekend's works are still to come.
-      expect(active(yield* messages())).toEqual({
-        'simulated-1': true,
-        'simulated-2': true,
-        'simulated-3': false,
-      })
-      // 03:30 on Wednesday: the diversion still runs overnight; the signal fault is over.
-      expect(active(yield* messages(Date.UTC(2026, 5, 17, 1, 30)))).toEqual({
-        'simulated-1': true,
-        'simulated-2': false,
-        'simulated-3': false,
-      })
-      // Saturday noon: the weekend's works are on, and the diversion has ended for the week.
-      expect(active(yield* messages(Date.UTC(2026, 5, 20, 10)))).toEqual({
-        'simulated-2': true,
-        'simulated-3': true,
-      })
-    }).pipe(Effect.provide(simulation)),
-  )
-
-  it.effect('names every platform of the stops it affects, in Danish', () =>
-    Effect.gen(function* () {
-      const [diversion] = (yield* messages()).Message ?? []
-      expect(diversion.head).toBe('Linje 5C kører en anden rute ved Langebro')
-      // Both sides of the street at Klaksvigsgade.
-      expect(diversion.affectedStops?.StopLocation.map((s) => s.extId)).toEqual(['807', '25109'])
-      // Since Monday morning, the week's start.
-      expect(diversion).toMatchObject({ sDate: '2026-06-15', sTime: '04:00:00', products: 32 })
     }).pipe(Effect.provide(simulation)),
   )
 })

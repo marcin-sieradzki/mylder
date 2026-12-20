@@ -128,9 +128,9 @@ export const RECORDINGS: readonly RecordingPlan[] = [
 
 /**
  * A run of the tracker on the timetable source over the real fixture, saved beside the recordings
- * for screen tests: its snapshot of each minute, its disruption list and the route answers its
- * plan names, with its timetable and the moment it starts in `clock.json`, which
- * `MYLDER_TIMETABLE_FROM=<name>` runs the timetable source on. The source makes no call, so the
+ * for screen tests: its snapshot of each minute and the route answers its plan names, with its
+ * timetable and the moment it starts in `clock.json`, which `MYLDER_TIMETABLE_FROM=<name>` runs
+ * the timetable source on. The source makes no call, so the
  * folder holds no answers and is no recording for `MYLDER_SOURCE=recording:<name>`.
  */
 export type TimetablePlan = Pick<

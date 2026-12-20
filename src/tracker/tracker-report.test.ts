@@ -100,7 +100,6 @@ describe('a tracker run’s report', () => {
       const { status } = s
       expect(status.calls.map(({ service, outcome }) => [service, outcome])).toEqual([
         ['journeyPos', 'ok'],
-        ['himsearch', 'ok'],
       ])
       expect(status.cpuMs).toBe(7)
       expect(status.unmatched).toBe(0)

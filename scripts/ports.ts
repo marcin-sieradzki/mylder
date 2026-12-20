@@ -38,7 +38,7 @@ export const E2E_PORTS = {
   updates: 4179,
   /**
    * API only: the weekday recording of Rejseplanen's answers, with its aircraft, for the journeys
-   * that need its disruption messages or its banner. Goes with the Rejseplanen API (spec #263).
+   * that need its banner. Goes with the Rejseplanen API (spec #263).
    */
   weekday: 4180,
 } as const

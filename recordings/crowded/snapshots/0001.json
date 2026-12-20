@@ -13,19 +13,12 @@
   },
   "budget": {
     "level": "normal",
-    "calls": 2
+    "calls": 1
   },
   "store": "ok",
   "lastSeen": {
     "s-tog": 1781587200000,
     "train": 1781587200000
-  },
-  "disruptions": {
-    "fetched": 1781587200000,
-    "checked": 1781587200000,
-    "ok": true,
-    "count": 0,
-    "version": "4f53cda18c2b"
   },
   "source": {
     "kind": "recording",
@@ -41,12 +34,6 @@
     "calls": [
       {
         "service": "journeyPos",
-        "outcome": "ok",
-        "attempts": 1,
-        "ms": 0
-      },
-      {
-        "service": "himsearch",
         "outcome": "ok",
         "attempts": 1,
         "ms": 0

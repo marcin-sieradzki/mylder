@@ -15,7 +15,6 @@ describe('what a rider is told about each source', () => {
       {
         callsRejseplanen: false,
         positions: false,
-        messages: false,
         named: 'onTimetable.source',
         note: 'onTimetable.note',
         credit: 'timetable',
@@ -26,7 +25,6 @@ describe('what a rider is told about each source', () => {
       {
         callsRejseplanen: true,
         positions: true,
-        messages: true,
         banner: { words: 'notices.simulated', dated: false },
         named: 'about.status.simulated',
         note: 'about.status.notReal',
@@ -38,7 +36,6 @@ describe('what a rider is told about each source', () => {
       {
         callsRejseplanen: true,
         positions: true,
-        messages: true,
         banner: { words: 'notices.recorded', dated: true },
         named: 'about.status.recording',
         note: 'about.status.notReal',
@@ -50,7 +47,6 @@ describe('what a rider is told about each source', () => {
       {
         callsRejseplanen: true,
         positions: true,
-        messages: true,
         named: 'about.status.rejseplanen',
         credit: 'rejseplanen',
       },

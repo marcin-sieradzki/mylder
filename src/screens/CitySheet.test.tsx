@@ -236,7 +236,8 @@ describe("City pulse's first figure", () => {
 })
 
 describe('the Disruptions tab’s count with SIRI-ET’s delays', () => {
-  // The SIRI-ET recording's minute of 09:22:00 on the timetable source, which lists no message.
+  // The SIRI-ET recording's minute of 09:22:00 on the timetable source: two buses cancelled, and 13
+  // trips skipping stops ahead, one of them the A train, the rest buses.
   const withDelays = JSON.parse(
     readFileSync(join(process.cwd(), 'recordings', 'siri-et', 'snapshots', '0002.json'), 'utf8'),
   ) as Snapshot
@@ -251,14 +252,21 @@ describe('the Disruptions tab’s count with SIRI-ET’s delays', () => {
     )
   const disruptionsTab = () => within(tabs('Overview')).getAllByRole('tab')[2]
 
-  it('counts nothing while the feed is fresh', () => {
+  it('counts the cancellations while the feed is fresh', () => {
     landAt(withDelays.fetched + 20_000)
     renderScreen('en')
-    expect(disruptionsTab()).toHaveTextContent(/^Disruptions$/)
+    expect(disruptionsTab()).toHaveTextContent(/^Disruptions ?15$/)
   })
 
-  it('counts the quiet feed’s card', () => {
+  it('counts the quiet feed’s card beside them', () => {
     landAt(withDelays.updates.lastMessage! + 6 * 60_000)
+    renderScreen('en')
+    expect(disruptionsTab()).toHaveTextContent(/^Disruptions ?16$/)
+  })
+
+  it('counts only the cancellations the filters show', () => {
+    window.history.replaceState(null, '', '/en?hide=bus')
+    landAt(withDelays.fetched + 20_000)
     renderScreen('en')
     expect(disruptionsTab()).toHaveTextContent(/^Disruptions ?1$/)
   })

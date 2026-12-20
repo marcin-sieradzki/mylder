@@ -11,7 +11,6 @@
 import 'server-only'
 import { Clock, Context, Effect, Layer, Result } from 'effect'
 import { feedFresh, updatesContext } from '../domain/data-state.ts'
-import { checkedEvery } from '../domain/disruption.ts'
 import { describeSource } from '../domain/source.ts'
 import { COPENHAGEN_BOX } from '../timetable/format.ts'
 import { serviceDayStart } from '../timetable/time.ts'
@@ -36,15 +35,7 @@ import {
   type PositionAnswer,
 } from './build.ts'
 import { monthOf, pacing, type Pacing } from './budget.ts'
-import {
-  failedList,
-  fetchDue,
-  fetchedList,
-  servedList,
-  summaryOf,
-  type DisruptionList,
-  type Disruptions,
-} from './disruptions.ts'
+import type { DisruptionList } from './disruptions.ts'
 import { answerOutcome, failureOutcome, healthAfter, type Outcome } from './health.ts'
 import { countBy, CpuClock, RUNNING_OUT_DAYS, runLine, STALE_DAYS, timetableAge } from './report.ts'
 import { callsKey, Rejseplanen, type CallError } from './rejseplanen/client.ts'
@@ -105,7 +96,6 @@ export interface TrackerShape {
   /** A stop's arrivals, the stop panel's second answer, asked for only while its tab is open. */
   readonly getStopArrivals: (stopId: string) => Effect.Effect<StopArrivals | undefined>
   readonly getTripDetail: (tripKey: string) => Effect.Effect<TripDetail | undefined>
-  readonly getDisruptions: Effect.Effect<Disruptions>
   /** The tracker's own clock, which a recording sets, for the routes' cache headers. */
   readonly now: Effect.Effect<number>
 }
@@ -126,9 +116,6 @@ const SNAPSHOT_SECONDS = 86_400
 
 /** How long a run's lease holds: past any run, which a call's two 8 s attempts bound. */
 const LEASE_SECONDS = 60
-
-/** How long the disruption list is kept: a spent month's screen still shows its last list. */
-const DISRUPTIONS_SECONDS = 32 * 86_400
 
 /** How long a quota error is kept: past the end of any month it falls in. */
 const QUOTA_SECONDS = 32 * 86_400
@@ -158,7 +145,6 @@ export const layer: Layer.Layer<
     const calling = describeSource(config.source.kind).callsRejseplanen
     const positionMode: PositionMode = calling ? config.positionMode : 'none'
     const { timezone } = timetable.manifest
-    const area = { stops: timetable.stops, products: PRODUCTS, timezone }
 
     // The in-memory store keeps the snapshot and history as built; the Redis adapter (#56)
     // decodes them on the way back.
@@ -169,9 +155,9 @@ export const layer: Layer.Layer<
       .get(key('history'))
       .pipe(Effect.map((value) => value as History | undefined))
     const corrections = correctionsIn(store, key)
-    const storedDisruptions = store
-      .get(key('disruptions'))
-      .pipe(Effect.map((value) => value as DisruptionList | undefined))
+    // The stop answers' list of messages that name a stop: none, since no disruption message is
+    // asked for any more; it goes with the stop answers' messages.
+    const storedDisruptions = Effect.succeed<DisruptionList | undefined>(undefined)
 
     /** The month's calls so far. */
     const callsIn = (month: string) =>
@@ -257,7 +243,6 @@ export const layer: Layer.Layer<
             previous?.lastSeen,
             serviceDayStart(timetable.serviceDaysAt(now)[0], timezone),
           ),
-          disruptions: summaryOf(yield* storedDisruptions),
           source: snapshotSourceOf(config.source),
           updates: {
             kind: feed.updates.kind,
@@ -329,26 +314,6 @@ export const layer: Layer.Layer<
         return error
       })
 
-    /** Fetches the disruption list when it is due, keeping the last one if the fetch fails. */
-    const refreshDisruptions = (now: number, pace: Pacing) =>
-      Effect.gen(function* (): Effect.fn.Return<RunOutcome['calls']> {
-        const list = yield* storedDisruptions
-        if (!fetchDue(list, now, pace.disruptionsEvery)) return []
-        const result = yield* Effect.result(rejseplanen.himsearch({ products: PRODUCTS }))
-        if (Result.isSuccess(result)) {
-          const { answer, attempts, ms } = result.success
-          yield* store.set(
-            key('disruptions'),
-            fetchedList(answer.Message ?? [], now, area),
-            DISRUPTIONS_SECONDS,
-          )
-          return [{ service: 'himsearch', outcome: 'ok', attempts, ms }]
-        }
-        const error = yield* noteFailure(result.failure, pace)
-        yield* store.set(key('disruptions'), failedList(list, now), DISRUPTIONS_SECONDS)
-        return [callFailed(error)]
-      })
-
     /** One run: the budget, the calls, the build. */
     const run = (now: number, previous: Snapshot | undefined) =>
       Effect.gen(function* () {
@@ -373,16 +338,7 @@ export const layer: Layer.Layer<
           )
         }
         const positions = yield* askPositions(now, previous, pace)
-        // A refused key or a spent month refuses the disruption call too, so it isn't made.
-        const disruptions =
-          positions.health.status === 'spent' ? [] : yield* refreshDisruptions(now, pace)
-        return yield* snapshotAt(
-          now,
-          previous,
-          pace,
-          { ...positions, calls: [...positions.calls, ...disruptions] },
-          cpuFrom,
-        )
+        return yield* snapshotAt(now, previous, pace, positions, cpuFrom)
       })
 
     const getSnapshot = Effect.gen(function* () {
@@ -491,19 +447,11 @@ export const layer: Layer.Layer<
         return yield* tripAnswer({ timetable, snapshot, ask, detail, refOf, correct }, tripKey)
       })
 
-    /** The disruption list, due again at the next fetch its budget level allows. */
-    const getDisruptions = Effect.gen(function* () {
-      const snapshot = yield* getSnapshot
-      const list = yield* storedDisruptions
-      return servedList(list, checkedEvery(snapshot.budget.level), snapshot.nextDue)
-    })
-
     return {
       getSnapshot,
       getStopDepartures,
       getStopArrivals,
       getTripDetail,
-      getDisruptions,
       now: Clock.currentTimeMillis,
     }
   }),

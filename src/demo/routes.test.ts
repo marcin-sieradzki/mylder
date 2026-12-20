@@ -64,12 +64,6 @@ describe("the demo's routes", () => {
     expect((await route('/api/stops/27532/departures')).status).toBe(404)
   })
 
-  it('answer the disruption list', async () => {
-    const response = await route('/api/disruptions')
-    expect(response.status).toBe(200)
-    expect((await response.json()) as object).toHaveProperty('messages')
-  })
-
   it("answer the current manifest and its version's files, never the trips", async () => {
     const manifest = (await (await route('/api/timetable')).json()) as { version: string }
     expect(manifest.version).toBe(VERSION)

@@ -13,19 +13,12 @@
   },
   "budget": {
     "level": "normal",
-    "calls": 5
+    "calls": 4
   },
   "store": "ok",
   "lastSeen": {
     "s-tog": 1781587380000,
     "train": 1781587380000
-  },
-  "disruptions": {
-    "fetched": 1781587200000,
-    "checked": 1781587200000,
-    "ok": true,
-    "count": 0,
-    "version": "4f53cda18c2b"
   },
   "source": {
     "kind": "recording",

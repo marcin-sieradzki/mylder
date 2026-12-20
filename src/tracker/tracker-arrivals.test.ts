@@ -67,9 +67,6 @@ const VESTAMAGER = '8603317'
 /** Hillerød St., where the first trip to arrive, the A from Hundige, ends at 08:11. */
 const HILLEROD = '8600683'
 
-/** København H, which the recording's disruption list names. */
-const KOBENHAVN_H = '8600626'
-
 describe('the trips arriving at a stop', () => {
   it.effect(
     'lists each arriving in the next 30 minutes, where it comes from, at its timetabled arrival shifted by the snapshot’s delay',
@@ -231,16 +228,6 @@ describe('the trips arriving at a stop', () => {
       const answer = (yield* arrivalsAt(HILLEROD))!
       expect(answer.arrivals).toEqual([])
       expect(answer.intervals).toEqual([])
-    }).pipe(Effect.provide(onTheRecording)),
-  )
-
-  it.effect('carries the disruption list’s messages that name the stop', () =>
-    Effect.gen(function* () {
-      yield* playTo(21)
-      const answer = (yield* arrivalsAt(KOBENHAVN_H))!
-      expect(answer.messages.map(({ message }) => message.head)).toEqual([
-        'Færre S-tog mellem København H og Hellerup',
-      ])
     }).pipe(Effect.provide(onTheRecording)),
   )
 

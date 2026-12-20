@@ -1,9 +1,7 @@
 // The call budget's pacing (docs/live-data.md, "The pacing rule"): each run compares the month's
 // calls with the line, the share of 50,000 that the month's minutes so far allow, and sets the
-// level, which decides the poll interval, how often the disruptions are fetched and whether
-// on-demand calls are allowed. The level moves only at a run; the snapshot carries it.
+// level, which decides the poll interval and whether on-demand calls are allowed. The level moves only at a run; the snapshot carries it.
 import 'server-only'
-import { checkedEvery } from '../domain/disruption.ts'
 import type { IsoDate } from '../timetable/format.ts'
 import { wallClock } from '../timetable/time.ts'
 import type { Snapshot } from './snapshot.ts'
@@ -83,8 +81,6 @@ export interface Pacing {
   readonly onDemand: boolean
   /** Seconds to the next run. */
   readonly pollInterval: number
-  /** Minutes between disruption fetches, or undefined when there are none; the fetch is #57's. */
-  readonly disruptionsEvery?: number
   /** When spent, the date live data resumes. */
   readonly resumes?: IsoDate
 }
@@ -108,7 +104,6 @@ export function pacing({ calls, now, timezone, quotaGone = false }: PacingInput)
         : gap > 0
           ? 'stretched'
           : 'normal'
-  const every = checkedEvery(level)
   return {
     month,
     level,
@@ -117,7 +112,6 @@ export function pacing({ calls, now, timezone, quotaGone = false }: PacingInput)
     gap,
     onDemand: level === 'normal' && gap <= -CUSHION,
     pollInterval: POLL_INTERVAL[level],
-    ...(every === undefined ? {} : { disruptionsEvery: every }),
     ...(level === 'spent' ? { resumes: month.next } : {}),
   }
 }

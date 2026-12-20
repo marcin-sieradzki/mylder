@@ -161,14 +161,14 @@ describe('the tracker', () => {
     Effect.gen(function* () {
       yield* TestClock.setTime(MOMENT)
       const first = yield* snapshot
-      // Its positions, and the run's first disruption list.
-      expect(calls(first)).toBe(2)
+      // Its positions, the run's one call.
+      expect(calls(first)).toBe(1)
       yield* TestClock.adjust('10 seconds')
       const second = yield* snapshot
       expect(second).toEqual(first)
       yield* TestClock.adjust('50 seconds')
       const third = yield* snapshot
-      expect(calls(third)).toBe(3)
+      expect(calls(third)).toBe(2)
       expect(third.fetched).toBe(MOMENT + 60_000)
     }).pipe(Effect.provide(tracker())),
   )
@@ -183,7 +183,7 @@ describe('the tracker', () => {
       yield* TestClock.adjust('60 seconds')
       const late = yield* Fiber.join(stalled)
       expect(late).toEqual(first)
-      expect(calls(late)).toBe(2)
+      expect(calls(late)).toBe(1)
     }).pipe(
       Effect.provide(
         trackerLayer({
@@ -392,8 +392,8 @@ describe('the tracker', () => {
       expect(failed.status.calls).toEqual([
         { service: 'journeyPos', outcome: 'status', attempts: 2, ms: 0, status: 503 },
       ])
-      // Every attempt is counted: the first run's two calls, then a 503 tried twice.
-      expect(calls(failed)).toBe(4)
+      // Every attempt is counted: the first run's call, then a 503 tried twice.
+      expect(calls(failed)).toBe(3)
       const before = new Map(good.trips.map((trip) => [trip.key, trip]))
       const kept = failed.trips.filter((trip) => before.has(trip.key))
       expect(kept.length).toBeGreaterThan(0)
