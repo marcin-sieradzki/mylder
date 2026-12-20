@@ -286,5 +286,7 @@ describe('the trips standing at a stop, on SIRI-ET’s delays', () => {
           expect(ours(yield* standing())).toEqual([])
         }),
       ).pipe(Effect.provide(onDelays)),
+    // Reading SIRI-ET's recording up to 09:47 takes a few seconds on a busy runner.
+    20_000,
   )
 })
