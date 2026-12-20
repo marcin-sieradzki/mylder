@@ -66,7 +66,7 @@ describe('grouping platforms into stops', () => {
     expect(train?.modes).toEqual(['bus', 'metro', 's-tog'])
   })
 
-  it("resolves the API's platform id after stripping or padding zeros", async () => {
+  it("resolves SIRI-ET's platform id after stripping or padding zeros", async () => {
     const { manifest, read } = await prepare()
     const stops = readStops(read(manifest.files.stops))
 

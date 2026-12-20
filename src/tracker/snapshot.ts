@@ -47,7 +47,6 @@ export const SnapshotTrip = Schema.Struct({
   next: Schema.Array(NextCall),
   waiting: optional(Schema.Literal(true)),
   cancelled: optional(Schema.Literal(true)),
-  extra: optional(Schema.Literal(true)),
   cancelledCalls: optional(Schema.Array(Schema.Number)),
   /**
    * SIRI-ET's delays for the trip, from its latest update (spec #146), kept once the table no

@@ -9,7 +9,7 @@ export interface Stops extends StopsFile {
   stopForPlatform(id: string): StopRecord | undefined
 }
 
-/** Strips a stop id's leading zeros, which the GTFS pads to twelve digits and the API drops. */
+/** Strips a stop id's leading zeros, which the GTFS pads to twelve digits and SIRI-ET drops. */
 export function platformId(id: string): string {
   return id.replace(/^0+(?=.)/, '')
 }

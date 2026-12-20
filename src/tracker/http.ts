@@ -1,5 +1,5 @@
 // The tracker's one door to `effect/http`, Effect's `unstable` HTTP module (ADR 0011): every
-// feed's adapter at the API seam, live, recorded or simulated, builds its client and its answers
+// feed's adapter at the API seam, live or recorded, builds its client and its answers
 // here, so a minor release can break only this file. It knows no feed.
 import 'server-only'
 import { Effect, Layer, Stream } from 'effect'

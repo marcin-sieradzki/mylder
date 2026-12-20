@@ -6,7 +6,7 @@ Runs in a Web Worker in the browser, in the GitHub Pages demo only (ADR 0013, as
 - `worker.ts`: the worker's entry, which fetches the recording's timetable and `messages.jsonl.gz` (about 4.6 MB, fetched once and unzipped a line at a time as each pass reads it, `src/siri-et/replay.ts`) from `siri-et/` beside its script, bundles the weekday recording's aircraft answers, and answers the page's messages; `protocol.ts` is what they say, which `src/map/routes.ts` sends from the page.
 - `shims/`: the stand-ins for the Node built-ins the tracker's modules import, which `scripts/demo/worker.config.ts` puts in their place.
 
-The worker imports the tracker through `src/tracker/layer.ts`, `route-answers.ts` and `source-kind.ts`, which build no source's client, so it bundles none but the timetable source's: no simulated Rejseplanen (`scripts/demo/worker.test.ts`). Nothing but the aircraft folder and the recording's `clock.json` is bundled into it.
+The worker imports the tracker through `src/tracker/layer.ts` and `route-answers.ts`, so it bundles none of the server's switches or the listener (`scripts/demo/worker.test.ts`). Nothing but the aircraft folder and the recording's `clock.json` is bundled into it.
 
 The snapshot names the timetable source with recorded updates, so no banner names the transit's source, as on production; the planes' banner says they are recorded.
 

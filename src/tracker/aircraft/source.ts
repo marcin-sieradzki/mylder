@@ -1,6 +1,6 @@
 // Where the aircraft come from, picked by `MYLDER_AIRCRAFT_SOURCE` (docs/testing-seams.md, "The
-// switches"): adsb.lol, a recording's `aircraft/` folder, or none. It is independent of
-// `MYLDER_SOURCE`, so the planes can be live while transit is simulated.
+// switches"): adsb.lol, a recording's `aircraft/` folder, or none. It is independent of the
+// transit's settings, so the planes can be recorded while the timetable is the deployed one.
 import 'server-only'
 import type { Layer } from 'effect'
 import * as Http from '../http.ts'

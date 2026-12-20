@@ -7,7 +7,7 @@ import { Tracker } from './tracker'
 
 // The runtime as the environment sets it up, as the verifier launches it: the timetable source
 // on a saved folder's timetable and clock, so a moment such as a timetable's last week can be
-// driven again (docs/testing-seams.md, "The switch").
+// driven again (docs/testing-seams.md, "The switches").
 
 /** The snapshot of a runtime built from `env`, on the real clock beneath it. */
 async function snapshotOn(env: Record<string, string>) {
@@ -37,7 +37,7 @@ describe('the default source', () => {
   })
 
   it('refuses a source Mylder no longer has', async () => {
-    for (const setting of ['simulated', 'recording:weekday', 'rejseplanen']) {
+    for (const setting of ['live', 'recording:weekday', 'rejseplanen']) {
       await expect(environmentLayer({ MYLDER_SOURCE: setting })).rejects.toThrow(
         /is not timetable, the only source/,
       )

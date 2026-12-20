@@ -1,7 +1,5 @@
 import { devices, type Locator, type Page } from '@playwright/test'
 import {
-  API_ONLY,
-  API_START,
   CROWDED_START,
   CROWDED_URL,
   expect,
@@ -151,21 +149,17 @@ function peekTests() {
     await expectTabsAtPeek(page, panel)
   })
 
-  test(
-    'a stop with six trains standing shows its tabs under their row',
-    API_ONLY,
-    async ({ page }) => {
-      // API only: København H on the crowded recording of Rejseplanen's answers, where six trains
-      // stand from 07:20 to 07:24; no saved SIRI-ET minute stands more than four at a stop.
-      await page.clock.setSystemTime(API_START)
-      await page.goto(`${CROWDED_URL}/en?stop=8600626`)
-      const panel = page.getByRole('dialog', { name: 'København H' })
-      await expect(
-        panel.getByRole('list', { name: 'At the platforms now' }).getByRole('listitem'),
-      ).toHaveCount(6)
-      await expectTabsAtPeek(page, panel)
-    },
-  )
+  test('a stop with six trains standing shows its tabs under their row', async ({ page }) => {
+    // København H on the crowded timetable, where six trains stand from 07:20 to 07:24; no
+    // saved SIRI-ET minute stands more than four at a stop.
+    await page.clock.setSystemTime(CROWDED_START)
+    await page.goto(`${CROWDED_URL}/en?stop=8600626`)
+    const panel = page.getByRole('dialog', { name: 'København H' })
+    await expect(
+      panel.getByRole('list', { name: 'At the platforms now' }).getByRole('listitem'),
+    ).toHaveCount(6)
+    await expectTabsAtPeek(page, panel)
+  })
 }
 
 test.describe('on a phone', () => {
@@ -427,26 +421,23 @@ test('an unknown stop in the address opens as not found', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: 'Stop not found' })).toBeVisible()
 })
 
-test(
-  'a stop where more than four trains stand lists four, and the rest on Show all',
-  API_ONLY,
-  async ({ page }) => {
-    // API only: København H on the crowded recording of Rejseplanen's answers, where six trains
-    // stand from 07:20 to 07:24 by its server's clock, which this test's first request starts; no
-    // saved SIRI-ET minute stands more than four at a stop.
-    expect(CROWDED_START).toBe(API_START)
-    await page.clock.setSystemTime(API_START)
-    await page.goto(`${CROWDED_URL}/en?stop=8600626`)
-    const panel = page.getByRole('dialog', { name: 'København H' })
-    const standing = panel.getByRole('region', { name: 'At the platforms now' })
-    const trains = standing.getByRole('listitem')
-    await expect(trains).toHaveCount(4)
-    await expect(trains.first()).toContainText('Næstved St.')
-    await expect(standing).not.toContainText('Holte St.')
-    await standing.getByRole('button', { name: 'Show all 6' }).click()
-    await expect(trains).toHaveCount(6)
-    await expect(trains.nth(4)).toContainText('Holte St.')
-    await expect(trains.nth(5)).toContainText('Hillerød St.')
-    await expect(standing.getByRole('button', { name: 'Show fewer' })).toBeVisible()
-  },
-)
+test('a stop where more than four trains stand lists four, and the rest on Show all', async ({
+  page,
+}) => {
+  // København H on the crowded timetable, where six trains stand from 07:20 to 07:24 by its
+  // server's clock, which the first request starts; no saved SIRI-ET minute stands more than
+  // four at a stop.
+  await page.clock.setSystemTime(CROWDED_START)
+  await page.goto(`${CROWDED_URL}/en?stop=8600626`)
+  const panel = page.getByRole('dialog', { name: 'København H' })
+  const standing = panel.getByRole('region', { name: 'At the platforms now' })
+  const trains = standing.getByRole('listitem')
+  await expect(trains).toHaveCount(4)
+  await expect(trains.first()).toContainText('Næstved St.')
+  await expect(standing).not.toContainText('Holte St.')
+  await standing.getByRole('button', { name: 'Show all 6' }).click()
+  await expect(trains).toHaveCount(6)
+  await expect(trains.nth(4)).toContainText('Holte St.')
+  await expect(trains.nth(5)).toContainText('Hillerød St.')
+  await expect(standing.getByRole('button', { name: 'Show fewer' })).toBeVisible()
+})

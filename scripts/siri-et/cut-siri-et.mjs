@@ -21,7 +21,7 @@ if (!recorderDir || !timetableDir || !outDir) {
 const from = fromArg ? Date.parse(fromArg) : -Infinity
 const to = toArg ? Date.parse(toArg) : Infinity
 
-// Stop refs are compared without leading zeros, as docs/timetable.md does for the API's ids.
+// Stop refs are compared without leading zeros, as docs/timetable.md does.
 const key = (ref) => ref.replace(/^0+(?=.)/, '')
 const manifest = JSON.parse(fs.readFileSync(path.join(timetableDir, 'manifest.json'), 'utf8'))
 const { stops, platforms } = JSON.parse(

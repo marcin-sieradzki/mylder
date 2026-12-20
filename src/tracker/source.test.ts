@@ -10,7 +10,7 @@ describe('the source switch, MYLDER_SOURCE', () => {
   })
 
   it('stops on any other setting, such as a source Mylder no longer has', () => {
-    for (const setting of ['simulated', 'recording:weekday', 'rejseplanen', 'timetable:weekday']) {
+    for (const setting of ['live', 'recording:weekday', 'rejseplanen', 'timetable:weekday']) {
       expect(() => readSource(setting)).toThrow(
         new RegExp(`MYLDER_SOURCE="${setting}" is not timetable, the only source`),
       )

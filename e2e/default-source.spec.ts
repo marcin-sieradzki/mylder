@@ -7,8 +7,7 @@ import { DEFAULT_URL } from './recording'
 
 interface SnapshotLike {
   readonly source: unknown
-  readonly positionMode: string
-  readonly status: { readonly calls: readonly unknown[] }
+  readonly pollInterval: number
   readonly trips: readonly { readonly state: string }[]
 }
 
@@ -17,8 +16,7 @@ test('with MYLDER_SOURCE unset, the map runs on the timetable', async ({ page, r
   expect(response.status()).toBe(200)
   const snapshot = (await response.json()) as SnapshotLike
   expect(snapshot.source).toEqual({ kind: 'timetable' })
-  expect(snapshot.positionMode).toBe('none')
-  expect(snapshot.status.calls).toEqual([])
+  expect(snapshot.pollInterval).toBe(60)
   expect(snapshot.trips.length).toBeGreaterThan(0)
   expect(new Set(snapshot.trips.map((trip) => trip.state))).toEqual(new Set(['timetable-only']))
 

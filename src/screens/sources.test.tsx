@@ -81,7 +81,7 @@ describe('what the screens say of the source', () => {
     )
     // No banner says the vehicles are recorded or made up: the timetable's running out may show.
     for (const status of screen.queryAllByRole('status')) {
-      expect(status).not.toHaveTextContent(/Recorded|Simulated|Optagne|Simulerede/)
+      expect(status).not.toHaveTextContent(/Recorded data|Optagne data/)
     }
     expect(screen.queryAllByText(reads.legendNote)).toEqual([])
 
