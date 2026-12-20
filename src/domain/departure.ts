@@ -15,9 +15,3 @@ export const shownAt = (
   state: DataState,
 ): number =>
   followsExpected(state) ? (departure.expected ?? departure.scheduled) : departure.scheduled
-
-/**
- * A trip's state once a fresh update, such as a stop's board, gave it an expected time: a current
- * update makes a trip Estimated (`dataState`'s rule), whatever it was.
- */
-export const updatedState = (_state: DataState): DataState => 'estimated'

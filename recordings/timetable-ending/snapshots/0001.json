@@ -5,17 +5,7 @@
   "serviceDay": "2026-08-25",
   "timetableVersion": "2026-06-02-4f2b8119",
   "timetableRunningOut": true,
-  "positionMode": "none",
-  "api": {
-    "status": "ok",
-    "since": 1787635200000
-  },
-  "budget": {
-    "level": "normal",
-    "calls": 0
-  },
   "store": "ok",
-  "lastSeen": {},
   "source": {
     "kind": "timetable"
   },
@@ -26,8 +16,6 @@
     "unmatched": {}
   },
   "status": {
-    "calls": [],
-    "unmatched": 0,
     "modes": {
       "bus": 6,
       "s-tog": 6,

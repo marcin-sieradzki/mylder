@@ -22,7 +22,6 @@ const cph = (time: string) => Date.parse(`2026-10-31T${time}+01:00`)
 
 const onDelays = trackerLayer({
   timetable,
-  source: { kind: 'timetable' },
   updates: { kind: 'recording', folder: RECORDING },
   cpu: stoppedCpu,
 })

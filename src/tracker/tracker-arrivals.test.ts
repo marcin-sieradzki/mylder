@@ -1,34 +1,27 @@
 import { describe, expect, it } from '@effect/vitest'
 import { Effect, References } from 'effect'
 import { TestClock } from 'effect/testing'
-import type { Service } from './rejseplanen/answers'
-import { callsKey } from './rejseplanen/client'
-import { keyPrefixOf, trackerLayer } from './runtime'
-import { readSource } from './source'
-import { Store } from './store'
-import { fixtureTimetable } from './testing'
-import { Tracker } from './tracker'
 import { join } from 'node:path'
 import { recordingDir } from './recording/layer'
 import { stoppedCpu } from './report'
+import { trackerLayer } from './runtime'
+import { fixtureTimetable } from './testing'
 import { loadTimetable } from './timetable'
+import { Tracker } from './tracker'
 
 // A stop's arrivals (docs/screens.md, "Stop panel"): the trips arriving at its platforms in the
-// next 30 minutes, from the timetable plus the snapshot's delays, on the weekday recording from
-// 07:20 in Copenhagen on Tuesday 2026-06-16, which asks Rejseplanen for positions and nothing else.
+// next 30 minutes, from the timetable plus the snapshot's delays, on the fixture timetable from
+// 07:20 in Copenhagen on Tuesday 2026-06-16, with updates off.
 const timetable = await fixtureTimetable()
-const recording = readSource('recording:weekday')
-const prefix = keyPrefixOf(recording)
 const siriTimetable = await loadTimetable(join(recordingDir('siri-et'), 'timetable'))
 
-// As the recording was frozen: its position mode, and a run each minute from 07:20.
-const onTheRecording = trackerLayer({ timetable, source: recording })
+const onTimetable = trackerLayer({ timetable })
 
-/** A moment on the recording's day, by its Copenhagen clock time. */
+/** A moment on the fixture's day, by its Copenhagen clock time. */
 const at = (hours: number, minutes: number, seconds = 0) =>
   Date.UTC(2026, 5, 16, hours - 2, minutes, seconds)
 
-/** The recording played a run a minute from its start at 07:20 to `minutes` past 7. */
+/** A run a minute from 07:20 to `minutes` past 7. */
 const playTo = (minutes: number) =>
   Effect.gen(function* () {
     const tracker = yield* Tracker
@@ -42,16 +35,6 @@ const arrivalsAt = (stopId: string) =>
   Effect.gen(function* () {
     return yield* (yield* Tracker).getStopArrivals(stopId)
   })
-
-/** The month's calls to one service so far, from the store's counter. */
-const callsTo = (service: Service) =>
-  Effect.gen(function* () {
-    const calls = yield* (yield* Store).get(callsKey(prefix, '2026-06', service))
-    return typeof calls === 'number' ? calls : 0
-  })
-
-/** København Syd St., where trains arrive in the next half hour. */
-const KOBENHAVN_SYD = '8600783'
 
 /** Nørreport St., where buses and S-tog arrive in the next half hour. */
 const NORREPORT = '27532'
@@ -73,7 +56,7 @@ const KOBENHAVN_H = '8600626'
 
 describe('the trips arriving at a stop', () => {
   it.effect(
-    'lists each arriving in the next 30 minutes, where it comes from, at its timetabled arrival, since positions bring no delay',
+    'lists each arriving in the next 30 minutes, where it comes from, at its timetabled arrival',
     () =>
       Effect.gen(function* () {
         yield* playTo(21)
@@ -172,7 +155,7 @@ describe('the trips arriving at a stop', () => {
         ])
         expect(answer.source).toEqual({ kind: 'timetable' })
         expect(answer.fetched).toBe(at(7, 21))
-      }).pipe(Effect.provide(onTheRecording)),
+      }).pipe(Effect.provide(onTimetable)),
   )
 
   it.effect(
@@ -195,7 +178,7 @@ describe('the trips arriving at a stop', () => {
             state: 'timetable-only',
           },
         ])
-      }).pipe(Effect.provide(onTheRecording)),
+      }).pipe(Effect.provide(onTimetable)),
   )
 
   it.effect(
@@ -223,7 +206,7 @@ describe('the trips arriving at a stop', () => {
           expect.objectContaining({ line: 'M1', origin: 'Vanløse St.', every: { from: 4, to: 4 } }),
         ])
         expect((yield* (yield* Tracker).getStopDepartures(VESTAMAGER))!.intervals).toEqual([])
-      }).pipe(Effect.provide(onTheRecording)),
+      }).pipe(Effect.provide(onTimetable)),
   )
 
   it.effect('lists none when nothing arrives in the next 30 minutes', () =>
@@ -232,27 +215,14 @@ describe('the trips arriving at a stop', () => {
       const answer = (yield* arrivalsAt(HILLEROD))!
       expect(answer.arrivals).toEqual([])
       expect(answer.intervals).toEqual([])
-    }).pipe(Effect.provide(onTheRecording)),
+    }).pipe(Effect.provide(onTimetable)),
   )
 
   it.effect('answers none for a stop the timetable doesn’t know', () =>
     Effect.gen(function* () {
       yield* playTo(20)
       expect(yield* arrivalsAt('nowhere')).toBeUndefined()
-    }).pipe(Effect.provide(onTheRecording)),
-  )
-})
-
-describe('a stop’s arrivals, on a source that asks Rejseplanen for positions', () => {
-  it.effect('make no call', () =>
-    Effect.gen(function* () {
-      yield* playTo(22)
-      const answer = (yield* arrivalsAt(KOBENHAVN_SYD))!
-      expect(answer.source).toEqual({ kind: 'timetable' })
-      expect(answer.arrivals.length).toBeGreaterThan(0)
-      expect(yield* callsTo('multiArrivalBoard')).toBe(0)
-      expect(yield* callsTo('multiDepartureBoard')).toBe(0)
-    }).pipe(Effect.provide(onTheRecording)),
+    }).pipe(Effect.provide(onTimetable)),
   )
 })
 
@@ -261,7 +231,6 @@ describe('a stop’s arrivals, on SIRI-ET’s delays', () => {
   // 09:30 in Copenhagen: København H, where an IC arrives 7 min late.
   const onDelays = trackerLayer({
     timetable: siriTimetable,
-    source: { kind: 'timetable' },
     updates: { kind: 'recording', folder: 'siri-et' },
     cpu: stoppedCpu,
   })

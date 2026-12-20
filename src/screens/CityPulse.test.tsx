@@ -11,8 +11,8 @@ import type { Snapshot } from '../tracker/index'
 import { CityPulse } from './CityPulse'
 import { Providers } from './Providers'
 
-/** A saved snapshot of a recording: the weekday's unless another is named. */
-const saved = (name: string, recording = 'weekday'): Snapshot =>
+/** A saved snapshot of a recording. */
+const saved = (name: string, recording: string): Snapshot =>
   JSON.parse(
     readFileSync(join(process.cwd(), 'recordings', recording, 'snapshots', name), 'utf8'),
   ) as Snapshot
@@ -22,16 +22,9 @@ const saved = (name: string, recording = 'weekday'): Snapshot =>
 // message came 6.4 s before the fetch, so it falls quiet 293.6 s after it.
 const withDelays = saved('0001.json', 'siri-et')
 
-// Rejseplanen's positions, on the weekday recording: the sixth minute, an answer at 07:25:00 in
-// Copenhagen. Its positions name trips and place none, so every trip is Timetable only and none
-// carries a delay.
-const MINUTE_6 = '0006.json'
-
-/** `snapshot` as answers that carry no delay would make it. */
-const withoutDelays = (snapshot: Snapshot): Snapshot => ({
-  ...snapshot,
-  trips: snapshot.trips.map((trip) => ({ ...trip, delay: undefined })),
-})
+// The timetable source's minute of 07:25 with updates off: every trip Timetable only, none with a
+// delay.
+const onTimetable = saved('0006.json', 'timetable-source')
 
 /** Lands `snapshot` with the server's clock `seconds` past its fetch, and renders City pulse. */
 function renderPulse(lang: Lang, snapshot: Snapshot, seconds = 20) {
@@ -68,8 +61,7 @@ describe('the key figures', () => {
   it.each([
     ['with SIRI-ET’s delays', 'en', withDelays, ['On the move', 'Average delay']],
     ['with SIRI-ET’s delays', 'da', withDelays, ['I bevægelse', 'Gennemsnitlig forsinkelse']],
-    ['on the timetable alone', 'en', saved('0006.json', 'timetable-source'), ['On the move']],
-    ['on Rejseplanen’s positions', 'en', saved(MINUTE_6), ['On the move']],
+    ['on the timetable alone', 'en', onTimetable, ['On the move']],
   ] as const)('count no vehicle reporting live %s, in %s', (_, lang, snapshot, labels) => {
     renderPulse(lang, snapshot)
     expect(figures()).toEqual(labels)
@@ -132,18 +124,8 @@ describe('the third figure', () => {
     expect(figure('Gennemsnitlig forsinkelse')).toHaveTextContent('−1,5')
   })
 
-  it('shows "—" for the average delay while positions are paused', () => {
-    // Rejseplanen's minute with a delay on every trip on the map, and the month spent.
-    const snapshot = saved(MINUTE_6)
-    const late = { ...snapshot, trips: snapshot.trips.map((trip) => ({ ...trip, delay: 60 })) }
-    renderPulse('en', { ...late, budget: { level: 'spent', calls: 50_000 } })
-    expect(figure('Average delay')).toHaveTextContent(
-      /^Average delay—Unknown\s*Positions are paused$/,
-    )
-  })
-
-  it('is none when the answers carry no delay', () => {
-    renderPulse('en', withoutDelays(saved(MINUTE_6)))
+  it('is none with SIRI-ET’s delays off', () => {
+    renderPulse('en', onTimetable)
     expect(screen.queryByRole('group', { name: 'Average delay' })).not.toBeInTheDocument()
     expect(screen.getAllByRole('group')).toHaveLength(1)
   })
@@ -199,35 +181,6 @@ describe('the strip of states', () => {
         .getAllByRole('listitem')
         .map((item) => item.textContent),
     ).toEqual(['Estimated 402', 'Timetable only 191', 'No signal 0'])
-  })
-})
-
-describe('the budget line', () => {
-  it('heads City pulse when the poll has stretched', () => {
-    renderPulse('en', {
-      ...saved(MINUTE_6),
-      pollInterval: 90,
-      budget: { level: 'stretched', calls: 30_000 },
-    })
-    expect(
-      screen.getByText('Updating every 90 s to stay within the data budget.'),
-    ).toBeInTheDocument()
-  })
-
-  it('says minutes in Danish from 2 min', () => {
-    renderPulse('da', {
-      ...saved(MINUTE_6),
-      pollInterval: 120,
-      budget: { level: 'tight', calls: 40_000 },
-    })
-    expect(
-      screen.getByText('Kortet opdateres hvert 2. minut for at overholde databudgettet.'),
-    ).toBeInTheDocument()
-  })
-
-  it('is absent while the budget is normal', () => {
-    renderPulse('en', saved(MINUTE_6))
-    expect(screen.queryByText(/data budget/)).not.toBeInTheDocument()
   })
 })
 

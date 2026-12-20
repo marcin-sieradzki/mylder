@@ -14,8 +14,7 @@
     "updated": "Updated {time}",
     "modes": "Modes",
     "aircraft": "Planes",
-    "about": "About Mylder",
-    "updatedPaused": "Updated {time}, paused"
+    "about": "About Mylder"
   },
   "latest": {
     "now": "Latest now",
@@ -89,7 +88,6 @@
     "failed": "The trip could not be loaded",
     "failedDetail": "Trying again shortly.",
     "estimatedDelay": "Estimated from passed stops and the timetable, delay {delay}; not GPS",
-    "timetableOnly": "No realtime for this trip today; placed from the timetable.",
     "noSignal": "No signal since {time}; moving on the timetable and its last delay.",
     "interval": "Runs to an interval",
     "cancelled": "Cancelled",
@@ -98,22 +96,14 @@
     "nextStop": "Next stop",
     "at": "At {stop}",
     "between": "Between {from} and {to}",
-    "near": "Last seen near {stop}",
+    "near": "Near {stop}",
     "waiting": "Waiting at {stop}, departs {time}",
     "stops": "Stops",
     "every": "Every {minutes} min",
     "everyRange": "Every {from} to {to} min",
     "delayUnknown": "Delay unknown",
     "minutes": "{minutes} min",
-    "fromTimetable": "From the timetable",
-    "timesAt": "times {time}",
     "timetableSource": "Timetable",
-    "messages": "Messages",
-    "later": "Later",
-    "messagesChecked": "From Rejseplanen, in Danish; checked {time}",
-    "rangeFrom": "{stop} — {head} from here",
-    "rangeTo": "{stop} — {head} to here",
-    "rangeAt": "{stop} — {head} here",
     "follow": "Follow",
     "showLine": "Show whole line",
     "noLivePositions": "No live positions yet; placed from the timetable.",
@@ -153,18 +143,7 @@
     "failed": "The departures could not be loaded",
     "failedDetail": "Trying again shortly.",
     "arrivalsFailed": "The arrivals could not be loaded",
-    "note": "Countdowns use Rejseplanen's expected times where it has them; the rest use the timetable, and say so.",
-    "arrivalsNote": "Countdowns use the timetable, moved by the delay the positions show where a trip has one; the rest use the timetable alone, and say so.",
-    "fromTimetable": "From the timetable",
-    "timetableAndPositions": "Timetable and positions {time}",
-    "track": "Track {track}",
-    "stand": "Platform {track}",
     "intervalNote": "Metro: planned times",
-    "departuresAt": "departures {time}",
-    "arrivalsAt": "arrivals {time}",
-    "messages": "Messages",
-    "later": "Later",
-    "messagesSource": "From Rejseplanen, in Danish",
     "timetableSource": "Timetable",
     "timetableNote": "Countdowns use the timetable alone; live times aren't connected yet.",
     "delaysSource": "Timetable and Rejseplanen's delays",
@@ -177,7 +156,6 @@
     "nonCommercial": "Mylder is non-commercial: no advertising, no paid tier, and no sale of the data or of anything built on it.",
     "credits": {
       "title": "Data and credits",
-      "transit": "Realtime data and the timetable: {rejseplanen}, under {licence}. Timetable of {date}.",
       "map": "Map: © {openStreetMap} under the {odbl}, © {openMapTiles}, {openFreeMap}.",
       "delays": "Delays and cancellations: {company}, through Rejseplanen's SIRI-ET.",
       "buildings": "Building heights come from OpenStreetMap and are approximate.",
@@ -197,30 +175,8 @@
     "status": {
       "title": "This page",
       "source": "Source",
-      "simulated": "Simulated vehicles, scenario {name}",
-      "recording": "A recording, {name}",
-      "rejseplanen": "Rejseplanen",
-      "notReal": "The vehicles on this page are not real.",
-      "positions": "Positions",
-      "positionModes": {
-        "REPORT_ONLY": "Reports from the vehicles only",
-        "CALC_REPORT": "Positions computed by Rejseplanen",
-        "alternating": "Reports and computed positions, by turns",
-        "none": "No position calls"
-      },
-      "apiTime": "Rejseplanen's realtime",
       "updates": "Poll",
       "every": "Every {interval}",
-      "budget": "Data budget",
-      "budgetLevels": {
-        "normal": "Normal",
-        "stretched": "Stretched",
-        "tight": "Tight",
-        "spent": "Used up"
-      },
-      "calls": "Calls this month",
-      "paused": "Live data is paused until {date}: this month's calls are used up.",
-      "budgetLine": "Updating every {interval} to stay within the data budget.",
       "store": "Server store",
       "storeOk": "Available",
       "storeUnavailable": "Unavailable: no vehicle can be No signal until it returns.",
@@ -248,7 +204,6 @@
   "vehicleList": {
     "search": "Search lines and destinations",
     "placeholder": "Line or destination, such as 5C",
-    "positionsAt": "positions {time}",
     "noMatch": "No vehicles match.",
     "none": "No vehicles on the map."
   },
@@ -261,7 +216,6 @@
     "withDelays": "With delays, by mode",
     "modeShare": "{count}/{total} · {operator}",
     "unknown": {
-      "paused": "Positions are paused",
       "too-few": "Too few vehicles with a known delay",
       "metro": "No realtime from the Metro; placed from the timetable",
       "no-delays": "Rejseplanen sends no delays for this mode; placed from the timetable"
@@ -270,7 +224,6 @@
     "howSure": "How sure are we?",
     "states": {
       "estimated": "Worked out from passed stops and the timetable; not GPS.",
-      "timetableOnly": "No realtime for this trip today; placed from the timetable.",
       "noSignal": "Had realtime, missing for 5 min; moving on the timetable and its last delay."
     },
     "dayProfile": "Vehicles in service today",
@@ -281,26 +234,17 @@
   "notices": {
     "disconnected": "No connection since {since}. Vehicles move on the last data from {data}.",
     "disconnectedNoData": "No connection since {since}.",
-    "noAnswer": "Rejseplanen hasn't answered since {since}.",
-    "spent": "Live data is paused until {date}: this month's calls are used up.",
-    "spentNoDate": "Live data is paused: this month's calls are used up.",
-    "budget": "Updating every {interval} to stay within the data budget.",
     "timetableEnds": "The timetable ends on {date}. Without a new one, the map has no trips after that.",
     "timetableEnded": "The timetable ended on {date}. Without a new one, the map has no trips to show.",
-    "simulated": "Simulated data: vehicles and times are made up from the timetable.",
-    "recorded": "Recorded data from {date}.",
-    "aircraftLive": "Planes: live from {provider}.",
     "aircraftRecorded": "Planes: recorded adsb.lol data."
   },
   "onTimetable": {
     "source": "Rejseplanen's timetable, no live positions yet",
     "note": "The positions on this page are the timetable's plan, not reports from the vehicles.",
-    "transit": "Timetable data: {rejseplanen}, under {licence}. Timetable of {date}.",
-    "notConnected": "Not connected yet"
+    "transit": "Timetable data: {rejseplanen}, under {licence}. Timetable of {date}."
   },
   "interval": {
-    "seconds": "{n} s",
-    "minutes": "{n} min"
+    "seconds": "{n} s"
   },
   "highlight": {
     "showing": "Showing: {label}",
@@ -321,16 +265,6 @@
     "dataCards": {
       "title": "From Mylder",
       "mine": "From Mylder, about its own data",
-      "paused": "Live data paused until {date}",
-      "pausedNoDate": "Live data paused",
-      "noAnswer": "No answer from Rejseplanen since {time}",
-      "modeQuiet": {
-        "bus": "No bus positions since {time}",
-        "metro": "No Metro positions since {time}",
-        "s-tog": "No S-tog positions since {time}",
-        "train": "No train positions since {time}",
-        "light-rail": "No light rail positions since {time}"
-      },
       "updatesStale": "Delays from Rejseplanen not updated since {time}",
       "updatesNever": "Delays from Rejseplanen not received yet"
     }

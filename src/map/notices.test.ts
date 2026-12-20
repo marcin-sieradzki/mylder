@@ -10,16 +10,8 @@ import { pageNoticesStore } from './notices.ts'
 
 const saved = (name: string): Snapshot =>
   JSON.parse(
-    readFileSync(join(process.cwd(), 'recordings', 'weekday', 'snapshots', name), 'utf8'),
+    readFileSync(join(process.cwd(), 'recordings', 'siri-et', 'snapshots', name), 'utf8'),
   ) as Snapshot
-
-/** The sixth minute with Rejseplanen failing since 07:24, after the answer of 07:23:00. */
-const failing: Snapshot = {
-  ...saved('0006.json'),
-  source: { kind: 'rejseplanen' },
-  api: { status: 'error', since: Date.parse('2026-06-16T05:24:00Z'), kind: 'status' },
-  lastSeen: saved('0004.json').lastSeen,
-}
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -31,22 +23,28 @@ afterEach(() => {
 
 describe('the page notices, by the clock', () => {
   it('gives every read between ticks what its subscribers last heard', () => {
-    // Alternating modes: the Live limit is 4 min, so Paused shows at 07:27:00.
-    vi.setSystemTime(Date.parse('2026-06-16T05:26:59.500Z'))
+    const snapshot = saved('0001.json')
+    vi.setSystemTime(snapshot.fetched)
     const live = snapshotStore()
-    live.update({ snapshot: failing, clockOffset: 0 })
+    live.update({ snapshot, clockOffset: 0 })
     const store = pageNoticesStore(live)
     const changes = vi.fn<() => void>()
     store.subscribe(changes)
     changes.mockClear()
     const before = store.get()
-    vi.setSystemTime(Date.parse('2026-06-16T05:27:00Z'))
-    expect(store.get()).toBe(before)
-    expect(store.get()).toEqual([])
-    vi.advanceTimersByTime(500)
+    expect(before).toEqual([])
+    // The browser's poll fails: its subscribers hear Disconnected, from the last snapshot built.
+    const failingSince = snapshot.fetched + 61_000
+    vi.setSystemTime(failingSince)
+    live.update({ failingSince })
     expect(store.get()).toEqual([
-      { kind: 'paused', reason: 'no-answer', since: Date.parse('2026-06-16T05:23:00Z') },
+      { kind: 'disconnected', since: failingSince, lastData: snapshot.fetched },
     ])
+    expect(changes).toHaveBeenCalledTimes(1)
+    // The clock alone changes nothing they hear.
+    const disconnected = store.get()
+    vi.advanceTimersByTime(60_000)
+    expect(store.get()).toBe(disconnected)
     expect(changes).toHaveBeenCalledTimes(1)
   })
 })

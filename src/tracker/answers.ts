@@ -14,7 +14,6 @@ import { MODES, type IsoDate, type LineRecord, type Mode } from '../timetable/fo
 import { platformId } from '../timetable/stops.ts'
 import { hourStart } from '../timetable/time.ts'
 import type { PlannedTrip } from '../timetable/trips.ts'
-import type { Disruption } from './disruptions.ts'
 import { tripOn } from './join.ts'
 import type { Snapshot, SnapshotTrip } from './snapshot.ts'
 import { standingAt, type StandingInput, type StandingTrip } from './standing.ts'
@@ -34,13 +33,13 @@ const INTERVAL_HOUR = 3600_000
 
 /**
  * Where an answer's times came from: the timetable plus the snapshot's delays, with when SIRI-ET's
- * delays among them were last updated (`delaysUpdated`: the trip's own update for a trip, the feed's last
- * message for a stop; spec #146). The `rejseplanen` kind, a call to Rejseplanen made at `at`, is
- * one the tracker no longer gives; the panels still read it.
+ * delays among them were last updated (`delaysUpdated`: the trip's own update for a trip, the
+ * feed's last message for a stop).
  */
-export type AnswerSource =
-  | { readonly kind: 'timetable'; readonly delaysUpdated?: number }
-  | { readonly kind: 'rejseplanen'; readonly at: number }
+export interface AnswerSource {
+  readonly kind: 'timetable'
+  readonly delaysUpdated?: number
+}
 
 const FROM_TIMETABLE: AnswerSource = { kind: 'timetable' }
 
@@ -48,8 +47,8 @@ const FROM_TIMETABLE: AnswerSource = { kind: 'timetable' }
 export type AnswerLine = Pick<LineRecord, 'name' | 'mode' | 'colour'>
 
 /**
- * One departure from a stop: the timetable's time, and the expected one from the board or the
- * snapshot's delay for its trip. Its delay is `expected - scheduled`.
+ * One departure from a stop: the timetable's time, and the expected one from the snapshot's delays
+ * for its trip. Its delay is `expected - scheduled`.
  */
 export interface StopDeparture {
   readonly trip: string
@@ -61,11 +60,9 @@ export interface StopDeparture {
   readonly platform: string
   readonly scheduled: number
   readonly expected?: number
-  /** The platform's track or stand, when the board gives one. */
-  readonly track?: string
   /**
-   * The trip won't call here: the board says so, or the snapshot has it cancelled whole or at this
-   * call. The row stays, marked.
+   * The trip won't call here: the snapshot has it cancelled whole or at this call. The row stays,
+   * marked.
    */
   readonly cancelled?: true
   readonly state: SnapshotTrip['state']
@@ -106,8 +103,6 @@ export interface StopDepartures {
   readonly departures: readonly StopDeparture[]
   /** The interval lines' rows, one per line and direction leaving in the window, by line. */
   readonly intervals: readonly StopInterval[]
-  /** The stop's disruption messages, from the board and the disruption list, as received. */
-  readonly messages: readonly Disruption[]
 }
 
 /**
@@ -152,37 +147,16 @@ export interface TripCall {
   readonly name: string
   readonly arrival: number
   readonly departure: number
-  /**
-   * From the trip's detail when the answer came from one, else the timetabled times shifted by
-   * the snapshot's delay. None where neither says.
-   */
+  /** The timetabled times shifted by the snapshot's delays; none where it has none. */
   readonly expectedArrival?: number
   readonly expectedDeparture?: number
-  /**
-   * The trip won't call here: the detail cancels every side of the call it has (the arrival at
-   * the last stop, the departure at the first, both between), or the snapshot has the call
-   * cancelled. The call stays, marked.
-   */
+  /** The trip won't call here: the snapshot has the call cancelled. The call stays, marked. */
   readonly cancelled?: true
-}
-
-/**
- * One of the trip's own messages, from its detail: the disruption as received, and the first and
- * last of the trip's calls it covers, by `TripCall.index`, when it says which.
- */
-export interface TripMessage extends Disruption {
-  readonly calls?: { readonly first: number; readonly last: number }
 }
 
 export interface TripDetail {
   /** The trip the snapshot files the vehicle under, the one the viewer opened. */
   readonly key: string
-  /**
-   * The planned trip the line, headsign, pattern and calls are, when the trip's detail showed the
-   * vehicle to be another than the one the snapshot files it under (docs/live-data.md, "The
-   * budget"); none while they are the same.
-   */
-  readonly planned?: string
   readonly line: string
   readonly mode: Mode
   /** The line's Perron colour token, such as `perron-color-transit-line-a`. */
@@ -192,12 +166,7 @@ export interface TripDetail {
   readonly state: SnapshotTrip['state']
   /** The snapshot's delay for the trip, in seconds. */
   readonly delay?: number
-  /**
-   * Rejseplanen's own delay at the trip's next call, in seconds: the detail's expected time there
-   * minus the timetabled one. Only in an answer from the detail, where it has an expected time.
-   */
-  readonly nextCallDelay?: number
-  /** The whole trip is called off, by its detail or the snapshot; its calls stay, and so does its panel. */
+  /** The whole trip is called off by the snapshot; its calls stay, and so does its panel. */
   readonly cancelled?: true
   /**
    * The trip's line runs to an interval now, by the rule its stops' departures follow (ADR 0006):
@@ -213,8 +182,6 @@ export interface TripDetail {
   readonly nextDue: number
   readonly source: AnswerSource
   readonly calls: readonly TripCall[]
-  /** The trip's own messages, in an answer from its detail; none from the timetable. */
-  readonly messages?: readonly TripMessage[]
 }
 
 /** What the answers read from a snapshot: its trips, and when its delays were last updated. */
@@ -484,7 +451,6 @@ export function departuresAt(
     source: fromTimetable(snapshot),
     standing: standingAt(timetable, snapshot, index, standing),
     ...listed(timetable, snapshot, stop, departures, calls, now),
-    messages: [],
   }
 }
 
@@ -516,7 +482,6 @@ export function arrivalsAt(
     nextDue: snapshot.nextDue,
     source: fromTimetable(snapshot),
     ...listedArrivals(timetable, snapshot, stop, rows, calls, now),
-    messages: [],
   }
 }
 

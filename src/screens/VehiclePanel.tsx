@@ -7,27 +7,21 @@ import {
   StopTimeline,
   type SourceLineSource,
 } from '@mylder/perron/patterns'
-import { useEffect, useRef } from 'react'
 import { updatesContext, type DataState, type DataStateContext } from '../domain/data-state'
-import { disruptionPhase } from '../domain/disruption'
 import type { ClientDictionary } from '../i18n/dictionary'
-import type { Lang } from '../i18n/lang'
 import { useI18n } from '../i18n/useI18n'
-import { followedVehicle } from '../map/follow'
-import { useClockOffset, useSnapshot, useSource } from '../map/live'
+import { useClockOffset, useSnapshot } from '../map/live'
 import type { PanelStateOf } from '../map/panels'
-import { vehicleSpotlight } from '../map/spotlight'
 import { useDataState } from '../map/states'
-import { openPanel, useHiddenModes } from '../map/view'
+import { useHiddenModes } from '../map/view'
 import { onMap } from '../map/vehicles'
 import { timezoneOf, useNetwork } from '../map/timetable'
 import { whereOf } from '../map/where'
 import type { Network } from '../timetable/network'
 import { clockTime } from '../timetable/time'
-import type { Snapshot, SnapshotTrip, TripDetail } from '../tracker/index'
+import type { SnapshotTrip, TripDetail } from '../tracker/index'
 import type { PanelFrame } from './DetailPanels'
 import { badgeLine } from './departureRow'
-import { Messages } from './Messages'
 import { useServerSecond } from './useServerSecond'
 import { VehicleActions } from './VehicleActions'
 import {
@@ -53,22 +47,18 @@ export interface VehiclePanelProps {
 
 /**
  * Vehicle detail (docs/screens.md): the trip's line, destination and mode, what its data state
- * means, its facts, where it is, its stops, its own messages and where their times came from.
- * Its header names the trip from the snapshot while the answer is on its way. The header's action
- * row holds Follow and Show whole line. The panel keeps to the vehicle the viewer opened: when a
- * snapshot files its journey under another trip, as the run does once a trip's detail has
- * corrected the join, the address, Follow and the spotlight move to that trip.
+ * means, its facts, where it is, its stops and where their times came from. Its header names the
+ * trip from the snapshot while the answer is on its way. The header's action row holds Follow and
+ * Show whole line.
  */
 export function VehiclePanel({ state, frame }: VehiclePanelProps) {
-  const { dictionary, lang } = useI18n()
+  const { dictionary } = useI18n()
   const words = dictionary.trip
   const snapshot = useSnapshot()
   const network = useNetwork(snapshot?.timetableVersion)
   const { answer, status } = state
   const trip = snapshot?.trips.find((each) => each.key === state.panel.id)
-  useKeptVehicle(state.panel.id, snapshot)
   const hidden = useHiddenModes()
-  const noPositions = useSource()?.positions === false
   const named = answer ?? trip
   // The line's colour from the answer, or from the timetable's pattern before the answer lands.
   const pattern = trip && network?.patterns.patterns[trip.pattern]
@@ -107,8 +97,6 @@ export function VehiclePanel({ state, frame }: VehiclePanelProps) {
           trip={trip}
           updates={snapshot && updatesContext(snapshot.updates).updates}
           network={network}
-          noPositions={noPositions}
-          lang={lang}
           words={words}
         />
       ) : (
@@ -116,34 +104,6 @@ export function VehiclePanel({ state, frame }: VehiclePanelProps) {
       )}
     </DetailPanel>
   )
-}
-
-/**
- * Keeps the open panel on the vehicle the viewer opened, by its journey: when a snapshot no longer
- * files that journey under the panel's trip but under another, the address, and Follow and the
- * spotlight if they were on, move to that trip. Only a journey with a number (`ZI@DA`, not `@DA`)
- * is kept to, since only that one tells its vehicle from the rest of its day.
- */
-function useKeptVehicle(tripKey: string, snapshot: Snapshot | undefined) {
-  const opened = useRef<{ readonly tripKey: string; readonly journey: string }>(undefined)
-  useEffect(() => {
-    const trips = snapshot?.trips ?? []
-    const filed = trips.find((each) => each.key === tripKey)?.journey
-    const journey = filed?.startsWith('@') ? undefined : filed
-    const kept = opened.current?.tripKey === tripKey ? opened.current.journey : undefined
-    const moved =
-      kept === undefined || journey === kept
-        ? undefined
-        : trips.find((each) => each.journey === kept)
-    if (kept !== undefined && moved) {
-      opened.current = { tripKey: moved.key, journey: kept }
-      const following = followedVehicle.get() === tripKey
-      const ringed = vehicleSpotlight.get() === tripKey
-      openPanel({ kind: 'trip', id: moved.key })
-      if (following) followedVehicle.start(moved.key)
-      if (ringed) vehicleSpotlight.ring(moved.key)
-    } else if (journey !== undefined) opened.current = { tripKey, journey }
-  }, [tripKey, snapshot])
 }
 
 /** What the panel shows before it has an answer: on its way, not found, or failed. */
@@ -169,55 +129,36 @@ interface DetailProps {
   /** SIRI-ET's feed, from the snapshot, whose last message dates a No signal trip it updated. */
   updates: DataStateContext['updates']
   network: Network | undefined
-  /**
-   * Whether the page's source has no positions, as the timetable source has none: the trip is
-   * placed from the timetable by design, not as a fallback.
-   */
-  noPositions: boolean
-  lang: Lang
   words: Words
 }
 
-/**
- * The trip's state, facts, place and stops, aged by the server's clock, then its messages and the
- * source line.
- */
-function Detail({ answer, trip, updates, network, noPositions, lang, words }: DetailProps) {
+/** The trip's state, facts, place and stops, aged by the server's clock, then the source line. */
+function Detail({ answer, trip, updates, network, words }: DetailProps) {
   const now = useServerSecond(useClockOffset())
   // The trip's state now, by the clock, while the snapshot carries it; else the answer's.
   const state: DataState = useDataState(answer.key) ?? answer.state
   const timezone = timezoneOf(network)
   const cancelled = answer.cancelled === true
   const interval = runsToInterval(answer)
-  // The snapshot's trip, where its place is along the answer's calls: not while the trip's detail
-  // shows them another planned trip's, until the run files the vehicle under it.
-  const along = answer.planned === undefined ? trip : undefined
-  const next = nextCallOf(answer, now, along)
+  const next = nextCallOf(answer, now, trip)
   const sentence = stateSentence({
     detail: answer,
     trip,
     state,
     timezone,
     words,
-    noPositions,
     next,
     updates,
   })
   const delaySeconds = shownDelayOf(answer, trip, next)
-  // The messages listed now, from the trip's detail, and the moment it was called.
-  const called = answer.source.kind === 'rejseplanen' ? answer.source.at : undefined
-  const messages =
-    called === undefined
-      ? []
-      : (answer.messages ?? []).filter((message) => disruptionPhase(message, now) !== undefined)
   const where =
-    along && network && !cancelled && network.patterns.patterns[along.pattern]
+    trip && network && !cancelled && network.patterns.patterns[trip.pattern]
       ? whereWords(
           whereOf({
-            trip: along,
+            trip,
             state,
             fetched: answer.fetched,
-            path: network.pathOf(along.pattern),
+            path: network.pathOf(trip.pattern),
             now,
           }),
           answer,
@@ -261,52 +202,27 @@ function Detail({ answer, trip, updates, network, noPositions, lang, words }: De
       <StopTimeline
         aria-label={words.stops}
         line={badgeLine(answer.colour, answer.mode)}
-        stops={timelineStops(answer, state, timezone, { messages, words })}
+        stops={timelineStops(answer, state, timezone)}
         {...(next === undefined ? {} : { nextStopIndex: next })}
       />
-      {called === undefined ? null : (
-        <Messages
-          messages={messages}
-          now={now}
-          lang={lang}
-          timezone={timezone}
-          words={words}
-          source={fill(words.messagesChecked, { time: clockTime(called, timezone) })}
-        />
-      )}
-      {answer.source.kind === 'timetable' && !noPositions ? (
-        <Text variant="caption" emphasis="secondary">
-          {words.fromTimetable}
-        </Text>
-      ) : null}
-      <SourceLine sources={sourcesOf(answer, noPositions, timezone, words)} />
+      <SourceLine sources={sourcesOf(answer, timezone, words)} />
     </>
   )
 }
 
 /**
- * Where the panel's place and times came from, with their time. No position places a trip, so the
- * place is always the timetable's: on a source with no positions, such as the timetable,
- * "Timetable · placed 08:14:05", or, for a trip SIRI-ET has sent an update for, the timetable's
- * moved by it, with the time of its latest: "Timetable and Rejseplanen's delays · updated
- * 08:14:05"; on a source with positions, the timetable's with the snapshot's time.
+ * Where the panel's place and times came from, with their time: the timetable's, "Timetable ·
+ * placed 08:14:05", or, for a trip SIRI-ET has sent an update for, the timetable's moved by it,
+ * with the time of its latest: "Timetable and Rejseplanen's delays · updated 08:14:05".
  */
 function sourcesOf(
   answer: TripDetail,
-  noPositions: boolean,
   timezone: string,
   words: Words,
 ): readonly [SourceLineSource] {
   const at = (moment: number) => clockTime(moment, timezone, { seconds: true })
-  if (noPositions) {
-    const delaysUpdated =
-      answer.source.kind === 'timetable' ? answer.source.delaysUpdated : undefined
-    return delaysUpdated === undefined
-      ? [{ name: words.timetableSource, label: words.placedAt, time: at(answer.fetched) }]
-      : [{ name: words.delaysSource, time: at(delaysUpdated) }]
-  }
-  const called = answer.source.kind === 'rejseplanen' ? answer.source.at : undefined
-  return called === undefined
-    ? [{ name: words.timetableSource, time: at(answer.fetched) }]
-    : [{ name: 'Rejseplanen', label: words.timesAt, time: at(called) }]
+  const { delaysUpdated } = answer.source
+  return delaysUpdated === undefined
+    ? [{ name: words.timetableSource, label: words.placedAt, time: at(answer.fetched) }]
+    : [{ name: words.delaysSource, time: at(delaysUpdated) }]
 }

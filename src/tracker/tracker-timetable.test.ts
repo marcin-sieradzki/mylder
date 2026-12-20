@@ -1,19 +1,14 @@
 import { describe, expect, it } from '@effect/vitest'
 import { Effect, Layer, Logger } from 'effect'
 import { TestClock } from 'effect/testing'
-import { SPENT_AT } from './budget'
-import { callsKey } from './rejseplanen/client'
-import { keyPrefixOf, trackerLayer } from './runtime'
+import { KEY_PREFIX, trackerLayer } from './runtime'
 import type { Snapshot } from './snapshot'
-import { readSource } from './source'
-import { Store } from './store'
 import { fixtureTimetable, startingAtMidnight } from './testing'
 import type { Timetable } from './timetable'
-import { Tracker, type PositionMode } from './tracker'
+import { Tracker } from './tracker'
 
-// The timetable source (spec #144): no call of any kind, every trip of the service day drawn from
-// the timetable as Timetable only. Its API layer, the one production runs, refuses every request
-// and fails it, so every test here also proves that nothing called it.
+// The timetable source with updates off: every trip of the service day drawn from the timetable as
+// Timetable only.
 
 /** 07:20:30 in Copenhagen on Tuesday 2026-06-16, when the fixture has trips underway. */
 const MOMENT = Date.UTC(2026, 5, 16, 5, 20, 30)
@@ -23,7 +18,6 @@ const NIGHT = Date.UTC(2026, 5, 16, 21, 50)
 
 const fixture = await fixtureTimetable()
 const night = startingAtMidnight(fixture, '2026-06-17')
-const timetableSource = readSource('timetable')
 
 interface Logged {
   readonly level: string
@@ -31,15 +25,9 @@ interface Logged {
 }
 
 /** The tracker on the timetable source, with every log it writes kept in `logged`. */
-const onTimetable = (
-  options: { timetable?: Timetable; positionMode?: PositionMode; logged?: Logged[] } = {},
-) =>
+const onTimetable = (options: { timetable?: Timetable; logged?: Logged[] } = {}) =>
   Layer.merge(
-    trackerLayer({
-      timetable: options.timetable ?? fixture,
-      source: timetableSource,
-      positionMode: options.positionMode ?? 'alternating',
-    }),
+    trackerLayer({ timetable: options.timetable ?? fixture }),
     Logger.layer([
       Logger.make(
         ({ logLevel, message }) => void options.logged?.push({ level: logLevel, message }),
@@ -64,19 +52,7 @@ const everyMinute = (from: number, minutes: number) =>
 
 /** Everything a snapshot on the timetable source says, whatever the moment. */
 const expectTimetableOnly = (s: Snapshot) => {
-  expect(s).toMatchObject({
-    source: { kind: 'timetable' },
-    positionMode: 'none',
-    api: { status: 'ok' },
-    budget: { level: 'normal', calls: 0 },
-    lastSeen: {},
-    pollInterval: 60,
-  })
-  // No disruption message is asked for, so the snapshot carries no summary of any.
-  expect(s).not.toHaveProperty('disruptions')
-  expect(s.answerMode).toBeUndefined()
-  expect(s.apiTime).toBeUndefined()
-  expect(s.status.calls).toEqual([])
+  expect(s).toMatchObject({ source: { kind: 'timetable' }, pollInterval: 60 })
   for (const trip of s.trips) {
     expect(trip).toMatchObject({ state: 'timetable-only', hadRealtime: false })
     expect(trip.delay).toBeUndefined()
@@ -88,7 +64,7 @@ const expectTimetableOnly = (s: Snapshot) => {
 const NIGHT_TRAIN = 's-tog.A.cd4435aeea.20260616.2411'
 
 describe('the tracker on the timetable source', () => {
-  it.effect('draws every trip as Timetable only with no call, minute after minute', () =>
+  it.effect('draws every trip as Timetable only, minute after minute', () =>
     Effect.gen(function* () {
       const snapshots = yield* everyMinute(MOMENT, 6)
       for (const s of snapshots) expectTimetableOnly(s)
@@ -105,13 +81,6 @@ describe('the tracker on the timetable source', () => {
       })
       expect(moved.length).toBeGreaterThan(10)
     }).pipe(Effect.provide(onTimetable())),
-  )
-
-  it.effect('reads position mode none whatever MYLDER_POSITION_MODE says', () =>
-    Effect.gen(function* () {
-      yield* TestClock.setTime(MOMENT)
-      expectTimetableOnly(yield* snapshot)
-    }).pipe(Effect.provide(onTimetable({ positionMode: 'REPORT_ONLY' }))),
   )
 
   it.effect('runs on through midnight and into the next service day', () =>
@@ -155,7 +124,7 @@ describe('the tracker on the timetable source', () => {
     },
   )
 
-  it.effect('answers a stop and a trip from the timetable, with no delay and no call', () =>
+  it.effect('answers a stop and a trip from the timetable, with no delay', () =>
     Effect.gen(function* () {
       yield* TestClock.setTime(MOMENT)
       const tracker = yield* Tracker
@@ -179,13 +148,13 @@ describe('the tracker on the timetable source', () => {
         expect(call.expectedArrival).toBeUndefined()
         expect(call.expectedDeparture).toBeUndefined()
       }
-      // A minute on, the next run still counts no call.
+      // A minute on, the next run is the timetable's still.
       yield* TestClock.adjust('60 seconds')
       expectTimetableOnly(yield* tracker.getSnapshot)
     }).pipe(Effect.provide(onTimetable())),
   )
 
-  it.effect('logs no error: its API layer, which refuses every request, is never reached', () => {
+  it.effect('logs nothing but its runs, minute after minute', () => {
     const logged: Logged[] = []
     return Effect.gen(function* () {
       yield* TestClock.setTime(MOMENT)
@@ -201,56 +170,32 @@ describe('the tracker on the timetable source', () => {
     }).pipe(Effect.provide(onTimetable({ logged })))
   })
 
-  it.effect(
-    'logs each run with no calls, the trips by mode and state, and the timetable age',
-    () => {
-      const logged: Logged[] = []
-      return Effect.gen(function* () {
-        yield* TestClock.setTime(MOMENT)
-        const s = yield* snapshot
-        const lines = logged.flatMap(({ message }) =>
-          Array.isArray(message) && message[0] === 'Tracker run' ? [message[1] as unknown] : [],
-        )
-        expect(lines).toEqual([
-          expect.objectContaining({
-            source: { kind: 'timetable' },
-            positionMode: 'none',
-            budget: { level: 'normal', calls: 0 },
-            calls: [],
-            modes: s.status.modes,
-            states: { 'timetable-only': s.trips.length },
-            timetable: { prepared: '2026-06-02', last: '2026-08-26', daysLeft: 72, daysOld: 14 },
-          }),
-        ])
-        expect(s.status.modes).toEqual({
-          bus: s.trips.filter((trip) => trip.mode === 'bus').length,
-          metro: s.trips.filter((trip) => trip.mode === 'metro').length,
-          's-tog': s.trips.filter((trip) => trip.mode === 's-tog').length,
-          train: s.trips.filter((trip) => trip.mode === 'train').length,
-        })
-      }).pipe(Effect.provide(onTimetable({ logged })))
-    },
-  )
+  it.effect('logs each run with the trips by mode and state, and the timetable age', () => {
+    const logged: Logged[] = []
+    return Effect.gen(function* () {
+      yield* TestClock.setTime(MOMENT)
+      const s = yield* snapshot
+      const lines = logged.flatMap(({ message }) =>
+        Array.isArray(message) && message[0] === 'Tracker run' ? [message[1] as unknown] : [],
+      )
+      expect(lines).toEqual([
+        expect.objectContaining({
+          source: { kind: 'timetable' },
+          modes: s.status.modes,
+          states: { 'timetable-only': s.trips.length },
+          timetable: { prepared: '2026-06-02', last: '2026-08-26', daysLeft: 72, daysOld: 14 },
+        }),
+      ])
+      expect(s.status.modes).toEqual({
+        bus: s.trips.filter((trip) => trip.mode === 'bus').length,
+        metro: s.trips.filter((trip) => trip.mode === 'metro').length,
+        's-tog': s.trips.filter((trip) => trip.mode === 's-tog').length,
+        train: s.trips.filter((trip) => trip.mode === 'train').length,
+      })
+    }).pipe(Effect.provide(onTimetable({ logged })))
+  })
 
-  it.effect(
-    'runs as a healthy run with no calls even when its store reads the month as spent',
-    () =>
-      Effect.gen(function* () {
-        yield* TestClock.setTime(MOMENT)
-        // A counter no run on this source writes, set as a spent month's would be.
-        yield* (yield* Store).set(callsKey(keyPrefixOf(timetableSource), '2026-06'), SPENT_AT)
-        const s = yield* snapshot
-        expect(s.api).toEqual({ status: 'ok', since: MOMENT })
-        expect(s.status.calls).toEqual([])
-        for (const trip of s.trips) expect(trip.state).toBe('timetable-only')
-      }).pipe(Effect.provide(onTimetable())),
-  )
-
-  it('keeps its store keys apart from every other source’s', () => {
-    const prefixes = ['rejseplanen', 'simulated', 'simulated:spent', 'recording:weekday'].map(
-      (setting) => keyPrefixOf(readSource(setting)),
-    )
-    expect(keyPrefixOf(timetableSource)).toBe('mylder:timetable')
-    expect(prefixes).not.toContain(keyPrefixOf(timetableSource))
+  it('keeps its store keys under the timetable source’s prefix', () => {
+    expect(KEY_PREFIX).toBe('mylder:timetable')
   })
 })

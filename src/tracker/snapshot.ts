@@ -4,13 +4,10 @@
 // since the epoch, intervals and delays seconds.
 import 'server-only'
 import { Schema } from 'effect'
-import { SOURCE_KINDS } from '../domain/source.ts'
 
 const optional = Schema.optionalKey
 
 export const DataState = Schema.Literals(['estimated', 'timetable-only', 'no-signal'])
-
-export const PositionMode = Schema.Literals(['REPORT_ONLY', 'CALC_REPORT', 'alternating', 'none'])
 
 export const Mode = Schema.Literals(['bus', 'metro', 's-tog', 'train', 'light-rail'])
 
@@ -65,32 +62,10 @@ export const SnapshotTrip = Schema.Struct({
    * stop it has passed, which it is never drawn before.
    */
   passed: optional(Schema.Number),
-  vehicleNumber: optional(Schema.String),
-  /** Rejseplanen's journey number and day, `ZI@DA`, once the trip has been in an answer. */
-  journey: optional(Schema.String),
 })
 
-export const ApiHealth = Schema.Struct({
-  status: Schema.Literals(['ok', 'empty', 'error', 'spent']),
-  since: Schema.Number,
-  /** For an error: timeout, network, status, body or refused. */
-  kind: optional(Schema.String),
-})
-
-export const Budget = Schema.Struct({
-  level: Schema.Literals(['normal', 'stretched', 'tight', 'spent']),
-  /** Calls this month, every source's own count. */
-  calls: Schema.Number,
-  /** When spent, the date live data resumes. */
-  resumes: optional(Schema.String),
-})
-
-export const SnapshotSource = Schema.Struct({
-  /** The kinds `SOURCE_DESCRIPTIONS` describes (src/domain/source.ts), every one required. */
-  kind: Schema.Literals(SOURCE_KINDS),
-  /** The scenario or the recording's folder. */
-  name: optional(Schema.String),
-})
+/** Where the snapshot's trips come from: the timetable, the one source (ADR 0020). */
+export const SnapshotSource = Schema.Struct({ kind: Schema.Literal('timetable') })
 
 /**
  * Where the snapshot's updates come from (`MYLDER_UPDATES`, spec #146): SIRI-ET's update table
@@ -113,18 +88,6 @@ export const SnapshotUpdates = Schema.Struct({
 
 /** The run's own figures, which the about panel shows and a monitor can poll. */
 export const Status = Schema.Struct({
-  calls: Schema.Array(
-    Schema.Struct({
-      service: Schema.String,
-      outcome: Schema.String,
-      attempts: Schema.Number,
-      ms: Schema.Number,
-      /** The HTTP status of a call that failed with one. */
-      status: optional(Schema.Number),
-    }),
-  ),
-  /** Journeys in the answer that no trip of the timetable fits; counted, not drawn. */
-  unmatched: Schema.Number,
   /** The snapshot's trips by mode and by data state. */
   modes: Schema.Record(Schema.String, Schema.Number),
   states: Schema.Record(Schema.String, Schema.Number),
@@ -150,20 +113,7 @@ export const Snapshot = Schema.Struct({
   timetableVersion: Schema.String,
   /** Set when the timetable has under 7 days of service left, for the page's notice. */
   timetableRunningOut: optional(Schema.Literal(true)),
-  positionMode: PositionMode,
-  /** In alternating mode, which mode this run asked in, or the last run that called. */
-  answerMode: optional(Schema.Literals(['REPORT_ONLY', 'CALC_REPORT'])),
-  /** The answer's own `planRtTs`. */
-  apiTime: optional(Schema.String),
-  api: ApiHealth,
-  budget: Budget,
   store: Schema.Literals(['ok', 'unavailable']),
-  /**
-   * By mode, when a position answer last carried one of its trips, kept after those trips have
-   * gone, for the "No bus positions since 08:09" card. Moments before the earliest service day
-   * still running are dropped, so a mode no answer has carried since then is absent.
-   */
-  lastSeen: Schema.Record(Schema.String, Schema.Number),
   source: SnapshotSource,
   updates: SnapshotUpdates,
   status: Status,

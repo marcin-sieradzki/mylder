@@ -4,7 +4,7 @@
 import 'server-only'
 import { browserFileResponse, manifestResponse, trackerAnswers } from './route-answers.ts'
 import { runTracker, TIMETABLE_FROM_VARIABLE, timetableDirOf } from './runtime.ts'
-import { readSource, updatesFor, type Source } from './source.ts'
+import { readSource, SOURCE_VARIABLE, updatesFor } from './source.ts'
 import { readUpdates, UPDATES_VARIABLE } from './updates.ts'
 import { filesIn, type ReadTimetableFile } from './timetable.ts'
 
@@ -20,15 +20,9 @@ export const stopArrivalsResponse = answers.arrivals
 
 export const tripResponse = answers.trip
 
-/**
- * The source the environment names, read at request time as the tracker's is; one it can't read
- * throws, inside each route's try so it answers 503 as the tracker's routes do.
- */
-const environmentSource = (): Source => readSource(process.env.MYLDER_SOURCE)
-
 /** The current manifest, which the map starts from before its first snapshot. */
-export const timetableManifestResponse = (source?: Source): Promise<Response> =>
-  manifestResponse(sourceFiles(source))
+export const timetableManifestResponse = (dir?: string): Promise<Response> =>
+  manifestResponse(timetableFiles(dir))
 
 /**
  * One of the files of a version the browser loads (`manifest`, `stops`, `patterns`, `paths` or
@@ -37,19 +31,21 @@ export const timetableManifestResponse = (source?: Source): Promise<Response> =>
 export const timetableFileResponse = (
   version: string,
   file: string,
-  source?: Source,
-): Promise<Response> => browserFileResponse(sourceFiles(source), version, file)
+  dir?: string,
+): Promise<Response> => browserFileResponse(timetableFiles(dir), version, file)
 
 /**
- * The files of a source's timetable folder: a recording's own, the saved folder the timetable
- * source runs on (`MYLDER_TIMETABLE_FROM`, or else the recording its updates replay), or the
- * deployed one. The source is read at each read, inside the route's try.
+ * The files of the timetable folder the tracker reads, `dir` when given: the saved folder it runs
+ * on (`MYLDER_TIMETABLE_FROM`, or else the recording its updates replay), or the deployed one. The
+ * environment is read at each read, inside the route's try, so a setting it can't read answers
+ * 503 as the tracker's routes do.
  */
-const sourceFiles =
-  (source?: Source): ReadTimetableFile =>
+const timetableFiles =
+  (dir?: string): ReadTimetableFile =>
   (file) => {
-    const running = source ?? environmentSource()
+    if (dir) return filesIn(dir)(file)
+    readSource(process.env[SOURCE_VARIABLE])
     const from = process.env[TIMETABLE_FROM_VARIABLE]
-    const { updates } = updatesFor(running, readUpdates(process.env[UPDATES_VARIABLE]), from)
-    return filesIn(timetableDirOf(running, from, updates))(file)
+    const { updates } = updatesFor(readUpdates(process.env[UPDATES_VARIABLE]), from)
+    return filesIn(timetableDirOf(from, updates))(file)
   }

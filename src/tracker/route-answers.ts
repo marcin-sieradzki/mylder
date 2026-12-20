@@ -1,9 +1,8 @@
 // The tracker's answers to the routes, each run on the runtime a caller gives, and the timetable
 // files', each read through the function a caller gives: the server's routes (./routes.ts) run
 // them on this instance's runtime and its timetable folder, the demo's worker (src/demo/) on its
-// own, so it builds them without the server's environment and every source's adapter. Each
-// carries the CDN header for its snapshot, read on the tracker's own clock, which a recording
-// sets; a snapshot that can't be built at all, because the timetable can't be read, is a 503.
+// own, so it builds them without the server's environment. Each carries the CDN header for its
+// snapshot, read on the tracker's own clock, which a saved folder sets; a snapshot that can't be built at all, because the timetable can't be read, is a 503.
 // Their core, `cdnAnswer` (`cdn-answer.ts`), takes any value with a next due, so another feed
 // answers the same way. Each timetable version's files are kept for good.
 import 'server-only'

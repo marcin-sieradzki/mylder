@@ -20,12 +20,7 @@ const saved = (recording: string, name: string): Snapshot =>
     readFileSync(join(process.cwd(), 'recordings', recording, 'snapshots', name), 'utf8'),
   ) as Snapshot
 
-// 07:25 on the weekday recording, its timetable prepared on 2 June, after six position calls and
-// 07:25 on the weekday recording, its timetable prepared on 2 June, after six position calls;
-// and a month spent.
-const weekday = saved('weekday', '0006.json')
-const spent = saved('spent', '0003.json')
-// 07:25 on the timetable source, as production serves it.
+// 07:25 on the timetable source, its timetable prepared on 2 June, as production serves it.
 const onTimetable = saved('timetable-source', '0006.json')
 const aircraft = JSON.parse(
   readFileSync(
@@ -81,10 +76,10 @@ afterEach(() => {
 
 describe('the About dialog', () => {
   it('gives the terms, the states, the page’s status and the keys, in English', () => {
-    show('en', weekday)
+    show('en', onTimetable)
     const dialog = openDialog('About Mylder')
     expect(dialog).toHaveTextContent(
-      'Realtime data and the timetable: Rejseplanen, under CC BY 4.0. Timetable of 2 June.',
+      'Timetable data: Rejseplanen, under CC BY 4.0. Timetable of 2 June.',
     )
     expect(dialog).toHaveTextContent(
       'Map: © OpenStreetMap contributors under the ODbL, © OpenMapTiles, OpenFreeMap.',
@@ -100,17 +95,12 @@ describe('the About dialog', () => {
     for (const sentence of STATE_KEYS.map((key) => en.about.states[key])) {
       expect(dialog).toHaveTextContent(sentence)
     }
-    expect(fact(dialog, 'Source')).toBe('A recording, weekday')
-    expect(dialog).toHaveTextContent('The vehicles on this page are not real.')
-    expect(fact(dialog, 'Positions')).toBe('Reports and computed positions, by turns')
-    expect(fact(dialog, "Rejseplanen's realtime")).toBe('07:25:00')
+    expect(fact(dialog, 'Source')).toBe("Rejseplanen's timetable, no live positions yet")
     expect(fact(dialog, 'Poll')).toBe('Every 60 s')
     expect(within(dialog).getByRole('link', { name: 'its licence' })).toHaveAttribute(
       'href',
       'https://github.com/marcin-sieradzki/mylder/blob/main/src/map/style/LICENSE.md',
     )
-    expect(fact(dialog, 'Data budget')).toBe('Normal')
-    expect(fact(dialog, 'Calls this month')).toBe('6')
     expect(keysIn(dialog)).toEqual([
       '+',
       '−',
@@ -134,10 +124,10 @@ describe('the About dialog', () => {
   })
 
   it('gives them in Danish', () => {
-    show('da', weekday)
+    show('da', onTimetable)
     const dialog = openDialog('Om Mylder')
     expect(dialog).toHaveTextContent(
-      'Realtidsdata og køreplan: Rejseplanen, under CC BY 4.0. Køreplan fra 2. juni.',
+      'Køreplansdata: Rejseplanen, under CC BY 4.0. Køreplan fra 2. juni.',
     )
     expect(dialog).toHaveTextContent(
       'OpenFreeMap.Bygningshøjderne kommer fra OpenStreetMap og er omtrentlige.',
@@ -145,10 +135,8 @@ describe('the About dialog', () => {
     for (const sentence of STATE_KEYS.map((key) => da.about.states[key])) {
       expect(dialog).toHaveTextContent(sentence)
     }
-    expect(fact(dialog, 'Kilde')).toBe('En optagelse, weekday')
-    expect(fact(dialog, 'Positioner')).toBe('Meldinger og beregnede positioner på skift')
-    expect(fact(dialog, 'Databudget')).toBe('Normalt')
-    expect(fact(dialog, 'Kald denne måned')).toBe('6')
+    expect(fact(dialog, 'Kilde')).toBe('Rejseplanens køreplan, endnu ingen livepositioner')
+    expect(fact(dialog, 'Forespørgsel')).toBe('Hvert 60. sekund')
     expect(dialog).toHaveTextContent('lukker køretøjets kort eller panel')
     expect(dialog).toHaveTextContent(
       'Pauseknappen ved siden af zoomknapperne stopper køretøjerne, og afspilningsknappen sætter dem i gang igen.',
@@ -170,21 +158,6 @@ describe('the About dialog', () => {
     ])
     expect(dialog).toHaveTextContent('Skift + ← og → drejer kortet.')
     expect(dialog).toHaveTextContent('Skift + ↑ og ↓ vipper det.')
-    act(() => {
-      liveSnapshot.update({
-        snapshot: {
-          ...weekday,
-          source: { kind: 'simulated', name: 'patchy' },
-          positionMode: 'CALC_REPORT',
-        },
-      })
-    })
-    expect(fact(dialog, 'Kilde')).toBe('Simulerede køretøjer, scenarie patchy')
-    expect(fact(dialog, 'Positioner')).toBe('Positioner beregnet af Rejseplanen')
-    act(() => {
-      liveSnapshot.update({ snapshot: { ...weekday, source: { kind: 'rejseplanen' } } })
-    })
-    expect(fact(dialog, 'Kilde')).toBe('Rejseplanen')
   })
 
   it('credits adsb.lol for the aircraft beside the map, in English and Danish', () => {
@@ -265,25 +238,6 @@ describe('the About dialog', () => {
     expect(openDialog('About Mylder')).not.toHaveTextContent('Aircraft')
   })
 
-  it('names the simulation and Rejseplanen as sources', () => {
-    const simulated: Snapshot = {
-      ...weekday,
-      source: { kind: 'simulated', name: 'patchy' },
-      positionMode: 'CALC_REPORT',
-      answerMode: undefined,
-    }
-    show('en', simulated)
-    let dialog = openDialog('About Mylder')
-    expect(fact(dialog, 'Source')).toBe('Simulated vehicles, scenario patchy')
-    expect(fact(dialog, 'Positions')).toBe('Positions computed by Rejseplanen')
-    act(() => {
-      liveSnapshot.update({ snapshot: { ...weekday, source: { kind: 'rejseplanen' } } })
-    })
-    dialog = screen.getByRole('dialog', { name: 'About Mylder' })
-    expect(fact(dialog, 'Source')).toBe('Rejseplanen')
-    expect(dialog).not.toHaveTextContent('not real')
-  })
-
   it('lists only the states a vehicle can be in, Estimated, Timetable only and No signal, in English and Danish', () => {
     show('en', onTimetable)
     expect(statesIn(openDialog('About Mylder'), en.about.states.estimated)).toEqual([
@@ -323,8 +277,6 @@ describe('the About dialog', () => {
         'https://creativecommons.org/licenses/by/4.0/',
       )
       expect(dialog).not.toHaveTextContent("live positions aren't connected yet")
-      expect(fact(dialog, 'Positions')).toBe('No position calls')
-      expect(fact(dialog, 'Calls this month')).toBe('0')
     })
 
     it('says it in Danish', () => {
@@ -342,19 +294,6 @@ describe('the About dialog', () => {
     })
   })
 
-  it('gives the budget line when the poll has stretched, and the date live data resumes', () => {
-    show('en', { ...weekday, pollInterval: 120, budget: { level: 'tight', calls: 41_000 } })
-    let dialog = openDialog('About Mylder')
-    expect(dialog).toHaveTextContent('Updating every 2 min to stay within the data budget.')
-    expect(fact(dialog, 'Data budget')).toBe('Tight')
-    expect(fact(dialog, 'Calls this month')).toBe('41,000')
-    act(() => liveSnapshot.update({ snapshot: spent }))
-    dialog = screen.getByRole('dialog', { name: 'About Mylder' })
-    expect(dialog).toHaveTextContent(
-      "Live data is paused until 1 July: this month's calls are used up.",
-    )
-  })
-
   it('lists no disruption messages among the status facts, since none are asked for', () => {
     for (const [lang, name, label] of [
       ['en', 'About Mylder', 'Disruptions'],
@@ -368,38 +307,23 @@ describe('the About dialog', () => {
     }
   })
 
-  it('says on the timetable source that Rejseplanen’s realtime isn’t connected yet, not Unknown', () => {
-    // Its last saved minute: Rejseplanen was never asked, so there is no realtime time to give.
-    show('en', onTimetable)
-    let dialog = openDialog('About Mylder')
-    expect(fact(dialog, "Rejseplanen's realtime")).toBe('Not connected yet')
-    expect(within(dialog).queryByText('Unknown')).not.toBeInTheDocument()
-    act(() => aboutDialog.close())
-    cleanup()
-    show('da', onTimetable)
-    dialog = openDialog('Om Mylder')
-    expect(fact(dialog, 'Rejseplanens realtid')).toBe('Ikke koblet på endnu')
-    expect(within(dialog).queryByText('Ukendt')).not.toBeInTheDocument()
-  })
-
-  it('still reads Unknown on any other source that has no realtime time yet', () => {
-    const { apiTime, ...noRealtime } = weekday
-    expect(apiTime).toBeDefined()
-    show('en', noRealtime)
-    const value = within(openDialog('About Mylder')).getByText("Rejseplanen's realtime", {
-      selector: 'dt',
-    }).nextElementSibling as HTMLElement
-    expect(value).toHaveTextContent('Unknown')
-    expect(value).toHaveAttribute('data-unknown')
-  })
-
-  it('gives the budget line in Danish, in the page notice’s words', () => {
-    show('da', { ...weekday, pollInterval: 90, budget: { level: 'stretched', calls: 30_000 } })
-    const dialog = openDialog('Om Mylder')
-    expect(dialog).toHaveTextContent(
-      'Kortet opdateres hvert 90. sekund for at overholde databudgettet.',
-    )
-    expect(fact(dialog, 'Forespørgsel')).toBe('Hvert 90. sekund')
+  it('lists only the facts the timetable and SIRI-ET give: no positions, realtime, budget or calls', () => {
+    for (const [lang, name, labels] of [
+      [
+        'en',
+        'About Mylder',
+        ['Positions', "Rejseplanen's realtime", 'Data budget', 'Calls this month'],
+      ],
+      ['da', 'Om Mylder', ['Positioner', 'Rejseplanens realtid', 'Databudget', 'Kald denne måned']],
+    ] as const) {
+      show(lang, onTimetable)
+      const dialog = openDialog(name)
+      for (const label of labels) {
+        expect(within(dialog).queryByText(label, { selector: 'dt' })).toBeNull()
+      }
+      act(() => aboutDialog.close())
+      cleanup()
+    }
   })
 
   it('opens from the corner credit’s Rejseplanen link, and Esc closes it and returns focus', async () => {

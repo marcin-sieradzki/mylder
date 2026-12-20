@@ -34,8 +34,7 @@ const LISTENER = { url: 'https://listener.example/table', token: TOKEN }
 const cph = (time: string) => Date.parse(`2026-10-31T${time}+01:00`)
 
 /** The tracker on the timetable source with updates from `updates`. */
-const onTimetable = (updates: Updates) =>
-  trackerLayer({ timetable, source: { kind: 'timetable' }, updates, cpu: stoppedCpu })
+const onTimetable = (updates: Updates) => trackerLayer({ timetable, updates, cpu: stoppedCpu })
 
 /** The snapshot at a moment, Copenhagen time, its run's log line kept quiet. */
 const snapshotAt = (time: string) =>
@@ -271,7 +270,7 @@ describe('SIRI-ET’s delays from the listener’s table, fetched over HTTPS', (
   const onListener = (http: Layer.Layer<Http.HttpClient.HttpClient>) =>
     trackerLayer({
       timetable,
-      source: { kind: 'timetable' },
+
       updates: { kind: 'siri' },
       listener: LISTENER,
       updatesHttp: http,
@@ -330,7 +329,7 @@ describe('SIRI-ET’s delays from the listener’s table, fetched over HTTPS', (
           Effect.provide(
             trackerLayer({
               timetable,
-              source: { kind: 'timetable' },
+
               updates: { kind: 'siri' },
               listener: { url: `http://127.0.0.1:${portOf(server)}/table`, token: TOKEN },
               cpu: stoppedCpu,
@@ -488,7 +487,7 @@ describe('SIRI-ET’s delays from the listener’s table, fetched over HTTPS', (
           Layer.merge(
             trackerLayer({
               timetable,
-              source: { kind: 'timetable' },
+
               updates: { kind: 'siri' },
               updatesHttp: serving({}),
               cpu: stoppedCpu,
@@ -551,7 +550,7 @@ describe('SIRI-ET’s delays from the listener’s table, fetched over HTTPS', (
           Layer.merge(
             trackerLayer({
               timetable,
-              source: { kind: 'timetable' },
+
               updates: { kind: 'siri' },
               listener: { url, token: TOKEN },
               updatesHttp: http,

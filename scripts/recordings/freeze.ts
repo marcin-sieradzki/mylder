@@ -1,37 +1,28 @@
-// Freezes the recordings in `recordings/` from their plans (src/tracker/recording/plans.ts), and
-// with them the saved snapshots screen tests use: `npm run recordings`. Each folder is rewritten
-// whole: its plan's fixture timetable prepared into `timetable/`, `clock.json`, each service's answers
-// in call order, the tracker's snapshot of every minute in `snapshots/`, and in `answers/` the stop
-// answers the plan saves. Its `aircraft/` folder is
-// kept as it is, and the aircraft snapshot of each of its calls saved in `answers/aircraft/`. The
-// timetable source's plans are saved the same way, with no answers, since that source makes no
-// call and they are no recordings to replay; their `clock.json` is the moment
-// `MYLDER_TIMETABLE_FROM` starts the timetable source at. A SIRI-ET recording's plan runs the
-// timetable source with updates from its messages, and only its snapshots and answers are saved.
-import { mkdir, readdir, rm, writeFile } from 'node:fs/promises'
+// Saves the tracker's runs in `recordings/` from their plans (src/tracker/recording/plans.ts), the
+// saved snapshots screen tests use: `npm run recordings`. A timetable source's plan rewrites its
+// folder whole: its fixture timetable prepared into `timetable/`, `clock.json`, the moment
+// `MYLDER_TIMETABLE_FROM` starts the timetable source at, the tracker's snapshot of every minute
+// in `snapshots/`, and in `answers/` the stop answers the plan saves. A SIRI-ET recording's plan
+// runs the timetable source with updates from its messages, and only its snapshots and answers are
+// saved. An aircraft recording's `aircraft/` folder is kept as it is, and the aircraft snapshot of
+// each of its calls saved in `answers/aircraft/`.
+import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { Effect } from 'effect'
-import {
-  callFile,
-  fileContent,
-  recordingDir,
-  type RecordingClock,
-} from '../../src/tracker/recording/layer.ts'
+import { callFile, recordingDir, type RecordingClock } from '../../src/tracker/recording/layer.ts'
 import {
   aircraftFile,
-  freeze,
   onTimetable,
   replayAircraft,
   savedAnswers,
-  UNFROZEN,
   withUpdates,
   type Served,
 } from '../../src/tracker/recording/freeze.ts'
 import {
-  RECORDINGS,
+  AIRCRAFT_RECORDINGS,
   TIMETABLE_PLANS,
   UPDATES_PLANS,
-  type RecordingPlan,
+  type TimetablePlan,
 } from '../../src/tracker/recording/plans.ts'
 import { loadTimetable, type Timetable } from '../../src/tracker/timetable.ts'
 import { prepareTimetable } from '../timetable/prepare.ts'
@@ -42,13 +33,10 @@ const writeJson = async (path: string, value: unknown) => {
   await writeFile(path, `${JSON.stringify(value, null, 2)}\n`)
 }
 
-/** Empties a plan's folder but for what is its own, and prepares its fixture timetable in it. */
+/** Empties a plan's folder and prepares its fixture timetable in it. */
 async function emptied(name: string, fixture = 'gtfs'): Promise<Timetable> {
   const dir = recordingDir(name)
-  const entries = await readdir(dir).catch(() => [])
-  for (const entry of entries.filter((each) => !UNFROZEN.includes(each))) {
-    await rm(join(dir, entry), { recursive: true, force: true })
-  }
+  await rm(dir, { recursive: true, force: true })
   await prepareTimetable({
     gtfs: fixtureDir(fixture),
     out: join(dir, 'timetable'),
@@ -61,7 +49,7 @@ async function emptied(name: string, fixture = 'gtfs'): Promise<Timetable> {
 
 /** Saves what the routes served over a plan: its snapshots and route answers. */
 async function saveServed(
-  plan: Pick<RecordingPlan, 'name' | 'answers'>,
+  plan: Pick<TimetablePlan, 'name' | 'answers'>,
   timetable: Timetable,
   { snapshots }: Served,
 ): Promise<string> {
@@ -76,27 +64,6 @@ async function saveServed(
 
 const only = process.argv.slice(2)
 const chosen = (name: string) => only.length === 0 || only.includes(name)
-
-for (const plan of RECORDINGS.filter((each) => chosen(each.name))) {
-  const dir = recordingDir(plan.name)
-  const timetable = await emptied(plan.name, plan.fixture)
-  const { calls, ...served } = await Effect.runPromise(freeze(plan, timetable))
-  const clock: RecordingClock = { start: new Date(plan.start).toISOString() }
-  await writeJson(join(dir, 'clock.json'), clock)
-  for (const [service, recorded] of calls) {
-    for (const [i, call] of recorded.entries()) {
-      await writeJson(join(dir, service, callFile(i)), fileContent(call))
-    }
-  }
-  const saved = await saveServed(plan, timetable, served)
-  const aircraft = await Effect.runPromise(replayAircraft(dir))
-  for (const [i, snapshot] of aircraft.entries()) {
-    await writeJson(join(dir, aircraftFile(callFile(i))), snapshot)
-  }
-  const answered = [...calls].map(([service, each]) => `${each.length} ${service}`).join(', ')
-  const planes = aircraft.length ? `, ${aircraft.length} aircraft snapshots` : ''
-  console.log(`recordings/${plan.name}: ${answered}, ${saved}${planes}`)
-}
 
 for (const plan of TIMETABLE_PLANS.filter((each) => chosen(each.name))) {
   const timetable = await emptied(plan.name, plan.fixture)
@@ -116,4 +83,15 @@ for (const plan of UPDATES_PLANS.filter((each) => chosen(each.name))) {
   const timetable = await loadTimetable(join(dir, 'timetable'))
   const saved = await saveServed(plan, timetable, await Effect.runPromise(withUpdates(plan, timetable)))
   console.log(`recordings/${plan.name}: the timetable source with its SIRI-ET updates, ${saved}`)
+}
+
+for (const name of AIRCRAFT_RECORDINGS.filter(chosen)) {
+  // The folder's answers are recorded: only the aircraft snapshots saved beside them are new.
+  const dir = recordingDir(name)
+  await rm(join(dir, aircraftFile('')), { recursive: true, force: true })
+  const aircraft = await Effect.runPromise(replayAircraft(dir))
+  for (const [i, snapshot] of aircraft.entries()) {
+    await writeJson(join(dir, aircraftFile(callFile(i))), snapshot)
+  }
+  console.log(`recordings/${name}: ${aircraft.length} aircraft snapshots`)
 }

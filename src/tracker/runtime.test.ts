@@ -2,7 +2,6 @@ import { Effect, ManagedRuntime } from 'effect'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { timetableManifestResponse } from './routes'
 import { environmentLayer, timetableDirOf } from './runtime'
-import { readSource } from './source'
 import { TIMETABLE_DIR } from './timetable'
 import { Tracker } from './tracker'
 
@@ -29,13 +28,19 @@ afterEach(() => {
 })
 
 describe('the default source', () => {
-  it('is the timetable when MYLDER_SOURCE is unset or empty: no call, nothing simulated', async () => {
+  it('is the timetable when MYLDER_SOURCE is unset or empty', async () => {
     for (const env of [{}, { MYLDER_SOURCE: '' }] as Record<string, string>[]) {
       const snapshot = await snapshotOn(env)
       expect(snapshot.source).toEqual({ kind: 'timetable' })
-      expect(snapshot.positionMode).toBe('none')
-      expect(snapshot.status.calls).toEqual([])
-      expect(snapshot.budget).toMatchObject({ calls: 0 })
+      expect(snapshot.pollInterval).toBe(60)
+    }
+  })
+
+  it('refuses a source Mylder no longer has', async () => {
+    for (const setting of ['simulated', 'recording:weekday', 'rejseplanen']) {
+      await expect(environmentLayer({ MYLDER_SOURCE: setting })).rejects.toThrow(
+        /is not timetable, the only source/,
+      )
     }
   })
 })
@@ -47,7 +52,6 @@ describe('the timetable source on a saved folder', () => {
       MYLDER_TIMETABLE_FROM: 'timetable-ending',
     })
     expect(snapshot.source).toEqual({ kind: 'timetable' })
-    expect(snapshot.status.calls).toEqual([])
     expect(snapshot.serviceDay).toBe('2026-08-25')
     expect(snapshot.timetableVersion).toBe('2026-06-02-4f2b8119')
     expect(snapshot.timetableRunningOut).toBe(true)
@@ -63,16 +67,9 @@ describe('the timetable source on a saved folder', () => {
     expect(manifest.version).toBe('2026-06-02-4f2b8119')
   })
 
-  it('is ignored by every other source, and the timetable source alone runs on the deployed one', async () => {
-    const recorded = await snapshotOn({
-      MYLDER_SOURCE: 'recording:weekday',
-      MYLDER_TIMETABLE_FROM: 'timetable-ending',
-    })
-    expect(recorded.serviceDay).toBe('2026-06-16')
-    // Without it, as in production, the timetable source reads the deployed timetable.
-    expect(timetableDirOf(readSource('timetable'), undefined)).toBe(TIMETABLE_DIR)
-    expect(timetableDirOf(readSource('timetable'), ' ')).toBe(TIMETABLE_DIR)
-    expect(timetableDirOf(readSource('simulated'), 'timetable-ending')).toBe(TIMETABLE_DIR)
+  it('is unset in production, where the timetable source reads the deployed timetable', () => {
+    expect(timetableDirOf(undefined)).toBe(TIMETABLE_DIR)
+    expect(timetableDirOf(' ')).toBe(TIMETABLE_DIR)
   })
 })
 
@@ -116,12 +113,6 @@ describe('updates from a SIRI-ET recording, MYLDER_UPDATES=recording:<folder>', 
   it('is ignored, and logged, where the source runs at another clock than the recording’s', async () => {
     const logged = vi.spyOn(console, 'log').mockImplementation(() => {})
     try {
-      const recorded = await snapshotOn({
-        MYLDER_SOURCE: 'recording:weekday',
-        MYLDER_UPDATES: 'recording:siri-et',
-      })
-      expect(recorded.serviceDay).toBe('2026-06-16')
-      expect(recorded.updates.kind).toBe('off')
       const ending = await snapshotOn({
         MYLDER_TIMETABLE_FROM: 'timetable-ending',
         MYLDER_UPDATES: 'recording:siri-et',
@@ -129,14 +120,9 @@ describe('updates from a SIRI-ET recording, MYLDER_UPDATES=recording:<folder>', 
       expect(ending.serviceDay).toBe('2026-08-25')
       expect(ending.updates.kind).toBe('off')
       const lines = logged.mock.calls.map((call) => call.map(String).join(' '))
-      expect(lines.filter((line) => line.includes('is ignored under'))).toHaveLength(2)
+      expect(lines.filter((line) => line.includes('is ignored under'))).toHaveLength(1)
     } finally {
       logged.mockRestore()
     }
-  })
-
-  it('is ignored under the simulation, whose snapshot names updates off', async () => {
-    const snapshot = await snapshotOn({ MYLDER_SOURCE: 'simulated', MYLDER_UPDATES: 'siri' })
-    expect(snapshot.updates.kind).toBe('off')
   })
 })

@@ -27,10 +27,6 @@ const BUS_WAITING = 'bus.991.7ce514fd98.20260616.0730'
 // delay.
 const withDelays = saved('siri-et', '0001.json')
 const BUS_ESTIMATED = 'bus.2A.643c65fb6f.20261031.0857'
-// Rejseplanen's positions: the weekday recording's sixth minute, also fetched at 07:25:00, whose
-// answer names its trips and places none, so A is Timetable only.
-const reported = saved('weekday', '0006.json')
-const A_LIVE = 's-tog.A.0bc307e3eb.20260616.0707'
 
 /**
  * Opens the card on `key`, as a hover does, with the server's clock `seconds` after the fetch of
@@ -113,24 +109,6 @@ describe("a dot's card", () => {
       document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     })
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
-  })
-})
-
-describe("a dot's card on Rejseplanen's positions", () => {
-  it('says Timetable only for a trip a position answer carried, with no report or age', () => {
-    openCard('en', A_LIVE, 20, reported)
-    expect(card()).toHaveTextContent('S-tog A to Hillerød St.')
-    expect(card()).toHaveTextContent('Timetable only')
-    expect(card()).not.toHaveTextContent(/Live|Reported|Last seen|Ageing/)
-    act(() => vi.advanceTimersByTime(230_000))
-    expect(card()).toHaveTextContent('Timetable only')
-  })
-
-  it('says the same in Danish', () => {
-    openCard('da', A_LIVE, 20, reported)
-    expect(card()).toHaveTextContent('S-tog A mod Hillerød St.')
-    expect(card()).toHaveTextContent('Kun køreplan')
-    expect(card()).not.toHaveTextContent(/Meldt|Sidst set|Ældre/)
   })
 })
 

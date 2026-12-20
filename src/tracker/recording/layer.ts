@@ -1,9 +1,8 @@
-// A recorded API (docs/testing-seams.md, "The API"): an `HttpClient` that replays a recording
-// folder, for any API that says which folder a call's URL names. Each folder's files answer its
-// calls in order (`journeyPos/0001.json`, `0002.json`, ...), a file may describe a failure
-// instead of an answer, and a folder with no files left repeats its last one, or, in the demo's
-// loop, starts again from its first. A keyed folder keeps its calls by what each asks for, a
-// subfolder for each key, so a departure board's answers are its stop's alone.
+// A recorded API (docs/testing-seams.md, "The aircraft feed"): an `HttpClient` that replays a
+// recording folder, for any API that says which folder a call's URL names. Each folder's files
+// answer its calls in order (`aircraft/0001.json`, `0002.json`, ...), a file may describe a
+// failure instead of an answer, and a folder with no files left repeats its last one, or, in the
+// demo's loop, starts again from its first.
 import 'server-only'
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -30,21 +29,12 @@ export type Recorded =
 /** A recording's calls, by folder, each folder's in the order they were made. */
 export type Calls = ReadonlyMap<string, readonly Recorded[]>
 
-/** An API as a recording keeps it: Rejseplanen's is `RECORDED_REJSEPLANEN`. */
+/** An API as a recording keeps it: the aircraft feed's is `RECORDED_AIRCRAFT`. */
 export interface RecordedApi {
   /** The folders its calls are kept in, one for each kind of call. */
   readonly folders: readonly string[]
   /** The folder a request's URL calls, if any. */
   readonly folderOf: (url: URL) => string | undefined
-  /**
-   * The folders whose calls are kept by the key a call's URL names, such as the stops a departure
-   * board is asked for: in `<folder>/<key>/`, each key's calls in order, so one key's answers
-   * never answer another's. A call to such a folder with no key answers as unknown.
-   */
-  readonly keyed?: {
-    readonly folders: readonly string[]
-    readonly keyOf: (url: URL) => string | undefined
-  }
   /** Its answer to a call the recording has no folder for. */
   readonly unknown: (request: Http.Request, url: URL) => Http.Response
 }
@@ -95,10 +85,6 @@ export function readRecorded(content: unknown): Recorded {
   throw new Error(`Not a recorded failure: ${JSON.stringify(content)}`)
 }
 
-/** A recorded call as its file holds it: the inverse of `readRecorded`. */
-export const fileContent = (recorded: Recorded): unknown =>
-  'answer' in recorded ? recorded.answer : recorded
-
 /** The answer a recorded call gives a request. */
 export function answer(request: Http.Request, recorded: Recorded): Effect.Effect<Http.Response> {
   if ('answer' in recorded) return Effect.succeed(Http.json(request, 200, recorded.answer))
@@ -116,17 +102,6 @@ export function answer(request: Http.Request, recorded: Recorded): Effect.Effect
  * recordings do, or its calls again from the first, as the demo's planes do (ADR 0013).
  */
 export type WhenDone = 'repeat-last' | 'loop'
-
-/**
- * Where a call's answers are kept in a recording: the folder its URL calls, or in a keyed folder
- * its key's subfolder, such as `multiDepartureBoard/8600783`; none when there is no such place.
- */
-export function callFolder(api: RecordedApi, url: URL): string | undefined {
-  const folder = api.folderOf(url)
-  if (folder === undefined || !api.keyed?.folders.includes(folder)) return folder
-  const key = api.keyed.keyOf(url)
-  return key === undefined ? undefined : `${folder}/${key}`
-}
 
 /**
  * An `HttpClient` that replays calls: each folder's next one, and once none are left, as
@@ -150,11 +125,10 @@ export function recordedClient(
           ),
         )
       }
-      const kept = callFolder(api, url)
-      const recorded = kept ? (calls.get(kept) ?? []) : []
-      if (!kept || recorded.length === 0) return Effect.succeed(api.unknown(request, url))
-      const index = made.get(kept) ?? 0
-      made.set(kept, index + 1)
+      const recorded = folder ? (calls.get(folder) ?? []) : []
+      if (!folder || recorded.length === 0) return Effect.succeed(api.unknown(request, url))
+      const index = made.get(folder) ?? 0
+      made.set(folder, index + 1)
       const at =
         whenDone === 'loop' ? index % recorded.length : Math.min(index, recorded.length - 1)
       return answer(request, recorded[at])
@@ -217,9 +191,9 @@ export const bundledFiles = (bundle: Readonly<Record<string, unknown>>): Recordi
 })
 
 /**
- * A recording folder's calls to an API, each folder's files in the order their names sort, and
- * a keyed folder's by each of its keys' subfolders, read from its folder unless `files` says
- * otherwise. A folder that isn't there has no calls; one that can't be read fails.
+ * A recording folder's calls to an API, each folder's files in the order their names sort, read
+ * from its folder unless `files` says otherwise. A folder that isn't there has no calls; one that
+ * can't be read fails.
  */
 export async function readCalls(
   api: RecordedApi,
@@ -238,15 +212,7 @@ export async function readCalls(
       ),
     )
   }
-  for (const name of api.folders) {
-    if (!api.keyed?.folders.includes(name)) {
-      await read(name)
-      continue
-    }
-    for (const key of await files.list(join(/* turbopackIgnore: true */ dir, name))) {
-      await read(`${name}/${key}`)
-    }
-  }
+  for (const name of api.folders) await read(name)
   return calls
 }
 

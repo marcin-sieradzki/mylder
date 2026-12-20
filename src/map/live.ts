@@ -2,11 +2,9 @@
 // poll is going, in a store that React reads through `useSyncExternalStore` and the map's canvas
 // subscribes to outside React (docs/live-data.md, "The browser"). Each kind of snapshot has a
 // store of its own, filled by its own poll and on its own server's clock; the transit snapshot's
-// also keeps its last answer.
+// also keeps when the latest it has seen was built.
 import 'client-only'
 import { useSyncExternalStore } from 'react'
-import { lastAnswer } from '../domain/pause.ts'
-import { describeSource, type SourceDescription } from '../domain/source.ts'
 import type { Snapshot } from '../tracker/index.ts'
 import { pagePoll, snapshotPoller, snapshotRoute } from './poll.ts'
 
@@ -38,11 +36,10 @@ export interface LiveStore<S, L extends LiveState<S> = LiveState<S>> {
 
 export interface LiveSnapshot extends LiveState<Snapshot> {
   /**
-   * When the server received the latest position answer this page has seen, on the server's
-   * clock: the latest of each landed snapshot's last answer (src/domain/pause.ts), so it never
-   * counts up and holds through snapshots built from none. The store keeps it itself.
+   * When the server built the latest snapshot this page has seen, on the server's clock: the
+   * latest of each landed snapshot's `fetched`, so it never counts back. The store keeps it itself.
    */
-  readonly lastAnswer?: number
+  readonly lastFetched?: number
 }
 
 /** The transit snapshot's store. */
@@ -57,11 +54,10 @@ const NOTHING_YET: LiveSnapshot = {}
 export const serverNow = ({ clockOffset = 0 }: Pick<LiveState<unknown>, 'clockOffset'>): number =>
   Date.now() + clockOffset
 
-/** The latest answer time once `state`'s snapshot has landed; none once it is cleared. */
-function lastAnswerOf({ snapshot, lastAnswer: before }: LiveSnapshot): number | undefined {
+/** The latest build time once `state`'s snapshot has landed; none once it is cleared. */
+function lastFetchedOf({ snapshot, lastFetched: before }: LiveSnapshot): number | undefined {
   if (!snapshot) return undefined
-  const its = lastAnswer(snapshot)
-  return its === undefined || (before !== undefined && before > its) ? before : its
+  return before !== undefined && before > snapshot.fetched ? before : snapshot.fetched
 }
 
 /**
@@ -87,9 +83,9 @@ export function liveStore<S, L extends LiveState<S> = LiveState<S>>(
   }
 }
 
-/** A transit store holding nothing yet, which keeps the latest answer time itself. */
+/** A transit store holding nothing yet, which keeps the latest build time itself. */
 export const snapshotStore = (): SnapshotStore =>
-  liveStore<Snapshot, LiveSnapshot>((state) => ({ ...state, lastAnswer: lastAnswerOf(state) }))
+  liveStore<Snapshot, LiveSnapshot>((state) => ({ ...state, lastFetched: lastFetchedOf(state) }))
 
 /** The page's one transit store, filled by the page's one poll of it. */
 export const liveSnapshot = snapshotStore()
@@ -157,16 +153,6 @@ export function useSnapshot(store: LiveStore<unknown> = liveSnapshot): unknown {
 }
 
 /**
- * What a rider is told about the latest snapshot's source (src/domain/source.ts): whether it asks
- * Rejseplanen, has positions and brings messages, how it is named and credited, and its banner.
- * None until a snapshot has landed.
- */
-export function useSource(store: SnapshotStore = liveSnapshot): SourceDescription | undefined {
-  const snapshot = useSnapshot(store)
-  return snapshot && describeSnapshotSource(snapshot)
-}
-
-/**
  * Whether the latest snapshot has SIRI-ET's delays on (`MYLDER_UPDATES` set), for what credits
  * them: it renders again only when that changes. Off until a snapshot has landed.
  */
@@ -182,18 +168,14 @@ export function useDelaysOn(store: SnapshotStore = liveSnapshot): boolean {
 export const delaysOn = (snapshot: Snapshot | undefined): boolean =>
   snapshot !== undefined && snapshot.updates.kind !== 'off'
 
-/** What a rider is told about a snapshot's source. */
-export const describeSnapshotSource = (snapshot: Snapshot): SourceDescription =>
-  describeSource(snapshot.source.kind)
-
 /**
- * When the server received the latest position answer this page has seen, for the Updated line:
- * it renders again only when that moves.
+ * When the server built the latest snapshot this page has seen, for the Updated line: it renders
+ * again only when that moves.
  */
-export function useLastAnswer(store: SnapshotStore = liveSnapshot): number | undefined {
+export function useLastFetched(store: SnapshotStore = liveSnapshot): number | undefined {
   return useSyncExternalStore(
     store.subscribe,
-    () => store.get().lastAnswer,
+    () => store.get().lastFetched,
     () => undefined,
   )
 }

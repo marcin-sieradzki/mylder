@@ -3,11 +3,8 @@ import { Effect, References } from 'effect'
 import { TestClock } from 'effect/testing'
 import { departuresAt, findStop, stopDeparturesFrom, type SnapshotDelays } from './answers'
 import type { History } from './build'
-import { callsKey } from './rejseplanen/client'
-import { keyPrefixOf, timetableDirOf, trackerLayer } from './runtime'
+import { timetableDirOf, trackerLayer } from './runtime'
 import type { SnapshotTrip } from './snapshot'
-import { readSource } from './source'
-import { Store } from './store'
 import type { PlannedTrip } from '../timetable/trips'
 import { fixtureTimetable } from './testing'
 import { loadTimetable } from './timetable'
@@ -17,15 +14,14 @@ import { recordingDir } from './recording/layer'
 import { stoppedCpu } from './report'
 
 // The trips standing at a stop's platforms now (docs/screens.md, "Stop panel"), worked out from
-// the stop's calls in the timetable and the snapshot, on the weekday recording from 07:20 in
+// the stop's calls in the timetable and the snapshot, on the fixture timetable from 07:20 in
 // Copenhagen on Tuesday 2026-06-16, every stop from the timetable plus the snapshot's delays; an
 // order the fixture never shows is a snapshot made by hand.
 const timetable = await fixtureTimetable()
-const recording = readSource('recording:weekday')
 
-const onTheRecording = trackerLayer({ timetable, source: recording, positionMode: 'CALC_REPORT' })
+const onTimetable = trackerLayer({ timetable })
 
-/** A moment on the recording's day, by its Copenhagen clock time. */
+/** A moment on the fixture's day, by its Copenhagen clock time. */
 const at = (hours: number, minutes: number, seconds = 0) =>
   Date.UTC(2026, 5, 16, hours - 2, minutes, seconds)
 
@@ -69,7 +65,7 @@ describe('the trips standing at a stop', () => {
           scheduled: at(7, 23),
         }),
       ])
-    }).pipe(Effect.provide(onTheRecording)),
+    }).pipe(Effect.provide(onTimetable)),
   )
 
   it.effect('counts a trip Waiting at its first stop here, in the minutes before it leaves', () =>
@@ -80,7 +76,7 @@ describe('the trips standing at a stop', () => {
       expect(yield* standingAt(ORIENTKAJ)).toEqual([
         expect.objectContaining({ trip: BUS_991_0730, scheduled: at(7, 30), departs: at(7, 30) }),
       ])
-    }).pipe(Effect.provide(onTheRecording)),
+    }).pipe(Effect.provide(onTimetable)),
   )
 
   it.effect('never lists the Metro, standing, Waiting or ending', () =>
@@ -89,20 +85,18 @@ describe('the trips standing at a stop', () => {
       expect(yield* standingAt(BELLA_CENTER)).toEqual([])
       yield* TestClock.setTime(at(7, 26, 30))
       expect(yield* standingAt(VESTAMAGER)).toEqual([])
-    }).pipe(Effect.provide(onTheRecording)),
+    }).pipe(Effect.provide(onTimetable)),
   )
 })
 
-// The crowded recording: a timetable made by hand from the fixture's trains, which holds six of
-// them at København H's platforms at once, on a weekday with no delay, from 07:20 in Copenhagen
-// on the same Tuesday (recordings/crowded, scripts/timetable/fixtures/gtfs-crowded).
-const crowded = readSource('recording:crowded')
-const onTheCrowdedRecording = trackerLayer({
-  timetable: await loadTimetable(timetableDirOf(crowded)),
-  source: crowded,
+// The crowded timetable: made by hand from the fixture's trains, it holds six of them at København
+// H's platforms at once, from 07:20 in Copenhagen on the same Tuesday
+// (recordings/timetable-crowded, scripts/timetable/fixtures/gtfs-crowded).
+const onTheCrowdedTimetable = trackerLayer({
+  timetable: await loadTimetable(timetableDirOf('timetable-crowded')),
 })
 
-describe('the trips standing at a stop, on the crowded recording', () => {
+describe('the trips standing at a stop, on the crowded timetable', () => {
   it.effect('lists all six trains standing at København H at once, soonest to leave first', () =>
     Effect.gen(function* () {
       for (const moment of [at(7, 20), at(7, 22), at(7, 23, 59)]) {
@@ -120,7 +114,7 @@ describe('the trips standing at a stop, on the crowded recording', () => {
       // The RE to Næstved leaves at 07:24, and five stand on.
       yield* TestClock.setTime(at(7, 24))
       expect(yield* standingAt(KOBENHAVN_H)).toHaveLength(5)
-    }).pipe(Effect.provide(onTheCrowdedRecording)),
+    }).pipe(Effect.provide(onTheCrowdedTimetable)),
   )
 })
 
@@ -206,18 +200,8 @@ describe('the trips standing at a stop, by hand', () => {
   })
 })
 
-const simulated = readSource('simulated')
-const prefix = keyPrefixOf(simulated)
-
-/** The month's calls so far of one service, from the store's counter. */
-const callsTo = (service: 'multiDepartureBoard' | 'journeyDetail') =>
-  Effect.gen(function* () {
-    const calls = yield* (yield* Store).get(callsKey(prefix, '2026-06', service))
-    return typeof calls === 'number' ? calls : 0
-  })
-
-describe('the trips standing at a stop, on a source that asks Rejseplanen for positions', () => {
-  it.effect('stand by the snapshot’s times, and spend no call', () =>
+describe('the trips standing at København H', () => {
+  it.effect('stand by the snapshot’s times', () =>
     Effect.gen(function* () {
       yield* TestClock.setTime(at(7, 32, 30))
       const answer = (yield* (yield* Tracker).getStopDepartures(KOBENHAVN_H))!
@@ -226,11 +210,7 @@ describe('the trips standing at a stop, on a source that asks Rejseplanen for po
         ['A', at(7, 33)],
       ])
       expect(answer.standing[0]).not.toHaveProperty('track')
-      expect(yield* callsTo('multiDepartureBoard')).toBe(0)
-      expect(yield* callsTo('journeyDetail')).toBe(0)
-    }).pipe(
-      Effect.provide(trackerLayer({ timetable, source: simulated, positionMode: 'CALC_REPORT' })),
-    ),
+    }).pipe(Effect.provide(onTimetable)),
   )
 })
 
@@ -241,7 +221,6 @@ describe('the trips standing at a stop, on SIRI-ET’s delays', () => {
   // The timetable source with `MYLDER_UPDATES=recording:siri-et`, on Saturday 31 October 2026.
   const onDelays = trackerLayer({
     timetable: siriTimetable,
-    source: { kind: 'timetable' },
     updates: { kind: 'recording', folder: RECORDING },
     cpu: stoppedCpu,
   })

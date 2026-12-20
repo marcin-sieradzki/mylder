@@ -6,8 +6,7 @@ import { DataStatePanel, VehicleTable } from '@mylder/perron/patterns'
 import { useDeferredValue, useMemo, useState, type MouseEvent, type SyntheticEvent } from 'react'
 import type { ClientDictionary } from '../i18n/dictionary'
 import { useI18n } from '../i18n/useI18n'
-import { useLastAnswer, useSnapshot } from '../map/live'
-import { usePaused } from '../map/notices'
+import { useLastFetched, useSnapshot } from '../map/live'
 import { useDataStates } from '../map/states'
 import { timezoneOf, useNetwork } from '../map/timetable'
 import { mapView, openPanel, searchWith, useHiddenModes } from '../map/view'
@@ -60,8 +59,7 @@ export function VehicleList() {
   const states = useDataStates()
   const hidden = useHiddenModes()
   const network = useNetwork(snapshot?.timetableVersion)
-  const updatedAt = useLastAnswer()
-  const paused = usePaused()
+  const updatedAt = useLastFetched()
   const [query, setQuery] = useState('')
   // Typing stays quick at the peak's 1,500 rows: the rows follow the box a moment later.
   const asked = useDeferredValue(query)
@@ -93,7 +91,6 @@ export function VehicleList() {
         <PositionsSource
           snapshot={snapshot}
           time={clockTime(updatedAt, timezone, { seconds: true })}
-          paused={paused}
         />
       )}
       <DataStatePanel

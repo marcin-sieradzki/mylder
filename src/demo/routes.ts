@@ -18,8 +18,7 @@ import { startingAt } from '../tracker/recording/clock.ts'
 import { remember, rememberRuntime } from '../tracker/remember.ts'
 import { CpuClock } from '../tracker/report.ts'
 import { browserFileResponse, manifestResponse, trackerAnswers } from '../tracker/route-answers.ts'
-import { runOn, trackerLayerOn } from '../tracker/layer.ts'
-import { refusingLayer } from '../tracker/source-kind.ts'
+import { runOn, trackerLayer } from '../tracker/layer.ts'
 import type { Store } from '../tracker/store.ts'
 import { readTimetable, type ReadTimetableFile } from '../tracker/timetable.ts'
 import type { Tracker } from '../tracker/tracker.ts'
@@ -120,10 +119,8 @@ export function demoRoutes({
     const replay = streamedReplay(updates.messages)
     const runtime = rememberRuntime(async () => {
       const [built, inside] = await Promise.all([timetable(), box()])
-      return trackerLayerOn({
+      return trackerLayer({
         timetable: built,
-        source: { kind: 'timetable' },
-        http: refusingLayer(),
         updates: { kind: 'recording', folder: updates.folder },
         messages: async () => ({ box: inside, due: replay.due }),
         cpu: workerCpu,

@@ -71,16 +71,13 @@ function updatesLine({ updates, status }: Snapshot) {
 }
 
 /**
- * The run's log line: the snapshot's status with the source, the mode, the budget and the store,
- * and the updates while they are on.
+ * The run's log line: the snapshot's status with the source and the store, and the updates while
+ * they are on.
  */
 export const runLine = (snapshot: Snapshot) => {
-  const { source, positionMode, answerMode, budget, store, status, updates } = snapshot
+  const { source, store, status, updates } = snapshot
   return {
     source,
-    positionMode,
-    ...(answerMode ? { answerMode } : {}),
-    budget: { level: budget.level, calls: budget.calls },
     store,
     ...(updates.kind === 'off' ? {} : { updates: updatesLine(snapshot) }),
     ...status,

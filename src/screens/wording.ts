@@ -17,21 +17,3 @@ export function dayOf(date: string, lang: Lang): string {
   }
   return format.format(Date.parse(`${date}T00:00:00Z`))
 }
-
-const longDates = new Map<string, Intl.DateTimeFormat>()
-
-/** A moment's date as the zone reads it, in the language: "16 June 2026", "16. juni 2026". */
-export function longDateOf(moment: number, lang: Lang, timezone: string): string {
-  const key = `${lang} ${timezone}`
-  let format = longDates.get(key)
-  if (!format) {
-    format = new Intl.DateTimeFormat(intlLocale(lang), {
-      timeZone: timezone,
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    })
-    longDates.set(key, format)
-  }
-  return format.format(moment)
-}
