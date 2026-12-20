@@ -185,7 +185,7 @@ A trip's position reported by its vehicle, fresh or carried forward. Aircraft ke
 A trip's position as its vehicle sent it, from a `REPORT_ONLY` answer.
 
 **Computed position**:
-A position Rejseplanen worked out for a trip, from a `CALC_REPORT` answer or `journeyDetail`.
+A position Rejseplanen worked out for a trip, from a `CALC_REPORT` answer.
 
 **Position mode**:
 Which kind of `journeyPos` call the tracker made, `REPORT_ONLY` or `CALC_REPORT`.

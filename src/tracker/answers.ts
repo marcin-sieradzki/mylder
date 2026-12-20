@@ -1,8 +1,7 @@
 // The stop and trip answers (docs/screens.md, "Vehicle detail" and "Stop panel"): a stop's
 // departures and a trip's calls from the timetable plus the snapshot's delay for each trip. They
 // share nothing with the run but the snapshot, so they are pure functions of the two; the tracker
-// reads the snapshot and calls them. The on-demand calls (`on-demand.ts`, `stop-board.ts`) fall
-// back to them, and the trip's on-demand detail (`trip-detail.ts`) builds on them. Each stop
+// reads the snapshot and calls them, on every source, with no call to Rejseplanen. Each stop
 // answer finds its stop once and reads its calls once, from the service days its window may
 // reach, the next one too just before midnight. A Metro line reads as an interval, not as
 // departures, until the snapshot has carried realtime for it (ADR 0006); a stop's interval rows
@@ -36,7 +35,8 @@ const INTERVAL_HOUR = 3600_000
 /**
  * Where an answer's times came from: the timetable plus the snapshot's delays, with when SIRI-ET's
  * delays among them were last updated (`delaysUpdated`: the trip's own update for a trip, the feed's last
- * message for a stop; spec #146), or an on-demand call to Rejseplanen made at `at`.
+ * message for a stop; spec #146). The `rejseplanen` kind, a call to Rejseplanen made at `at`, is
+ * one the tracker no longer gives; the panels still read it.
  */
 export type AnswerSource =
   | { readonly kind: 'timetable'; readonly delaysUpdated?: number }
