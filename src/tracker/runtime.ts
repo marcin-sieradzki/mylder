@@ -26,6 +26,7 @@ import {
   type ListenerAddress,
   readListener,
   readUpdates,
+  type RecordedMessages,
   UPDATES_VARIABLE,
   type Updates,
 } from './updates.ts'
@@ -72,6 +73,11 @@ export interface TrackerLayerOptions {
   readonly cpu?: Layer.Layer<CpuClock>
   /** Where updates come from (`MYLDER_UPDATES`); off when left out. */
   readonly updates?: Updates
+  /**
+   * A recording's messages, when updates come from one, read some other way than from its folder
+   * in `recordings/`, as the demo's worker fetches them.
+   */
+  readonly messages?: () => Promise<RecordedMessages>
   /** Where `siri` fetches the listener's table (`MYLDER_UPDATES_URL`, `MYLDER_UPDATES_TOKEN`). */
   readonly listener?: ListenerAddress
   /** The `HttpClient` the listener's table is fetched through; the real network when left out. */
@@ -99,7 +105,11 @@ export function trackerLayer(options: TrackerLayerOptions): Layer.Layer<Tracker 
     Layer.succeed(TrackerConfig, settings),
     options.cpu ?? processCpu,
   )
-  const feed = feedLayer(options.updates ?? { kind: 'off' }, options.listener).pipe(
+  const feed = feedLayer(
+    options.updates ?? { kind: 'off' },
+    options.listener,
+    options.messages,
+  ).pipe(
     Layer.provide(options.updatesHttp ?? Http.fetchLayer),
   )
   return trackerServiceLayer.pipe(
