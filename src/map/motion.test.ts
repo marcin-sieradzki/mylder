@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { readNetwork } from '../timetable/network.ts'
 import type { Snapshot, SnapshotTrip } from '../tracker/index.ts'
-import { motionOf, placeAt, type Motion } from './motion.ts'
+import { CATCH_UP_RATE, motionOf, placeAt, targetAt, type Motion } from './motion.ts'
 
 // The weekday recording's sixth and seventh minutes, a minute apart, on its own timetable: the
 // fixture timetable's real patterns and paths.
@@ -173,46 +173,76 @@ describe('where a dot goes when a new snapshot lands', () => {
     expect(progressAt(same, s(100))).toBe(14580)
   })
 
-  it('eases along the path, over about a second, to a target under 500 m ahead', () => {
-    // Reported 300 m further on, at 14,650 m at 60 s, and 15,040 m at 180 s.
+  /** Where the dot is drawn every 100 ms for 2 minutes after it lands, as frames would draw it. */
+  const frames = (moving: Motion) =>
+    Array.from({ length: 1201 }, (_, i) => placeAt(moving, LANDED + i * 100).progress)
+  /** The most a dot moves in one 100 ms frame on its timeline, at the fastest pace it has. */
+  const fastest = (moving: Motion) =>
+    Math.max(
+      ...moving.timeline.slice(1).map((point, i) => {
+        const before = moving.timeline[i]
+        const span = point.time - before.time
+        return span > 0 ? ((point.progress - before.progress) / span) * 100 : 0
+      }),
+    )
+
+  it('speeds up to catch a timeline ahead of it, from where it stands, never jumping', () => {
+    // Reported 300 m further on, at 14,650 m at 60 s, then 3.25 m/s: on that pace the new
+    // timeline passed 14,379 m 88 s before the snapshot landed, so the dot runs twice as fast
+    // for 88 s and is on it from then on.
     const ahead = reported(14650)
-    expect(progressAt(ahead, LANDED)).toBe(14379)
-    const halfway = progressAt(ahead, LANDED + 500)
-    expect(halfway).toBeGreaterThan(14450)
-    expect(halfway).toBeLessThan(14600)
-    // A second on, the dot is on the new timeline: 14,650 m plus 6 s at 3.25 m/s.
-    expect(placeAt(ahead, LANDED + 1000).progress).toBeCloseTo(14669.5, 0)
-    expect(placeAt(ahead, LANDED + 500).opacity).toBe(1)
+    const drawnAt = frames(ahead)
+    expect(Math.round(drawnAt[0])).toBe(14379)
+    const limit = CATCH_UP_RATE * fastest(ahead) + 0.01
+    drawnAt.slice(1).forEach((progress, i) => {
+      expect(progress).toBeGreaterThanOrEqual(drawnAt[i])
+      expect(progress - drawnAt[i]).toBeLessThanOrEqual(limit)
+    })
+    expect(placeAt(ahead, LANDED + 30_000).progress).toBeLessThan(targetAt(ahead, LANDED + 30_000))
+    expect(placeAt(ahead, LANDED + 89_000).progress).toBeCloseTo(
+      targetAt(ahead, LANDED + 89_000),
+      3,
+    )
+    expect(placeAt(ahead, LANDED + 1000).opacity).toBe(1)
   })
 
-  it('keeps the new timeline pace from the moment a snapshot lands, rather than stopping dead', () => {
-    // Reported 300 m further on, then 3.25 m/s: in the first tenth of a millisecond the dot moves
-    // at about that pace, where easing its own place would hold it nearly still.
-    const ahead = reported(14650)
-    const moved = placeAt(ahead, LANDED + 0.1).progress - placeAt(ahead, LANDED).progress
-    expect(moved / 0.1).toBeGreaterThan(0.9 * 0.00325)
-  })
-
-  it('eases back, too, to a target more than 150 m behind', () => {
-    // Reported 300 m short, at 14,050 m at 60 s: the drawn dot is 260 m ahead of its target.
+  it('slows down to let a timeline behind it catch up, never running back', () => {
+    // Reported 300 m short, at 14,050 m at 60 s, then 8.25 m/s: the new timeline reaches the
+    // drawn dot 40 s after the snapshot was fetched, so the dot runs at half pace for 70 s.
     const behind = reported(14050)
-    expect(progressAt(behind, LANDED)).toBe(14379)
-    expect(progressAt(behind, LANDED + 500)).toBeLessThan(14300)
-    // 14,050 m plus 6 s at 8.25 m/s.
-    expect(placeAt(behind, LANDED + 1000).progress).toBeCloseTo(14099.5, 0)
+    const drawnAt = frames(behind)
+    expect(Math.round(drawnAt[0])).toBe(14379)
+    drawnAt.slice(1).forEach((progress, i) => expect(progress).toBeGreaterThanOrEqual(drawnAt[i]))
+    expect(placeAt(behind, LANDED + 10_000).progress).toBeGreaterThan(14379)
+    expect(placeAt(behind, LANDED + 10_000).progress).toBeGreaterThan(
+      targetAt(behind, LANDED + 10_000),
+    )
+    expect(placeAt(behind, LANDED + 71_000).progress).toBeCloseTo(
+      targetAt(behind, LANDED + 71_000),
+      3,
+    )
   })
 
-  it('holds still at a target under 150 m behind until the new timeline catches up', () => {
-    // Reported 100 m short, at 14,250 m at 60 s, then 6.58 m/s: it reaches 14,379 m at 79.6 s.
+  it('keeps moving at the new pace when its new timeline is only a little behind', () => {
+    // Reported 100 m short, at 14,250 m at 60 s, then 6.58 m/s: it reaches 14,379 m at 79.6 s,
+    // so the dot runs at half pace for 29 s rather than stopping dead.
     const jitter = reported(14250)
-    expect(progressAt(jitter, LANDED + 500)).toBe(14379)
-    expect(progressAt(jitter, s(70))).toBe(14379)
-    expect(progressAt(jitter, s(79))).toBe(14379)
-    expect(progressAt(jitter, s(91))).toBe(14454)
+    expect(progressAt(jitter, LANDED)).toBe(14379)
+    expect(placeAt(jitter, s(70)).progress).toBeCloseTo(14379 + 0.5 * 6.58 * 5, 0)
+    expect(placeAt(jitter, s(95)).progress).toBeCloseTo(targetAt(jitter, s(95)), 3)
   })
 
-  it('fades and jumps to a target 500 m or more away, never drawing a point between', () => {
-    // Reported 800 m further on, at 15,150 m at 60 s, then 15,766 m at 300 s.
+  it('holds at a stop it waits at that it was drawn just past, until its target passes it', () => {
+    // The seventh minute has A wait at the stop it reached at 60 s, 14,350 m, 29 m behind the dot.
+    const index = tripOf(minute6, A_LIVE).next[0].index
+    const waiting = motion(A_LIVE, minute7, drawn, { waitsAt: index })
+    expect(progressAt(waiting, LANDED)).toBe(14379)
+    expect(progressAt(waiting, s(120))).toBe(14379)
+  })
+
+  it('fades and jumps to a timeline more than 2 minutes off, never drawing a point between', () => {
+    // Reported 800 m further on, at 15,150 m at 60 s, then 15,766 m at 300 s: at 2.57 m/s the
+    // new timeline passed the drawn dot 5 minutes earlier.
     const far = reported(15150)
     const fading = placeAt(far, LANDED + 100)
     expect(Math.round(fading.progress)).toBe(14379)

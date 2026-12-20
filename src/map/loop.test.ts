@@ -279,10 +279,13 @@ describe('the vehicles between polls', () => {
     expect(offA(next, 14378.75)).toBeLessThan(1)
     wait(10_000)
     expect(offA(next, 14378.75)).toBeLessThan(1)
-    // Unpaused at 75 s, the dot eases on to where the timeline has it, and follows it.
+    // Unpaused at 75 s, 10 s behind its timeline, the dot runs on at twice its pace: at 80 s it
+    // is where the timeline had it at 75 s, and from 85 s it follows the timeline.
     pause.set(false)
     wait(5000)
-    expect(offA(next, 14350 + 5.75 * 20)).toBeLessThan(1)
+    expect(offA(next, 14350 + 5.75 * 15)).toBeLessThan(1)
+    wait(6000)
+    expect(offA(next, 14350 + 5.75 * 26)).toBeLessThan(1)
     // Reduced motion, turned on, stills them too.
     media.change(true)
     const still = drawnA(next)

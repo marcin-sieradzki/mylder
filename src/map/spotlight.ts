@@ -18,7 +18,7 @@ import {
   type Padding,
 } from './highlight.ts'
 import { liveSnapshot } from './live.ts'
-import { EASE_FOR, FADE_FOR } from './motion.ts'
+import { FADE_FOR } from './motion.ts'
 import { holdsTrip, LATEST_NOW, mapView, openPanel, type ViewStore } from './view.ts'
 
 export interface SpotlightStore {
@@ -222,8 +222,11 @@ export interface FlightDeps {
   onLanding?(heard: () => void): () => void
 }
 
-/** How long a dot takes to reach its place in a snapshot that just landed (motion.ts). */
-const SETTLE = Math.max(EASE_FOR, FADE_FOR)
+/**
+ * How long after a snapshot lands a dot is drawn on its way again (motion.ts): one that fades has
+ * come back by then, and one that catches up has run on its new timeline from the first frame.
+ */
+const SETTLE = Math.max(1000, FADE_FOR)
 
 /** How long a re-aim eases, in ms. */
 const REAIM_FOR = 400
