@@ -54,7 +54,7 @@ export const VERIFY_PORTS = { branch: 4300, main: 4301 } as const
 
 /**
  * The factory's verifier in round `round` (from 1) of a ticket, as the factory's skill gives
- * them: main and the branch on the weekday recording, and a run on another recording, the
+ * them: main and the branch on the SIRI-ET recording, and a run on another recording, the
  * branch's and then main's on the same port.
  */
 export const factoryVerifierPorts = (round: number) => ({
