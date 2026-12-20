@@ -91,7 +91,7 @@ describe("City pulse with SIRI-ET's delays", () => {
   it('gives the average delay of the vehicles with one', () => {
     openPulse('en')
     expect(figure('Average delay')).toHaveTextContent(
-      /^Average delay\+1\.1min, vehicles with a known delay, Metro left out$/,
+      /^Average delay\+1\.0min, vehicles with a known delay, Metro left out$/,
     )
     expect(within(panel()).queryByRole('group', { name: 'Reporting live' })).toBeNull()
   })
@@ -140,7 +140,7 @@ describe("City pulse with SIRI-ET's delays", () => {
   it('says it in Danish', () => {
     openPulse('da')
     expect(figure('Gennemsnitlig forsinkelse')).toHaveTextContent(
-      /^Gennemsnitlig forsinkelse\+1,1min, køretøjer med kendt forsinkelse, Metro udeladt$/,
+      /^Gennemsnitlig forsinkelse\+1,0min, køretøjer med kendt forsinkelse, Metro udeladt$/,
     )
     const shares = region('Med forsinkelser, efter transportform')
     expect(meterLine(shares, 'Bus')).toContain('344/408 · Movia')

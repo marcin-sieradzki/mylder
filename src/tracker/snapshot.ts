@@ -75,11 +75,6 @@ export const SnapshotTrip = Schema.Struct({
    * stop it has passed, which it is never drawn before.
    */
   passed: optional(Schema.Number),
-  /**
-   * The index of the call after its passed one that it is never drawn past until an update passes
-   * it: it waits there, whatever its times say.
-   */
-  waitsAt: optional(Schema.Number),
   vehicleNumber: optional(Schema.String),
   /** Rejseplanen's journey number and day, `ZI@DA`, once the trip has been in an answer. */
   journey: optional(Schema.String),

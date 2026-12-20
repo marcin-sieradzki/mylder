@@ -232,12 +232,11 @@ describe('where a dot goes when a new snapshot lands', () => {
     expect(placeAt(jitter, s(95)).progress).toBeCloseTo(targetAt(jitter, s(95)), 3)
   })
 
-  it('holds at a stop it waits at that it was drawn just past, until its target passes it', () => {
-    // The seventh minute has A wait at the stop it reached at 60 s, 14,350 m, 29 m behind the dot.
-    const index = tripOf(minute6, A_LIVE).next[0].index
-    const waiting = motion(A_LIVE, minute7, drawn, { waitsAt: index })
-    expect(progressAt(waiting, LANDED)).toBe(14379)
-    expect(progressAt(waiting, s(120))).toBe(14379)
+  it('holds just past a trip standing still, never running back to it', () => {
+    // The seventh minute has A stand at 14,350 m with no call ahead, 29 m behind the dot.
+    const standing = motion(A_LIVE, minute7, drawn, { progress: 14350, next: [] })
+    expect(progressAt(standing, LANDED)).toBe(14379)
+    expect(progressAt(standing, s(120))).toBe(14379)
   })
 
   it('fades and jumps to a timeline more than 2 minutes off, never drawing a point between', () => {

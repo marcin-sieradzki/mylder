@@ -13,7 +13,7 @@ import {
 import { expectedTrip, type DelayStep } from '../domain/expected-trip.ts'
 import {
   ENDED_STANDS_FOR,
-  heldBetween,
+  notBehind,
   pointAt,
   progressAt,
   snapToPath,
@@ -279,26 +279,23 @@ export function buildTrips({
       }
       const state = dataState(fields, ctx)
       const drawn = positionToDraw(state, remembered, now)
-      // An Estimated trip placed from its times stays between the passed call its fresh update
-      // gives and the call after it that it waits at; one with a passed call has left its first
+      // An Estimated trip placed from its times is never drawn behind the passed call its fresh
+      // update gives, and runs on its times past it; one with a passed call has left its first
       // stop, whatever its times say (docs/data-states.md, "Where a trip is drawn").
-      const passedCall =
-        state === 'estimated' && drawn.source === 'timetable' && update?.passed !== undefined
-          ? { passed: update.passed, waitsAt: update.waitsAt }
-          : undefined
-      const placed = passedCall ? expectedTrip(calls, { ...known, ...passedCall }) : expected
-      const waiting = atFirstStop && !passedCall
+      const passed =
+        state === 'estimated' && drawn.source === 'timetable' ? update?.passed : undefined
+      const placed = passed === undefined ? expected : expectedTrip(calls, { ...known, passed })
+      const waiting = atFirstStop && passed === undefined
       const progress = waiting
         ? 0
-        : heldBetween(
+        : notBehind(
             progressAt(
               drawn.position ? timelineFrom(timeline, drawn.position) : timeline,
               now,
               path.length,
             ),
             path,
-            passedCall?.passed,
-            passedCall?.waitsAt,
+            passed,
           )
       const vehicleNumber = realtime?.journey.trainNumber
       // The calls ahead its dot moves through, and the Delay a rider is given: at its next call,
@@ -330,8 +327,7 @@ export function buildTrips({
         ...(cancelled ? { cancelled: true as const } : {}),
         ...(cancelledCalls.length ? { cancelledCalls } : {}),
         ...(steps?.length ? { steps } : {}),
-        ...(passedCall ? { passed: passedCall.passed } : {}),
-        ...(passedCall?.waitsAt === undefined ? {} : { waitsAt: passedCall.waitsAt }),
+        ...(passed === undefined ? {} : { passed }),
         ...(vehicleNumber ? { vehicleNumber } : {}),
         ...(journey ? { journey } : {}),
       })

@@ -19,8 +19,8 @@ export const SLOW_DOWN_RATE = 0.5
 export const CATCH_UP_WITHIN = 2 * 60_000
 
 /**
- * A dot that can't run on its new timeline from where it stands, past the stop it waits at or
- * ahead of a trip standing still, holds there while its target is at most this far behind.
+ * A dot that can't run on its new timeline from where it stands, ahead of a trip standing still,
+ * holds there while its target is at most this far behind.
  */
 export const HOLD_BEHIND = 150
 
@@ -47,11 +47,6 @@ type Approach =
 export interface Motion {
   readonly timeline: Timeline
   readonly length: number
-  /**
-   * The farthest along its path it goes: the stop of the call it waits at, for an Estimated trip
-   * with a passed call (docs/data-states.md, "Where a trip is drawn"); none for any other trip.
-   */
-  readonly upTo?: number
   readonly from?: Drawn & Approach
 }
 
@@ -113,14 +108,13 @@ export function motionOf(
   drawn?: Drawn,
 ): Motion {
   const timeline = timelineOf(trip, fetched, path)
-  const upTo = trip.waitsAt === undefined ? undefined : path.stops[trip.waitsAt]
-  const motion: Motion = { timeline, length: path.length, ...(upTo === undefined ? {} : { upTo }) }
+  const motion: Motion = { timeline, length: path.length }
   return drawn ? { ...motion, from: { ...drawn, ...approach(motion, drawn) } } : motion
 }
 
-/** Where a trip's timeline puts it at `now`, never past the stop it waits at. */
+/** Where a trip's timeline puts it at `now`. */
 export const targetAt = (motion: Motion, now: number): number =>
-  Math.min(progressAt(motion.timeline, now, motion.length), motion.upTo ?? Infinity)
+  progressAt(motion.timeline, now, motion.length)
 
 /**
  * The first speed the timeline moves at, in metres a millisecond, which carries it back before its
@@ -142,18 +136,17 @@ function alongAt(motion: Motion, time: number): number {
   const first = motion.timeline[0]
   if (!first || time >= first.time) return targetAt(motion, time)
   const back = first.progress - speedBefore(motion.timeline) * (first.time - time)
-  return Math.min(Math.max(back, 0), motion.upTo ?? Infinity)
+  return Math.max(back, 0)
 }
 
 /**
  * The moments the timeline puts a trip at `progress`, as the earliest and the latest: a span while
- * it stands there. None when it never does: past the stop it waits at, beyond where a standing
- * trip stands, or behind a trip whose timeline never moves.
+ * it stands there. None when it never does: beyond where a standing trip stands, or behind a trip whose timeline never moves.
  */
 function momentsAt(motion: Motion, progress: number): { from: number; to: number } | undefined {
   const { timeline } = motion
   const first = timeline[0]
-  if (!first || progress > (motion.upTo ?? Infinity)) return undefined
+  if (!first) return undefined
   const points = [...timeline]
   const back = speedBefore(timeline)
   if (progress < first.progress) {

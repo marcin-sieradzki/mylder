@@ -160,14 +160,16 @@ const longStopLatest = (saved: SnapshotLike): SnapshotLike => ({
 const boxOf = async (locator: Locator) => (await locator.boundingBox())!
 
 test('the Latest now pill names the trip running latest and opens its panel', async ({ page }) => {
-  // At 09:22 the 950R to Hillerød runs 78 min late, waiting at Slotspavillonen St., the call after
-  // its passed one.
+  // At 09:22 the 950R to Hillerød runs 77 min late; it last passed Slotspavillonen St. and is
+  // between it and Hillerød St. by its delay.
   await onSavedMinute(page)
   await page.goto(`${UPDATES_URL}/en`)
   const pill = page.getByRole('banner').getByRole('button', {
-    name: 'Latest now 950R 78 min late at Slotspavillonen St.',
+    name: 'Latest now 950R 77 min late at Slotspavillonen St.',
   })
-  await expect(pill).toHaveAccessibleDescription('950R to Hillerød, at Slotspavillonen St.')
+  await expect(pill).toHaveAccessibleDescription(
+    '950R to Hillerød, between Slotspavillonen St. and Hillerød St.',
+  )
   await expect(pill).toContainText('Latest now')
   await expect(pill).toContainText('at Slotspavillonen St.')
   await pill.click()
@@ -176,7 +178,7 @@ test('the Latest now pill names the trip running latest and opens its panel', as
   const lead = panel.getByRole('region', { name: 'The latest trip' })
   await expect(lead.getByRole('heading', { name: 'to Hillerød' })).toBeVisible()
   await expect(lead).toContainText('950R')
-  await expect(lead).toContainText('At Slotspavillonen St.')
+  await expect(lead).toContainText('Between Slotspavillonen St. and Hillerød St.')
   // The next four latest, then what the ranking was drawn from.
   await expect(panel.getByRole('region', { name: 'Next latest' }).getByRole('button')).toHaveCount(
     4,
@@ -260,7 +262,7 @@ for (const [layout, viewport] of [
     page,
   }) => {
     await page.setViewportSize(viewport)
-    // At 09:22 the 950R to Hillerød runs 78 min late, far out of the opening view.
+    // At 09:22 the 950R to Hillerød runs 77 min late, far out of the opening view.
     await onSavedMinute(page)
     await page.goto(`${UPDATES_URL}/en`)
     const map = page.locator('[data-vehicles]')

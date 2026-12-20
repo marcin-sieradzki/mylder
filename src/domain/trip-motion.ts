@@ -180,19 +180,16 @@ export function progressAt(timeline: Timeline, now: number, length: number): num
 }
 
 /**
- * A progress kept between a trip's passed call and the call after it that it waits at
- * (docs/data-states.md, "Where a trip is drawn"): never before the passed call's stop, never past
- * the stop it waits at. Either may be missing, and bounds nothing then.
+ * A progress never behind a trip's passed call's stop (docs/data-states.md, "Where a trip is
+ * drawn"); with no passed call, the progress as it is.
  */
-export function heldBetween(
+export function notBehind(
   progress: number,
   path: MeasuredPath,
   passed: number | undefined,
-  waitsAt: number | undefined,
 ): number {
   const from = passed === undefined ? -Infinity : (path.stops[passed] ?? -Infinity)
-  const to = waitsAt === undefined ? Infinity : (path.stops[waitsAt] ?? Infinity)
-  return Math.min(Math.max(progress, from), to)
+  return Math.max(progress, from)
 }
 
 /**
