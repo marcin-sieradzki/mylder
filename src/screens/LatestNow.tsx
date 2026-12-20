@@ -41,7 +41,6 @@ function whereAt({ trip, state }: RankedTrip, snapshot: Snapshot, network: Netwo
     state,
     fetched: snapshot.fetched,
     path: network.pathOf(trip.pattern),
-    calls: [],
     now: snapshot.fetched,
   })
 }

@@ -31,10 +31,8 @@ import { dayOf } from './wording'
 
 type Words = ClientDictionary['about']
 
-/** The five data states in their order, each with its sentence's key. */
+/** The three data states a vehicle can be in, in their order, each with its sentence's key. */
 const STATES = [
-  ['live', 'live'],
-  ['ageing', 'ageing'],
   ['estimated', 'estimated'],
   ['timetable-only', 'timetableOnly'],
   ['no-signal', 'noSignal'],
@@ -254,9 +252,6 @@ export function AboutDialog() {
               </li>
             ))}
           </ul>
-          {snapshot?.positionMode === 'CALC_REPORT' ? (
-            <Text render={<p />}>{dictionary.legend.noLive}</Text>
-          ) : null}
         </Section>
         <Section title={words.status.title}>
           <PageStatus snapshot={snapshot} />

@@ -86,8 +86,6 @@ afterEach(() => {
 })
 
 describe("City pulse with SIRI-ET's delays", () => {
-  const NO_LIVE = 'No live positions yet; placed from the timetable'
-
   it('gives the average delay of the vehicles with one', () => {
     openPulse('en')
     expect(figure('Average delay')).toHaveTextContent(
@@ -127,14 +125,11 @@ describe("City pulse with SIRI-ET's delays", () => {
     expect(meterLine(region('With delays, by mode'), 'Bus')).toContain('344/408 · Movia')
   })
 
-  it('keeps saying no live positions are connected yet where a figure needs them', () => {
+  it('has no figure or meters for vehicles reporting live, which none can', () => {
     openPulse('en')
-    expect(figure('Reported this minute')).toHaveTextContent(NO_LIVE)
-    const positions = region('Reporting live, by mode')
-    for (const mode of ['Bus', 'S-tog', 'Train', 'Light rail']) {
-      expect(meterIn(positions, mode)).toHaveAttribute('aria-valuetext', 'Unknown')
-      expect(meterLine(positions, mode)).toContain(NO_LIVE)
-    }
+    expect(within(panel()).queryByRole('group', { name: 'Reported this minute' })).toBeNull()
+    expect(within(panel()).queryByRole('group', { name: 'Reporting live' })).toBeNull()
+    expect(within(panel()).queryByRole('region', { name: 'Reporting live, by mode' })).toBeNull()
   })
 
   it('says it in Danish', () => {
@@ -151,15 +146,14 @@ describe("City pulse with SIRI-ET's delays", () => {
     expect(meterLine(shares, 'Metro')).toContain(
       'Ingen realtid fra Metroen; placeret efter køreplanen',
     )
-    const NO_LIVE_DA = 'Ingen livepositioner endnu; placeret efter køreplanen'
-    expect(figure('Meldt i dette minut')).toHaveTextContent(NO_LIVE_DA)
-    expect(meterLine(region('Melder live, efter transportform'), 'Bus')).toContain(NO_LIVE_DA)
+    expect(within(panel()).queryByRole('group', { name: 'Meldt i dette minut' })).toBeNull()
+    expect(within(panel()).queryByRole('region', { name: /Melder live/ })).toBeNull()
   })
 
   it('leaves the delays out when they are off', () => {
     openPulse('en', delaysOff)
     expect(within(panel()).queryByRole('group', { name: 'Average delay' })).toBeNull()
-    expect(figure('Reporting live')).toHaveTextContent(NO_LIVE)
+    expect(within(panel()).queryByRole('group', { name: 'Reporting live' })).toBeNull()
     expect(within(panel()).queryByRole('region', { name: 'With delays, by mode' })).toBeNull()
   })
 })

@@ -1,7 +1,7 @@
 // City pulse's figures (docs/screens.md, "City pulse"), from the snapshot and the states by the
 // clock alone, so the figures and the dots never disagree. Each figure follows the mode filters;
 // a figure the data can't back is none, with the reason it can't be known.
-import { AGEING_ENDS, liveLimit, reportInterval, type DataState } from '../domain/data-state'
+import { liveLimit, type DataState } from '../domain/data-state'
 import { describeSource, NOT_IN_SIRI_ET } from '../domain/source'
 import { delaysOn } from '../map/live'
 import type { DataStates } from '../map/states'
@@ -10,32 +10,26 @@ import { MODES, type Mode } from '../timetable/format'
 import type { Snapshot, SnapshotTrip } from '../tracker/index'
 import { carriesDelays, DELAY_KNOWN } from './delays'
 
-/**
- * Why a figure is "—": on the timetable source no live position is connected yet, so none can
- * report.
- */
-export type Unknown = 'computed-only' | 'paused' | 'none-underway' | 'timetable'
-
 /** Why the average delay is "—": too few trips carry one for a mean, or positions are paused. */
-export type DelayUnknown = Extract<Unknown, 'paused'> | 'too-few'
+export type DelayUnknown = 'paused' | 'too-few'
 
-/** A share of the trips that could report: how many did, of how many. */
+/** A share of a mode's trips: how many have an update, of how many. */
 export interface Share {
   readonly count: number
   readonly total: number
 }
 
 /**
- * Why a mode's meter is "—": as a figure, or the Metro, an interval line with no realtime, or a
- * mode SIRI-ET carries nothing of, among the shares with an update.
+ * Why a mode's meter is "—": the Metro, an interval line with no realtime, or a mode SIRI-ET
+ * carries nothing of.
  */
-export type MeterUnknown = Unknown | 'metro' | 'no-delays'
+export type MeterUnknown = 'metro' | 'no-delays'
 
 export interface ModeShare {
   readonly mode: Mode
   /**
-   * None for the Metro, an interval line with no realtime (ADR 0006), for a mode SIRI-ET carries
-   * nothing of among the shares with delays, or when it can't be known.
+   * None for the Metro, an interval line with no realtime (ADR 0006), and for a mode SIRI-ET
+   * carries nothing of.
    */
   readonly share?: Share
   readonly unknown?: MeterUnknown
@@ -47,10 +41,11 @@ export interface ModeCount {
   readonly count: number
 }
 
-/** How many trips are in each state, as Perron's ReportStrip and DataStateKey count them. */
+/**
+ * How many trips are in each state, in the keys Perron's ReportStrip and DataStateKey take; no
+ * vehicle is Live or Ageing (ADR 0020).
+ */
 export interface StateCounts {
-  readonly live: number
-  readonly ageing: number
   readonly estimated: number
   readonly timetableOnly: number
   readonly noSignal: number
@@ -61,16 +56,12 @@ export interface Pulse {
   readonly moving: number
   /** Every trip on the map, whatever the filters: the whole kept in view. */
   readonly inService: number
-  readonly reported: number | Unknown
   /**
    * The mean delay in seconds, when at least `MIN_DELAYS` trips carry one, or why it can't be
    * known; none when the snapshot carries no delays at all, or on a source with no positions, such
-   * as the timetable, with SIRI-ET's delays off, and Reporting live takes its slot.
+   * as the timetable, with SIRI-ET's delays off.
    */
   readonly delay?: { readonly mean: number; readonly count: number } | DelayUnknown
-  /** Live and Ageing over underway, the Metro left out: the sum of the meters. */
-  readonly live: Share | Unknown
-  readonly modes: readonly ModeShare[]
   /**
    * With SIRI-ET's delays on, per mode the trips on the map with an update this service day over
    * all its trips on the map, Waiting ones included: the share the run's log line gives, which a
@@ -84,15 +75,10 @@ export interface Pulse {
   readonly movingByMode: readonly ModeCount[]
   /** The trips on the map in each state, after the filters, in the keys Perron's parts take. */
   readonly states: StateCounts
-  /** The Live limit and the end of Ageing, in ms, for the key's sentences. */
-  readonly thresholds: { readonly live: number; readonly ageing: number }
 }
 
 /** An average delay needs this many trips with one, or it would be a few trips' word. */
 export const MIN_DELAYS = 20
-
-/** States a vehicle's own report gives. */
-const REPORTING: ReadonlySet<DataState> = new Set(['live', 'ageing'])
 
 const NO_FILTER: ReadonlySet<Mode> = new Set()
 
@@ -122,28 +108,7 @@ export function pulseOf(
   const shown = all.filter((trip) => onMap(trip, hidden))
   const underway = shown.filter((trip) => !trip.waiting)
   const moving = underway.filter((trip) => stateOf(trip) !== 'no-signal')
-  const reporting = (trip: SnapshotTrip) => REPORTING.has(stateOf(trip))
-
-  const computedOnly = snapshot.positionMode === 'CALC_REPORT'
   const noPositions = !describeSource(snapshot.source.kind).positions
-  const why: Unknown | undefined = noPositions
-    ? 'timetable'
-    : paused
-      ? 'paused'
-      : computedOnly
-        ? 'computed-only'
-        : undefined
-
-  // A trip reported in the latest report answer, while it is still Live by the clock.
-  const interval = reportInterval(snapshot.pollInterval, snapshot.positionMode) * 1000
-  const reported =
-    why ??
-    shown.filter(
-      (trip) =>
-        trip.reported !== undefined &&
-        snapshot.fetched - trip.reported < interval &&
-        stateOf(trip) === 'live',
-    ).length
 
   const delayKnown = (trip: SnapshotTrip) =>
     trip.mode !== 'metro' && trip.delay !== undefined && DELAY_KNOWN.has(stateOf(trip))
@@ -164,19 +129,9 @@ export function pulseOf(
             count: delays.length,
           }
 
-  const shareOf = (trips: readonly SnapshotTrip[]): Share | Unknown =>
-    why ??
-    (trips.length === 0
-      ? 'none-underway'
-      : { count: trips.filter(reporting).length, total: trips.length })
   const shownModes = MODES.filter(
     (mode) => !hidden.has(mode) && all.some((trip) => trip.mode === mode),
   )
-  const modes = shownModes.map((mode): ModeShare => {
-    if (mode === 'metro') return { mode, unknown: 'metro' }
-    const share = shareOf(underway.filter((trip) => trip.mode === mode))
-    return typeof share === 'string' ? { mode, unknown: share } : { mode, share }
-  })
   const updateShares = delaysAreOn
     ? shownModes.map((mode): ModeShare => {
         if (mode === 'metro') return { mode, unknown: 'metro' }
@@ -189,16 +144,12 @@ export function pulseOf(
     : undefined
 
   const counts: Record<DataState, number> = {
-    live: 0,
-    ageing: 0,
     estimated: 0,
     'timetable-only': 0,
     'no-signal': 0,
   }
   for (const trip of shown) counts[stateOf(trip)]++
   const byState: StateCounts = {
-    live: counts.live,
-    ageing: counts.ageing,
     estimated: counts.estimated,
     timetableOnly: counts['timetable-only'],
     noSignal: counts['no-signal'],
@@ -207,19 +158,12 @@ export function pulseOf(
   return {
     moving: moving.length,
     inService: all.length,
-    reported,
     ...(delay === undefined ? {} : { delay }),
-    live: shareOf(underway.filter((trip) => trip.mode !== 'metro')),
-    modes,
     ...(updateShares ? { updateShares } : {}),
     movingByMode: shownModes.map((mode) => ({
       mode,
       count: moving.filter((trip) => trip.mode === mode).length,
     })),
     states: byState,
-    thresholds: {
-      live: liveLimit(snapshot.pollInterval, snapshot.positionMode),
-      ageing: AGEING_ENDS,
-    },
   }
 }

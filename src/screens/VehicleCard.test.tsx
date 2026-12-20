@@ -27,8 +27,8 @@ const BUS_WAITING = 'bus.991.7ce514fd98.20260616.0730'
 // delay.
 const withDelays = saved('siri-et', '0001.json')
 const BUS_ESTIMATED = 'bus.2A.643c65fb6f.20261031.0857'
-// Rejseplanen's reported positions: the weekday recording's sixth minute, also fetched at 07:25:00,
-// reports every other poll of 60 s, so a report keeps a trip Live for 240 s and Ageing until 300 s.
+// Rejseplanen's positions: the weekday recording's sixth minute, also fetched at 07:25:00, whose
+// answer names its trips and places none, so A is Timetable only.
 const reported = saved('weekday', '0006.json')
 const A_LIVE = 's-tog.A.0bc307e3eb.20260616.0707'
 
@@ -116,35 +116,21 @@ describe("a dot's card", () => {
   })
 })
 
-describe("a reported dot's card", () => {
-  it("names the line and where it is going, and how long ago a Live trip's vehicle reported", () => {
+describe("a dot's card on Rejseplanen's positions", () => {
+  it('says Timetable only for a trip a position answer carried, with no report or age', () => {
     openCard('en', A_LIVE, 20, reported)
     expect(card()).toHaveTextContent('S-tog A to Hillerød St.')
-    expect(card()).toHaveTextContent('Live')
-    expect(card()).toHaveTextContent('Reported 20 s ago')
-  })
-
-  it('ages its label by the clock, with no poll', () => {
-    openCard('en', A_LIVE, 20, reported)
-    act(() => vi.advanceTimersByTime(5_000))
-    expect(card()).toHaveTextContent('Reported 25 s ago')
-    act(() => vi.advanceTimersByTime(225_000))
-    expect(card()).toHaveTextContent('Ageing')
-    expect(card()).toHaveTextContent('Last seen 4 min ago')
-    act(() => vi.advanceTimersByTime(60_000))
-    expect(card()).toHaveTextContent('No signal')
-    expect(card()).toHaveTextContent('No signal since 07:25')
+    expect(card()).toHaveTextContent('Timetable only')
+    expect(card()).not.toHaveTextContent(/Live|Reported|Last seen|Ageing/)
+    act(() => vi.advanceTimersByTime(230_000))
+    expect(card()).toHaveTextContent('Timetable only')
   })
 
   it('says the same in Danish', () => {
     openCard('da', A_LIVE, 20, reported)
     expect(card()).toHaveTextContent('S-tog A mod Hillerød St.')
-    expect(card()).toHaveTextContent('Meldt for 20 s siden')
-    act(() => vi.advanceTimersByTime(230_000))
-    expect(card()).toHaveTextContent('Ældre')
-    expect(card()).toHaveTextContent('Sidst set for 4 min siden')
-    act(() => vi.advanceTimersByTime(60_000))
-    expect(card()).toHaveTextContent('Intet signal siden 07:25')
+    expect(card()).toHaveTextContent('Kun køreplan')
+    expect(card()).not.toHaveTextContent(/Meldt|Sidst set|Ældre/)
   })
 })
 

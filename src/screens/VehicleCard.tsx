@@ -4,12 +4,11 @@ import { MapTooltip, VehicleDotLabel } from '@mylder/perron'
 import { useMemo, type ReactNode } from 'react'
 import { updatesContext, type DataStateContext } from '../domain/data-state'
 import { useI18n } from '../i18n/useI18n'
-import { useClockOffset, useSnapshot } from '../map/live'
+import { useSnapshot } from '../map/live'
 import { pickedVehicle, usePickedVehicle } from '../map/picking'
 import { useDataState } from '../map/states'
 import { timezoneOf, useNetwork } from '../map/timetable'
 import type { Snapshot, SnapshotTrip } from '../tracker/index'
-import { useServerSecond } from './useServerSecond'
 import styles from './VehicleCard.module.css'
 import { stateLabelOf, titleOf } from './vehicleLabel'
 
@@ -30,7 +29,7 @@ const PASSING = { positioner: { className: styles.passing } }
 
 /**
  * The hover card (docs/screens.md, "The moving map"): the picked dot's line, destination, data
- * state and its label, against the dot, aged by the clock.
+ * state and its label, against the dot, its state by the clock.
  */
 export function VehicleCard() {
   const picked = usePickedVehicle()
@@ -56,8 +55,7 @@ function Card({ trip, point, timezone, updates }: CardProps) {
   const { dictionary } = useI18n()
   const words = dictionary.vehicle
   const state = useDataState(trip.key) ?? trip.state
-  const now = useServerSecond(useClockOffset())
-  const label = stateLabelOf(trip, state, now, timezone, words, updates)
+  const label = stateLabelOf(trip, state, timezone, words, updates)
   return (
     <DotCard point={point}>
       <span className={styles.title}>{titleOf(trip, dictionary)}</span>

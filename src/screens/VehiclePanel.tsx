@@ -31,7 +31,6 @@ import { Messages } from './Messages'
 import { useServerSecond } from './useServerSecond'
 import { VehicleActions } from './VehicleActions'
 import {
-  expectedTripOf,
   intervalWords,
   nextCallOf,
   runsToInterval,
@@ -205,7 +204,6 @@ function Detail({ answer, trip, updates, network, noPositions, lang, words }: De
     next,
     updates,
   })
-  const live = state === 'live' || state === 'ageing'
   const delaySeconds = shownDelayOf(answer, trip, next)
   // The messages listed now, from the trip's detail, and the moment it was called.
   const called = answer.source.kind === 'rejseplanen' ? answer.source.at : undefined
@@ -221,7 +219,6 @@ function Detail({ answer, trip, updates, network, noPositions, lang, words }: De
             state,
             fetched: answer.fetched,
             path: network.pathOf(along.pattern),
-            calls: expectedTripOf(answer).times,
             now,
           }),
           answer,
@@ -230,7 +227,7 @@ function Detail({ answer, trip, updates, network, noPositions, lang, words }: De
         )
       : undefined
   const delay =
-    cancelled || delaySeconds === undefined || !(live || state === 'estimated') ? undefined : (
+    cancelled || delaySeconds === undefined || state !== 'estimated' ? undefined : (
       <Delay minutes={delaySeconds / 60} />
     )
   return (
@@ -245,13 +242,6 @@ function Detail({ answer, trip, updates, network, noPositions, lang, words }: De
         aria-label={words.facts}
         items={[
           { label: words.delay, value: interval && !cancelled ? words.interval : delay },
-          {
-            label: words.lastSeen,
-            value:
-              live && trip?.reported !== undefined
-                ? clockTime(trip.reported, timezone, { seconds: true })
-                : undefined,
-          },
           {
             label: words.nextStop,
             value: next === undefined ? undefined : answer.calls[next]?.name,
@@ -290,28 +280,25 @@ function Detail({ answer, trip, updates, network, noPositions, lang, words }: De
           {words.fromTimetable}
         </Text>
       ) : null}
-      <SourceLine sources={sourcesOf(answer, trip, noPositions, timezone, words)} />
+      <SourceLine sources={sourcesOf(answer, noPositions, timezone, words)} />
     </>
   )
 }
 
 /**
- * Where the panel's figures came from, each with its own time: the position, from the answer that
- * last carried the trip, when Rejseplanen has carried it; then the times, from a `journeyDetail`
- * call or from the timetable shifted by the snapshot's delay. "Rejseplanen · position 08:14:05 ·
- * times 08:14:20", the times reading as Rejseplanen's after the position; the timetable's alone
- * keeps its own name and the snapshot's time. On a source with no positions, such as the
- * timetable, the place and the times are both the timetable's: "Timetable · placed 08:14:05"; or,
- * for a trip SIRI-ET has sent an update for, the timetable's moved by it, with the time of its
- * latest: "Timetable and Rejseplanen's delays · updated 08:14:05".
+ * Where the panel's place and times came from, with their time. No position places a trip, so the
+ * place is always the timetable's: on a source with no positions, such as the timetable,
+ * "Timetable · placed 08:14:05", or, for a trip SIRI-ET has sent an update for, the timetable's
+ * moved by it, with the time of its latest: "Timetable and Rejseplanen's delays · updated
+ * 08:14:05"; on a recording of Rejseplanen's answers, the times from a `journeyDetail` call,
+ * "Rejseplanen · times 08:14:20", or else the timetable's with the snapshot's time.
  */
 function sourcesOf(
   answer: TripDetail,
-  trip: SnapshotTrip | undefined,
   noPositions: boolean,
   timezone: string,
   words: Words,
-): readonly [SourceLineSource] | readonly [SourceLineSource, SourceLineSource] {
+): readonly [SourceLineSource] {
   const at = (moment: number) => clockTime(moment, timezone, { seconds: true })
   if (noPositions) {
     const delaysUpdated =
@@ -321,15 +308,7 @@ function sourcesOf(
       : [{ name: words.delaysSource, time: at(delaysUpdated) }]
   }
   const called = answer.source.kind === 'rejseplanen' ? answer.source.at : undefined
-  if (trip?.seen === undefined) {
-    return called === undefined
-      ? [{ name: words.timetableSource, time: at(answer.fetched) }]
-      : [{ name: 'Rejseplanen', label: words.timesAt, time: at(called) }]
-  }
-  return [
-    { name: 'Rejseplanen', label: words.positionAt, time: at(trip.seen) },
-    called === undefined
-      ? { label: words.timesFromTimetable }
-      : { label: words.timesAt, time: at(called) },
-  ]
+  return called === undefined
+    ? [{ name: words.timetableSource, time: at(answer.fetched) }]
+    : [{ name: 'Rejseplanen', label: words.timesAt, time: at(called) }]
 }

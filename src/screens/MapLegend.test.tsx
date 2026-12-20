@@ -18,11 +18,8 @@ const saved = (recording: string, name: string): Snapshot =>
     readFileSync(join(process.cwd(), 'recordings', recording, 'snapshots', name), 'utf8'),
   ) as Snapshot
 
-// Every recording so far alternates the modes. The first day with the key may leave Mylder on
-// CALC_REPORT alone: the same minute, as the tracker would then say it.
-const alternating = saved('weekday', '0006.json')
-const calcOnly: Snapshot = { ...alternating, positionMode: 'CALC_REPORT', answerMode: undefined }
-const reportOnly: Snapshot = { ...alternating, positionMode: 'REPORT_ONLY', answerMode: undefined }
+// SIRI-ET's 09:22 minute on the timetable source, as production runs.
+const minute = saved('siri-et', '0002.json')
 
 function show(lang: Lang, snapshot?: Snapshot) {
   liveSnapshot.update({ snapshot, clockOffset: 0 })
@@ -59,77 +56,53 @@ afterEach(() => {
   mapView.update({ aircraftHidden: false })
 })
 
-const NO_LIVE_EN = 'No vehicle can be Live: Rejseplanen sends only estimated positions.'
-const NO_LIVE_DA = 'Intet køretøj kan være Live: Rejseplanen sender kun beregnede positioner.'
-
 describe("the map's legend", () => {
-  it('names the five data states in their order, in English', () => {
-    show('en', alternating)
+  it('names the three data states a vehicle can be in, in their order, in English', () => {
+    show('en', minute)
     const legend = screen.getByRole('list', { name: 'Data states' })
     expect(
       within(legend)
         .getAllByRole('listitem')
         .map((item) => item.textContent),
-    ).toEqual(['Live', 'Ageing', 'Estimated', 'Timetable only', 'No signal'])
+    ).toEqual(['Estimated', 'Timetable only', 'No signal'])
   })
 
   it('names them in Danish', () => {
-    show('da', alternating)
+    show('da', minute)
     const legend = screen.getByRole('list', { name: 'Datatilstande' })
     expect(
       within(legend)
         .getAllByRole('listitem')
         .map((item) => item.textContent),
-    ).toEqual(['Live', 'Ældre', 'Beregnet', 'Kun køreplan', 'Intet signal'])
+    ).toEqual(['Beregnet', 'Kun køreplan', 'Intet signal'])
   })
 
-  it('names the planes after the five states while the planes are on the map, in English', () => {
+  it('names the planes after the three states while the planes are on the map, in English', () => {
     liveAircraft.update({ snapshot: aircraft })
-    show('en', alternating)
+    show('en', minute)
     const legend = screen.getByRole('list', { name: 'Data states' })
     expect(
       within(legend)
         .getAllByRole('listitem')
         .map((item) => item.textContent),
-    ).toEqual(['Live', 'Ageing', 'Estimated', 'Timetable only', 'No signal', 'Planes'])
+    ).toEqual(['Estimated', 'Timetable only', 'No signal', 'Planes'])
   })
 
   it('names them in Danish', () => {
     liveAircraft.update({ snapshot: aircraft })
-    show('da', alternating)
+    show('da', minute)
     const legend = screen.getByRole('list', { name: 'Datatilstande' })
     expect(within(legend).getAllByRole('listitem').at(-1)).toHaveTextContent('Fly')
   })
 
   it('leaves the planes out before their feed answers, and while the Planes filter hides them', () => {
-    show('en', alternating)
+    show('en', minute)
     const legend = screen.getByRole('list', { name: 'Data states' })
     expect(within(legend).queryByText('Planes')).not.toBeInTheDocument()
     act(() => liveAircraft.update({ snapshot: aircraft }))
     expect(within(legend).getByText('Planes')).toBeInTheDocument()
     act(() => mapView.update({ aircraftHidden: true }))
     expect(within(legend).queryByText('Planes')).not.toBeInTheDocument()
-  })
-
-  it('says once that no vehicle can be Live while Mylder asks for CALC_REPORT alone', () => {
-    show('en', calcOnly)
-    expect(screen.getAllByText(NO_LIVE_EN)).toHaveLength(1)
-  })
-
-  it('says it in Danish', () => {
-    show('da', calcOnly)
-    expect(screen.getAllByText(NO_LIVE_DA)).toHaveLength(1)
-  })
-
-  it('says nothing of it in any other mode, or before the first snapshot', () => {
-    show('en')
-    expect(screen.queryByText(NO_LIVE_EN)).not.toBeInTheDocument()
-    for (const snapshot of [alternating, reportOnly]) {
-      act(() => liveSnapshot.update({ snapshot }))
-      expect(screen.queryByText(NO_LIVE_EN)).not.toBeInTheDocument()
-    }
-    act(() => liveSnapshot.update({ snapshot: calcOnly }))
-    expect(screen.getByText(NO_LIVE_EN)).toBeInTheDocument()
   })
 
   describe('on the timetable source', () => {
@@ -143,14 +116,14 @@ describe("the map's legend", () => {
     ] as const)('adds no note on the source %s, in %s', (_, lang, snapshot) => {
       show(lang, snapshot)
       expect(screen.queryByText(NOT_CONNECTED)).not.toBeInTheDocument()
-      // Its position mode is none, not CALC_REPORT: no call is made at all.
-      expect(screen.queryByText(lang === 'en' ? NO_LIVE_EN : NO_LIVE_DA)).not.toBeInTheDocument()
+      // Nor any other note: the legend is its list alone.
+      expect(screen.queryByRole('paragraph')).not.toBeInTheDocument()
     })
   })
 
   it("says since when the planes' feed has had no data while it fails, in English", () => {
     liveAircraft.update({ snapshot: failing })
-    show('en', alternating)
+    show('en', minute)
     expect(screen.getByText('Planes: no data since 15:42')).toBeInTheDocument()
     act(() =>
       liveAircraft.update({
@@ -162,19 +135,19 @@ describe("the map's legend", () => {
 
   it('says it in Danish', () => {
     liveAircraft.update({ snapshot: failing })
-    show('da', alternating)
+    show('da', minute)
     expect(screen.getByText('Fly: ingen data siden 15:42')).toBeInTheDocument()
   })
 
   it('counts from the first failure when the feed has never answered', () => {
     const { lastAnswer: _, ...never } = failing
     liveAircraft.update({ snapshot: never })
-    show('en', alternating)
+    show('en', minute)
     expect(screen.getByText('Planes: no data since 15:42')).toBeInTheDocument()
   })
 
   it('says nothing of the planes while their feed answers, they are off, or hidden', () => {
-    show('en', alternating)
+    show('en', minute)
     expect(screen.queryByText(/Planes:/)).not.toBeInTheDocument()
     act(() => liveAircraft.update({ snapshot: aircraft }))
     expect(screen.queryByText(/Planes:/)).not.toBeInTheDocument()

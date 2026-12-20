@@ -6,10 +6,10 @@ import type { DataState } from '../domain/data-state'
 import type { Snapshot } from '../tracker/index'
 
 /**
- * States whose position is realtime, so whose delay is known now: a Timetable only or No signal
- * trip's is unknown.
+ * States whose delay is known now, from a current update: a Timetable only or No signal trip's is
+ * unknown.
  */
-export const DELAY_KNOWN: ReadonlySet<DataState> = new Set(['live', 'ageing', 'estimated'])
+export const DELAY_KNOWN: ReadonlySet<DataState> = new Set(['estimated'])
 
 /** Whether the snapshot carries delays for the city: one trip on the map with one is enough. */
 export const carriesDelays = (snapshot: Snapshot): boolean =>
