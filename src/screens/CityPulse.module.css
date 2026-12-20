@@ -79,6 +79,11 @@
   color: inherit;
 }
 
+/* The average delay, the one figure beside On the move, takes the whole row rather than half. */
+.figure[data-primary] + .figure:last-child {
+  grid-column: 1 / -1;
+}
+
 .motif {
   position: absolute;
   z-index: -1;
