@@ -11,14 +11,14 @@ import type { Snapshot } from '../tracker/index'
 import { Providers } from './Providers'
 import { VehicleList } from './VehicleList'
 
-/** A saved snapshot of the weekday recording. */
+/** A saved snapshot of the timetable source. */
 const saved = (name: string): Snapshot =>
   JSON.parse(
-    readFileSync(join(process.cwd(), 'recordings', 'weekday', 'snapshots', name), 'utf8'),
+    readFileSync(join(process.cwd(), 'recordings', 'timetable-source', 'snapshots', name), 'utf8'),
   ) as Snapshot
 
-// The sixth minute: 18 trips on the map, 7 buses, 4 Metro trains, 6 S-trains and 1 regional
-// train, 13 of them with a delay.
+// The sixth minute, of 07:25: 18 trips on the map, 7 buses, 4 Metro trains, 6 S-trains and 1
+// regional train, each on its timetable.
 const MINUTE_6 = '0006.json'
 
 /** Lands `snapshot` with the server's clock 20 s past its fetch, as when the poll has just brought it. */
@@ -32,18 +32,13 @@ const renderList = (lang: Lang) =>
     </Providers>,
   )
 
-/** The table's rows, the header row left out, each as its text. */
+/** The table's rows, the header row left out, each as its text, read straight off the table. */
 const rows = () =>
-  within(screen.getByRole('table'))
-    .getAllByRole('row')
-    .slice(1)
-    .map((row) => row.textContent)
+  [...screen.getByRole('table').querySelectorAll('tr')].slice(1).map((row) => row.textContent)
 
 /** The destinations in the table, in its order. */
 const destinations = () =>
-  within(screen.getByRole('table'))
-    .getAllByRole('link')
-    .map((link) => link.textContent)
+  [...screen.getByRole('table').querySelectorAll('a')].map((link) => link.textContent)
 
 const search = (lang: Lang, words: string) =>
   fireEvent.change(
@@ -95,8 +90,8 @@ describe('the Vehicles list', () => {
   it('names where its positions come from and when', () => {
     land(saved(MINUTE_6))
     renderList('en')
-    expect(screen.getByText('Rejseplanen').closest('p')).toHaveTextContent(
-      /^Rejseplanen · positions \d\d:\d\d:\d\d$/,
+    expect(screen.getByText('Timetable').closest('p')).toHaveTextContent(
+      /^Timetable · placed 07:25:00$/,
     )
   })
 
@@ -110,8 +105,8 @@ describe('the Vehicles list', () => {
       }),
     )
     renderList('da')
-    expect(screen.getByText('Rejseplanen').closest('p')).toHaveTextContent(
-      /^Rejseplanen · positioner \d\d:\d\d:\d\d, måske forældet$/,
+    expect(screen.getByText('Køreplan').closest('p')).toHaveTextContent(
+      /^Køreplan · placeret 07:25:00, måske forældet$/,
     )
   })
 
@@ -157,27 +152,35 @@ describe('searching', () => {
 })
 
 describe('sorting', () => {
+  // The SIRI-ET recording's minute of 09:21: 593 trips, 401 of them with a delay from an update,
+  // the rest on their timetable.
+  const withDelays = JSON.parse(
+    readFileSync(join(process.cwd(), 'recordings', 'siri-et', 'snapshots', '0001.json'), 'utf8'),
+  ) as Snapshot
+
   it('sorts by delay, unknown delays last, and keeps its order across an unchanged snapshot', () => {
-    const snapshot = saved(MINUTE_6)
-    land(snapshot)
+    land(withDelays)
     renderList('en')
     fireEvent.click(screen.getByRole('button', { name: 'Delay' }))
     expect(screen.getByRole('columnheader', { name: 'Delay' })).toHaveAttribute(
       'aria-sort',
       'ascending',
     )
-    // A minute early, then on time; the Metro and the Waiting bus, with no delay, last.
-    expect(destinations().slice(0, 2)).toEqual(['Sundbyvester Plads', 'Husum Torv'])
-    expect(destinations().slice(-5)).toEqual([
-      'Teglholmen',
-      'Vestamager St. (Metro)',
-      'Vestamager St. (Metro)',
-      'Vanløse St. (Metro)',
-      'Vanløse St. (Metro)',
+    // Five minutes early first, by key; the trips with no delay, the Metro's among them, last.
+    expect(destinations().slice(0, 3)).toEqual([
+      'Ålholmparken, Sløjfen',
+      'Rødovrehallen',
+      'Lyngby St.',
     ])
+    expect(
+      rows()
+        .slice(401)
+        .every((row) => row?.endsWith('Delay unknown')),
+    ).toBe(true)
+    expect(rows()[400]).toMatch(/77 min late$/)
     const before = rows()
     // The same answer again, its trips in another order: no row moves.
-    land({ ...snapshot, trips: [...snapshot.trips].reverse() })
+    land({ ...withDelays, trips: [...withDelays.trips].reverse() })
     expect(rows()).toEqual(before)
 
     fireEvent.click(screen.getByRole('button', { name: 'Delay' }))
@@ -185,26 +188,21 @@ describe('sorting', () => {
       'aria-sort',
       'descending',
     )
-    // The four three minutes late first, by key; the unknown delays stay last.
-    expect(destinations().slice(0, 4)).toEqual([
-      'Sundbyvester Plads',
-      'Hillerød St.',
-      'Hundige St.',
-      'Hundige St.',
-    ])
-    expect(destinations().at(-1)).toBe('Vanløse St. (Metro)')
+    // The most late first; the unknown delays stay last.
+    expect(destinations().slice(0, 2)).toEqual(['Hillerød', 'Vallensbæk St.'])
+    expect(rows().at(-1)).toMatch(/Delay unknown$/)
   })
 
   it('sorts by position, freshest state first', () => {
-    land(saved(MINUTE_6))
+    land(withDelays)
     renderList('en')
     fireEvent.click(screen.getByRole('button', { name: 'Position' }))
-    expect(rows()[0]).toContain('Live')
+    expect(rows()[0]).toContain('Estimated')
     expect(rows().at(-1)).toContain('Timetable only')
   })
 
   it('names its headers in Danish', () => {
-    land(saved(MINUTE_6))
+    land(withDelays)
     renderList('da')
     expect(
       within(screen.getByRole('table'))

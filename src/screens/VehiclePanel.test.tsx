@@ -13,14 +13,20 @@ import type { Snapshot, SnapshotTrip, TripDetail, TripMessage } from '../tracker
 import { MapScreen } from './MapScreen'
 import { Providers } from './Providers'
 
-// A vehicle's detail from the weekday recording: its snapshots, its timetable, and the trip
-// route's answers saved at the start of its second minute, 07:21:00 in Copenhagen. jsdom has no
-// server: the routes answer from those files, and a test changes one where the recording shows no
-// such case. Each state is the one the browser's clock gives the snapshot's trip.
-const recording = join(process.cwd(), 'recordings', 'weekday')
-const read = (path: string): unknown => JSON.parse(readFileSync(join(recording, path), 'utf8'))
-const minute = (file: string) => read(`snapshots/${file}`) as Snapshot
-const saved = (key: string) => read(`answers/trips/${key}.json`) as TripDetail
+// A vehicle's detail from the timetable source's saved run: its snapshots, its timetable, and the
+// trip route's answers saved at the start of its second minute, 07:21:00 in Copenhagen. jsdom has
+// no server: the routes answer from those files, and a test changes one where the run shows no
+// such case, such as a delay from SIRI-ET. Each state is the one the browser's clock gives the
+// snapshot's trip. Rejseplanen's reported and computed positions, its trip details and its
+// journeys' corrections come from the weekday recording's same minute instead.
+const ON_TIMETABLE = join(process.cwd(), 'recordings', 'timetable-source')
+const WEEKDAY = join(process.cwd(), 'recordings', 'weekday')
+const read = (path: string, folder = ON_TIMETABLE): unknown =>
+  JSON.parse(readFileSync(join(folder, path), 'utf8'))
+const minute = (file: string, folder = ON_TIMETABLE) =>
+  read(`snapshots/${file}`, folder) as Snapshot
+const saved = (key: string, folder = ON_TIMETABLE) =>
+  read(`answers/trips/${key}.json`, folder) as TripDetail
 
 /**
  * A saved answer from the timetable as made against a snapshot with another delay for its trip, in
@@ -40,14 +46,16 @@ function delayedBy(answer: TripDetail, delay?: number): TripDetail {
   return { ...rest, ...(delay === undefined ? {} : { delay }), calls }
 }
 
-/** Fetched at 07:21:00, the saved answers' minute. */
+/** Fetched at 07:21:00, the saved answers' minute: every trip Timetable only. */
 const minute2 = minute('0002.json')
 /** Fetched at 07:25:00, with the 07:30 bus Waiting at its first stop. */
 const minute6 = minute('0006.json')
+/** The weekday recording's minute of 07:21:00, with Rejseplanen's positions. */
+const reported2 = minute('0002.json', WEEKDAY)
 
-/** Line A to Hillerød St., reported at 07:21:00, four minutes late. */
+/** Line A to Hillerød St.; on the weekday recording, reported at 07:21:00, four minutes late. */
 const A_LIVE = 's-tog.A.0bc307e3eb.20260616.0707'
-/** Bus 5C to Husum Torv, on a computed position from 07:20:00, two minutes late. */
+/** Bus 5C to Husum Torv; on the weekday recording, on a computed position, two minutes late. */
 const BUS_ESTIMATED = 'bus.5C.32331e0e20.20260616.0707'
 /** M1 to Vestamager, on its interval. */
 const M1 = 'metro.M1.7f21f99145.20260616.0707'
@@ -58,7 +66,7 @@ const BUS_WAITING = 'bus.991.7ce514fd98.20260616.0730'
 const A_LATER = 's-tog.A.0bc307e3eb.20260616.0717'
 
 /** The trip's detail called at 07:21:20, twenty seconds after the saved answers' minute. */
-const CALLED = minute2.fetched + 20_000
+const CALLED = reported2.fetched + 20_000
 
 /**
  * A's saved answer as one from its detail: Rejseplanen five minutes late at its next call,
@@ -66,12 +74,12 @@ const CALLED = minute2.fetched + 20_000
  * 11), running an hour either side of the minute.
  */
 function fromDetail(): TripDetail {
-  const answer = saved(A_LIVE)
+  const answer = saved(A_LIVE, WEEKDAY)
   const message: TripMessage = {
     fieldsKind: 'delays',
     modes: ['s-tog'],
-    from: minute2.fetched - 3600_000,
-    to: minute2.fetched + 3600_000,
+    from: reported2.fetched - 3600_000,
+    to: reported2.fetched + 3600_000,
     message: { id: 'slow', head: 'Langsom kørsel', lead: 'Togene kører langsomt ved Sydhavn.' },
     calls: { first: 9, last: 11 },
   }
@@ -92,7 +100,7 @@ const timetable = read('timetable/manifest.json') as {
   files: Record<string, string>
 }
 
-/** The trip route from the saved answers, and the timetable routes from the recording's files. */
+/** The trip route from the saved answers, and the timetable routes from the saved files. */
 const routes = async (input: RequestInfo | URL): Promise<Response> => {
   const url = String(input)
   const [, key] = /^\/api\/trips\/([^/]+)$/.exec(url) ?? []
@@ -106,7 +114,7 @@ const routes = async (input: RequestInfo | URL): Promise<Response> => {
   if (version !== timetable.version) return new Response(null, { status: 404 })
   return file === 'manifest'
     ? Response.json(timetable)
-    : new Response(readFileSync(join(recording, 'timetable', timetable.files[file]), 'utf8'))
+    : new Response(readFileSync(join(ON_TIMETABLE, 'timetable', timetable.files[file]), 'utf8'))
 }
 
 /** `snapshot` with the trip of `key` changed by `change`. */
@@ -114,6 +122,23 @@ const withTrip = (snapshot: Snapshot, key: string, change: Partial<SnapshotTrip>
   ...snapshot,
   trips: snapshot.trips.map((trip) => (trip.key === key ? { ...trip, ...change } : trip)),
 })
+
+/** `snapshot` with the trip of `key` Estimated from a SIRI-ET update of `delay` seconds. */
+const updatedBy = (snapshot: Snapshot, key: string, delay?: number): Snapshot =>
+  withTrip(snapshot, key, {
+    state: 'estimated',
+    source: 'timetable',
+    hadRealtime: true,
+    updated: snapshot.fetched,
+    ...(delay === undefined ? {} : { delay }),
+  })
+
+/** Uses the weekday recording's saved trip answers, with Rejseplanen's positions. */
+const answerFromWeekday = () => {
+  answers = new Map(
+    [A_LIVE, BUS_ESTIMATED, M1, BUS_WAITING].map((key) => [key, saved(key, WEEKDAY)] as const),
+  )
+}
 
 /**
  * Opens the detail of `key` in `lang` on `snapshot`, with the server's clock `seconds` after the
@@ -158,90 +183,46 @@ afterEach(() => {
 })
 
 describe("a vehicle's detail", () => {
-  it('names the line, where it is going and its mode, and says a Live vehicle reported', async () => {
-    // A minute after it reported at Avedøre St., on its way to Friheden St.
-    openTrip('en', A_LIVE, minute2, 60)
-    const trip = await panel(/to Hillerød St\./, 'Reported by the vehicle; seen 07:21:00')
+  it('lists its stops with the timetabled times, the expected ones and the delay', async () => {
+    answers.set(A_LIVE, delayedBy(saved(A_LIVE), 240))
+    openTrip('en', A_LIVE, updatedBy(minute2, A_LIVE, 240))
+    const trip = await panel(
+      /to Hillerød St\./,
+      'Estimated from passed stops and the timetable, delay +4 min; not GPS',
+    )
     expect(within(trip).getByRole('heading')).toHaveTextContent('A')
     expect(trip).toHaveTextContent('S-tog')
-    expect(trip).toHaveTextContent('Live')
     expect(fact(trip, 'Delay')).toHaveTextContent('+4 min')
-    expect(fact(trip, 'Last seen')).toHaveTextContent('07:21:00')
-    expect(fact(trip, 'Next stop')).toHaveTextContent('Friheden St.')
-    expect(trip).toHaveTextContent('Between Avedøre St. and Friheden St.')
-    expect(trip).toHaveTextContent('Rejseplanen · position 07:21:00 · times from the timetable')
-    expect(trip).toHaveTextContent('From the timetable')
-  })
-
-  it('lists its stops with the timetabled times, the expected ones and the delay', async () => {
-    openTrip('en', A_LIVE)
-    const trip = await panel(/to Hillerød St\./, 'Reported by the vehicle; seen 07:21:00')
     const stops = within(trip).getByRole('list', { name: 'Stops' })
     const items = within(stops).getAllByRole('listitem')
     expect(items[0]).toHaveTextContent('Hundige St.')
     expect(items[0]).toHaveTextContent('07:07')
     expect(items[0]).toHaveTextContent('~07:11')
     expect(items[0]).toHaveTextContent('+4')
-    const next = items.find((item) => item.textContent?.includes('Friheden St.'))!
-    expect(next).toHaveTextContent('Next stop')
-  })
-
-  it('follows the clock into Ageing, then No signal, with no poll', async () => {
-    const { unmount } = openTrip('en', A_LIVE, minute2, 270)
-    let trip = await panel(
-      /to Hillerød St\./,
-      'Last reported 07:21; moving on the timetable since.',
-    )
-    expect(trip).toHaveTextContent('Ageing')
-    expect(fact(trip, 'Last seen')).toHaveTextContent('07:21:00')
-    unmount()
-    openTrip('en', A_LIVE, minute2, 330)
-    trip = await panel(
-      /to Hillerød St\./,
-      'No signal since 07:21; moving on the timetable and its last delay.',
-    )
-    expect(fact(trip, 'Delay')).toHaveTextContent('—')
-    expect(fact(trip, 'Last seen')).toHaveTextContent('—')
-    expect(trip).toHaveTextContent('Last seen near Avedøre St.')
-    expect(trip).toHaveTextContent('Delay unknown')
-    const stops = within(trip).getByRole('list', { name: 'Stops' })
-    expect(within(stops).getAllByRole('listitem')[0]).toHaveTextContent('07:07')
-    expect(within(stops).queryByText('~07:11')).not.toBeInTheDocument()
-  })
-
-  it('says a computed position is Rejseplanen’s', async () => {
-    openTrip('en', BUS_ESTIMATED)
-    const trip = await panel(/to Husum Torv/, 'Position computed by Rejseplanen')
-    expect(trip).toHaveTextContent('Estimated')
-    expect(trip).toHaveTextContent('Bus')
-    expect(fact(trip, 'Delay')).toHaveTextContent('+2 min')
   })
 
   it('says an estimate from the timetable gives its delay', async () => {
-    const updated = withTrip(minute2, BUS_ESTIMATED, {
-      source: 'timetable',
-      updated: minute2.fetched,
-      delay: 180,
-    })
     answers.set(BUS_ESTIMATED, delayedBy(saved(BUS_ESTIMATED), 180))
-    openTrip('en', BUS_ESTIMATED, updated)
+    openTrip('en', BUS_ESTIMATED, updatedBy(minute2, BUS_ESTIMATED, 180))
     const trip = await panel(
       /to Husum Torv/,
       'Estimated from passed stops and the timetable, delay +3 min; not GPS',
     )
+    expect(trip).toHaveTextContent('Estimated')
+    expect(trip).toHaveTextContent('Bus')
     expect(fact(trip, 'Delay')).toHaveTextContent('+3 min')
   })
 
   it('runs on its delay past the call after its passed one, naming the stop it reaches next', async () => {
-    // Bus 5C, its computed position dropped, passed Ørestads Boulevard (call 8); its delay of
-    // 2 min has it leave Klaksvigsgade (call 9) at 07:23, though no message records it there, so
-    // at 07:25:50 it is at Otto Mønsteds Plads (call 10), its Next stop.
-    const passed = withTrip(minute2, BUS_ESTIMATED, {
-      source: 'timetable',
-      seen: undefined,
-      updated: minute2.fetched,
-      delay: 120,
+    // Bus 5C, 2 min late by its update, at Ørestads Boulevard (call 8, 3,161 m) at 07:21, which it
+    // passed: its calls are its timetable's of 07:20, two minutes on. Its delay has it leave
+    // Klaksvigsgade (call 9) at 07:23, though no message records it there, so at 07:25:50 it is
+    // at Otto Mønsteds Plads (call 10), its Next stop.
+    const onTimetable = minute('0001.json').trips.find((each) => each.key === BUS_ESTIMATED)!
+    const passed = withTrip(updatedBy(minute2, BUS_ESTIMATED, 120), BUS_ESTIMATED, {
       passed: 8,
+      progress: 3161,
+      next: onTimetable.next.map((call) => ({ ...call, time: call.time + 120_000 })),
     })
     answers.set(BUS_ESTIMATED, delayedBy(saved(BUS_ESTIMATED), 120))
     openTrip('en', BUS_ESTIMATED, passed, 290)
@@ -249,35 +230,10 @@ describe("a vehicle's detail", () => {
     expect(fact(trip, 'Next stop')).toHaveTextContent('Otto Mønsteds Plads (Rysensteensgade)')
   })
 
-  it('gives the same delay in its estimate as in its facts: Rejseplanen’s at its next call', async () => {
-    const updated = withTrip(minute2, BUS_ESTIMATED, {
-      source: 'timetable',
-      updated: minute2.fetched,
-      delay: 180,
-    })
-    answers.set(BUS_ESTIMATED, {
-      ...saved(BUS_ESTIMATED),
-      delay: 180,
-      nextCallDelay: 300,
-      source: { kind: 'rejseplanen', at: CALLED },
-    })
-    openTrip('en', BUS_ESTIMATED, updated)
-    const trip = await panel(
-      /to Husum Torv/,
-      'Estimated from passed stops and the timetable, delay +5 min; not GPS',
-    )
-    expect(fact(trip, 'Delay')).toHaveTextContent('+5 min')
-  })
-
   it('gives the snapshot’s delay in its estimate and its facts while its answer has none', async () => {
-    const updated = withTrip(minute2, BUS_ESTIMATED, {
-      source: 'timetable',
-      updated: minute2.fetched,
-      delay: 180,
-    })
     // An answer made against an earlier snapshot, which gave the trip no delay yet.
     answers.set(BUS_ESTIMATED, delayedBy(saved(BUS_ESTIMATED)))
-    openTrip('en', BUS_ESTIMATED, updated)
+    openTrip('en', BUS_ESTIMATED, updatedBy(minute2, BUS_ESTIMATED, 180))
     const trip = await panel(
       /to Husum Torv/,
       'Estimated from passed stops and the timetable, delay +3 min; not GPS',
@@ -287,18 +243,14 @@ describe("a vehicle's detail", () => {
 
   it('says a Timetable only trip has no realtime, and where it waits to leave', async () => {
     openTrip('en', BUS_WAITING, minute6)
-    const trip = await panel(
-      /to Teglholmen/,
-      'No realtime for this trip today; placed from the timetable.',
-    )
+    const trip = await panel(/to Teglholmen/, 'No live positions yet; placed from the timetable.')
     expect(trip).toHaveTextContent('Waiting at Orientkaj St. (Orientkaj), departs 07:30')
     expect(fact(trip, 'Delay')).toHaveTextContent('—')
     expect(fact(trip, 'Next stop')).toHaveTextContent('Orientkaj St. (Orientkaj)')
-    // No position from Rejseplanen: the source line names the timetable alone.
-    expect(trip).toHaveTextContent('Timetable · updated 07:21:00')
-    expect(trip).not.toHaveTextContent('position')
+    // No position: the source line names the timetable alone.
+    expect(trip).toHaveTextContent('Timetable · placed 07:21:00')
+    expect(trip).not.toHaveTextContent('Rejseplanen')
   })
-
   it('says a Metro trip runs to an interval, and lists its stops without times', async () => {
     openTrip('en', M1)
     const trip = await panel(/to Vestamager St\./, 'Every 4 min')
@@ -341,24 +293,120 @@ describe("a vehicle's detail", () => {
   })
 
   it('closes on its close button, and leaves the address', async () => {
-    openTrip('en', A_LIVE)
-    const trip = await panel(/to Hillerød St\./, 'Reported by the vehicle; seen 07:21:00')
+    openTrip('en', M1)
+    const trip = await panel(/to Vestamager St\./, 'Every 4 min')
     fireEvent.click(within(trip).getByRole('button', { name: 'Close' }))
     expect(window.location.search).toBe('')
   })
 })
 
+describe("a reported vehicle's detail", () => {
+  beforeEach(answerFromWeekday)
+
+  it('names the line, where it is going and its mode, and says a Live vehicle reported', async () => {
+    // A minute after it reported at Avedøre St., on its way to Friheden St.
+    openTrip('en', A_LIVE, reported2, 60)
+    const trip = await panel(/to Hillerød St\./, 'Reported by the vehicle; seen 07:21:00')
+    expect(within(trip).getByRole('heading')).toHaveTextContent('A')
+    expect(trip).toHaveTextContent('S-tog')
+    expect(trip).toHaveTextContent('Live')
+    expect(fact(trip, 'Delay')).toHaveTextContent('+4 min')
+    expect(fact(trip, 'Last seen')).toHaveTextContent('07:21:00')
+    expect(fact(trip, 'Next stop')).toHaveTextContent('Friheden St.')
+    expect(trip).toHaveTextContent('Between Avedøre St. and Friheden St.')
+    expect(trip).toHaveTextContent('Rejseplanen · position 07:21:00 · times from the timetable')
+    expect(trip).toHaveTextContent('From the timetable')
+  })
+
+  it('follows the clock into Ageing, then No signal, with no poll', async () => {
+    const { unmount } = openTrip('en', A_LIVE, reported2, 270)
+    let trip = await panel(
+      /to Hillerød St\./,
+      'Last reported 07:21; moving on the timetable since.',
+    )
+    expect(trip).toHaveTextContent('Ageing')
+    expect(fact(trip, 'Last seen')).toHaveTextContent('07:21:00')
+    unmount()
+    openTrip('en', A_LIVE, reported2, 330)
+    trip = await panel(
+      /to Hillerød St\./,
+      'No signal since 07:21; moving on the timetable and its last delay.',
+    )
+    expect(fact(trip, 'Delay')).toHaveTextContent('—')
+    expect(fact(trip, 'Last seen')).toHaveTextContent('—')
+    expect(trip).toHaveTextContent('Last seen near Avedøre St.')
+    expect(trip).toHaveTextContent('Delay unknown')
+    const stops = within(trip).getByRole('list', { name: 'Stops' })
+    expect(within(stops).getAllByRole('listitem')[0]).toHaveTextContent('07:07')
+    expect(within(stops).queryByText('~07:11')).not.toBeInTheDocument()
+  })
+
+  it('says a computed position is Rejseplanen’s', async () => {
+    openTrip('en', BUS_ESTIMATED, reported2)
+    const trip = await panel(/to Husum Torv/, 'Position computed by Rejseplanen')
+    expect(trip).toHaveTextContent('Estimated')
+    expect(trip).toHaveTextContent('Bus')
+    expect(fact(trip, 'Delay')).toHaveTextContent('+2 min')
+  })
+
+  it('gives the same delay in its estimate as in its facts: Rejseplanen’s at its next call', async () => {
+    answers.set(BUS_ESTIMATED, {
+      ...saved(BUS_ESTIMATED, WEEKDAY),
+      delay: 180,
+      nextCallDelay: 300,
+      source: { kind: 'rejseplanen', at: CALLED },
+    })
+    openTrip('en', BUS_ESTIMATED, updatedBy(reported2, BUS_ESTIMATED, 180))
+    const trip = await panel(
+      /to Husum Torv/,
+      'Estimated from passed stops and the timetable, delay +5 min; not GPS',
+    )
+    expect(fact(trip, 'Delay')).toHaveTextContent('+5 min')
+  })
+
+  it('says a Live vehicle reported in Danish, with its facts and where it is', async () => {
+    openTrip('da', A_LIVE, reported2)
+    const trip = await panel(/mod Hillerød St\./, 'Meldt af køretøjet; set 07:21:00')
+    expect(fact(trip, 'Forsinkelse')).toHaveTextContent('+4 min')
+    expect(fact(trip, 'Sidst set')).toHaveTextContent('07:21:00')
+    expect(fact(trip, 'Næste stop')).toHaveTextContent('Friheden St.')
+    // Reported at Avedøre St., at the moment it reported.
+    expect(trip).toHaveTextContent('Ved Avedøre St.')
+    expect(trip).toHaveTextContent('Fra køreplanen')
+    expect(trip).toHaveTextContent('Rejseplanen · position 07:21:00 · tider fra køreplanen')
+  })
+
+  it('says Ageing and No signal in Danish', async () => {
+    const { unmount } = openTrip('da', A_LIVE, reported2, 270)
+    await panel(/mod Hillerød St\./, 'Sidst meldt 07:21; kører efter køreplanen siden.')
+    unmount()
+    openTrip('da', A_LIVE, reported2, 330)
+    const trip = await panel(
+      /mod Hillerød St\./,
+      'Intet signal siden 07:21; kører efter køreplanen og sin seneste forsinkelse.',
+    )
+    expect(trip).toHaveTextContent('Sidst set nær Avedøre St.')
+  })
+
+  it('says a computed position is Rejseplanen’s in Danish', async () => {
+    openTrip('da', BUS_ESTIMATED, reported2)
+    const computed = await panel(/mod Husum Torv/, 'Position beregnet af Rejseplanen')
+    expect(computed).toHaveTextContent('Beregnet')
+  })
+})
+
 describe("a vehicle's detail from its trip's detail", () => {
+  beforeEach(answerFromWeekday)
   it('gives the delay Rejseplanen has at its next call', async () => {
     answers.set(A_LIVE, fromDetail())
-    openTrip('en', A_LIVE)
+    openTrip('en', A_LIVE, reported2)
     const trip = await panel(/to Hillerød St\./, 'Reported by the vehicle; seen 07:21:00')
     expect(fact(trip, 'Delay')).toHaveTextContent('+5 min')
   })
 
   it('marks a cancelled call, keeping it in the list', async () => {
     answers.set(A_LIVE, fromDetail())
-    openTrip('en', A_LIVE)
+    openTrip('en', A_LIVE, reported2)
     const trip = await panel(/to Hillerød St\./, 'Reported by the vehicle; seen 07:21:00')
     const items = within(within(trip).getByRole('list', { name: 'Stops' })).getAllByRole('listitem')
     expect(items[7]).toHaveTextContent('København Syd St.')
@@ -369,7 +417,7 @@ describe("a vehicle's detail from its trip's detail", () => {
 
   it('shows its own messages as cards after its stops, each one’s stops marked on the list', async () => {
     answers.set(A_LIVE, fromDetail())
-    openTrip('en', A_LIVE)
+    openTrip('en', A_LIVE, reported2)
     const trip = await panel(/to Hillerød St\./, 'Reported by the vehicle; seen 07:21:00')
     const stops = within(trip).getByRole('list', { name: 'Stops' })
     const items = within(stops).getAllByRole('listitem')
@@ -387,7 +435,7 @@ describe("a vehicle's detail from its trip's detail", () => {
 
   it('names the position’s time and the times’ own in its source line', async () => {
     answers.set(A_LIVE, fromDetail())
-    openTrip('en', A_LIVE, minute2, 60)
+    openTrip('en', A_LIVE, reported2, 60)
     const trip = await panel(/to Hillerød St\./, 'Reported by the vehicle; seen 07:21:00')
     expect(trip).toHaveTextContent('Rejseplanen · position 07:21:00 · times 07:21:20')
     expect(trip).not.toHaveTextContent('From the timetable')
@@ -407,7 +455,7 @@ describe("a vehicle's detail from its trip's detail", () => {
         expectedDeparture: later(call.expectedDeparture ?? call.departure),
       })),
     })
-    openTrip('en', A_LIVE)
+    openTrip('en', A_LIVE, reported2)
     const trip = await panel(/to Hillerød St\./, 'Langsom kørsel')
     expect(window.location.search).toBe(`?trip=${A_LIVE}`)
     expect(within(trip).getByRole('button', { name: 'Follow' })).toBeEnabled()
@@ -417,15 +465,19 @@ describe("a vehicle's detail from its trip's detail", () => {
   })
 
   it('moves with the vehicle opened once a snapshot files it under another trip, still followed', async () => {
-    answers.set(A_LATER, { ...saved(A_LIVE), key: A_LATER })
-    openTrip('en', A_LIVE)
+    answers.set(A_LATER, { ...saved(A_LIVE, WEEKDAY), key: A_LATER })
+    openTrip('en', A_LIVE, reported2)
     const trip = await panel(/to Hillerød St\./, 'Reported by the vehicle; seen 07:21:00')
     fireEvent.click(within(trip).getByRole('button', { name: 'Follow' }))
     // The next run joins the vehicle's journey to the trip its detail showed it to be.
-    const journeyOf = (key: string) => minute2.trips.find((each) => each.key === key)!.journey
-    const refiled = withTrip(withTrip(minute2, A_LIVE, { journey: journeyOf(A_LATER) }), A_LATER, {
-      journey: journeyOf(A_LIVE),
-    })
+    const journeyOf = (key: string) => reported2.trips.find((each) => each.key === key)!.journey
+    const refiled = withTrip(
+      withTrip(reported2, A_LIVE, { journey: journeyOf(A_LATER) }),
+      A_LATER,
+      {
+        journey: journeyOf(A_LIVE),
+      },
+    )
     act(() => liveSnapshot.update({ snapshot: { ...refiled }, clockOffset: 0 }))
     expect(window.location.search).toBe(`?trip=${A_LATER}`)
     const moved = await panel(/to Hillerød St\./, 'Reported by the vehicle; seen 07:21:00')
@@ -436,15 +488,19 @@ describe("a vehicle's detail from its trip's detail", () => {
   })
 
   it('moves the spotlight with the vehicle opened once a snapshot files it under another trip', async () => {
-    answers.set(A_LATER, { ...saved(A_LIVE), key: A_LATER })
-    openTrip('en', A_LIVE)
+    answers.set(A_LATER, { ...saved(A_LIVE, WEEKDAY), key: A_LATER })
+    openTrip('en', A_LIVE, reported2)
     await panel(/to Hillerød St\./, 'Reported by the vehicle; seen 07:21:00')
     // Rung, as the Latest now pill rings the trip it opens.
     act(() => vehicleSpotlight.ring(A_LIVE))
-    const journeyOf = (key: string) => minute2.trips.find((each) => each.key === key)!.journey
-    const refiled = withTrip(withTrip(minute2, A_LIVE, { journey: journeyOf(A_LATER) }), A_LATER, {
-      journey: journeyOf(A_LIVE),
-    })
+    const journeyOf = (key: string) => reported2.trips.find((each) => each.key === key)!.journey
+    const refiled = withTrip(
+      withTrip(reported2, A_LIVE, { journey: journeyOf(A_LATER) }),
+      A_LATER,
+      {
+        journey: journeyOf(A_LIVE),
+      },
+    )
     act(() => liveSnapshot.update({ snapshot: { ...refiled }, clockOffset: 0 }))
     expect(window.location.search).toBe(`?trip=${A_LATER}`)
     expect(vehicleSpotlight.get()).toBe(A_LATER)
@@ -452,7 +508,7 @@ describe("a vehicle's detail from its trip's detail", () => {
 
   it('keeps to the vehicle opened when its journey has no number, which another trip may share', async () => {
     // A journey Rejseplanen gave no number tells its vehicle from none of its day's others.
-    const numberless = withTrip(withTrip(minute2, A_LIVE, { journey: '@160626' }), A_LATER, {
+    const numberless = withTrip(withTrip(reported2, A_LIVE, { journey: '@160626' }), A_LATER, {
       journey: '@160626',
     })
     openTrip('en', A_LIVE, numberless)
@@ -469,7 +525,7 @@ describe("a vehicle's detail from its trip's detail", () => {
 
   it('says the same in Danish', async () => {
     answers.set(A_LIVE, fromDetail())
-    openTrip('da', A_LIVE)
+    openTrip('da', A_LIVE, reported2)
     const trip = await panel(/mod Hillerød St\./, 'Meldt af køretøjet; set 07:21:00')
     expect(fact(trip, 'Forsinkelse')).toHaveTextContent('+5 min')
     const items = within(within(trip).getByRole('list', { name: 'Stop' })).getAllByRole('listitem')
@@ -484,45 +540,14 @@ describe("a vehicle's detail from its trip's detail", () => {
 })
 
 describe("a vehicle's detail in Danish", () => {
-  it('says a Live vehicle reported, with its facts and where it is', async () => {
-    openTrip('da', A_LIVE)
-    const trip = await panel(/mod Hillerød St\./, 'Meldt af køretøjet; set 07:21:00')
-    expect(fact(trip, 'Forsinkelse')).toHaveTextContent('+4 min')
-    expect(fact(trip, 'Sidst set')).toHaveTextContent('07:21:00')
-    expect(fact(trip, 'Næste stop')).toHaveTextContent('Friheden St.')
-    // Reported at Avedøre St., at the moment it reported.
-    expect(trip).toHaveTextContent('Ved Avedøre St.')
-    expect(trip).toHaveTextContent('Fra køreplanen')
-    expect(trip).toHaveTextContent('Rejseplanen · position 07:21:00 · tider fra køreplanen')
-  })
-
-  it('says Ageing and No signal', async () => {
-    const { unmount } = openTrip('da', A_LIVE, minute2, 270)
-    await panel(/mod Hillerød St\./, 'Sidst meldt 07:21; kører efter køreplanen siden.')
-    unmount()
-    openTrip('da', A_LIVE, minute2, 330)
-    const trip = await panel(
-      /mod Hillerød St\./,
-      'Intet signal siden 07:21; kører efter køreplanen og sin seneste forsinkelse.',
-    )
-    expect(trip).toHaveTextContent('Sidst set nær Avedøre St.')
-  })
-
-  it('says both kinds of Estimated', async () => {
-    const { unmount } = openTrip('da', BUS_ESTIMATED)
-    const computed = await panel(/mod Husum Torv/, 'Position beregnet af Rejseplanen')
-    expect(computed).toHaveTextContent('Beregnet')
-    unmount()
+  it('says an estimate from the timetable gives its delay', async () => {
     answers.set(BUS_ESTIMATED, delayedBy(saved(BUS_ESTIMATED), 180))
-    openTrip(
-      'da',
-      BUS_ESTIMATED,
-      withTrip(minute2, BUS_ESTIMATED, { source: 'timetable', updated: minute2.fetched }),
-    )
+    openTrip('da', BUS_ESTIMATED, updatedBy(minute2, BUS_ESTIMATED))
     const trip = await panel(
       /mod Husum Torv/,
       'Beregnet ud fra passerede stop og køreplanen, forsinkelse +3 min; ikke GPS',
     )
+    expect(trip).toHaveTextContent('Beregnet')
     expect(fact(trip, 'Forsinkelse')).toHaveTextContent('+3 min')
   })
 
@@ -530,7 +555,7 @@ describe("a vehicle's detail in Danish", () => {
     openTrip('da', BUS_WAITING, minute6)
     const trip = await panel(
       /mod Teglholmen/,
-      'Ingen realtid for denne tur i dag; placeret efter køreplanen.',
+      'Ingen livepositioner endnu; placeret efter køreplanen.',
     )
     expect(trip).toHaveTextContent('Venter ved Orientkaj St. (Orientkaj), afgår 07:30')
   })
