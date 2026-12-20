@@ -1,0 +1,6 @@
+FAIL moving-map: 5 steps in .verify/main-265-r1/moving-map/
+an Estimated bus card with the not-GPS line
+
+expect(received).not.toBe(expected) // Object.is equality
+
+Expected: not ""

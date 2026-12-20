@@ -1,0 +1,22 @@
+import type { Journey } from '../../../.claude/skills/verify-mylder/scripts/drive.ts'
+export default async ({ page, step, expect }: Journey) => {
+  await page.goto('/en?line=5C')
+  await expect(page.getByRole('banner').getByText(/^Updated /)).toBeVisible({ timeout: 30000 })
+  await step('english')
+  await page.getByRole('navigation', { name: 'Language' }).getByRole('link', { name: 'Dansk' }).click()
+  await expect(page).toHaveURL(/\/da\?line=5C/)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'da')
+  await step('dansk')
+  await page.getByRole('navigation', { name: 'Sprog' }).getByRole('link', { name: 'English' }).click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(page.getByText(/Delays: Rejsekort & Rejseplan A\/S/)).toBeVisible()
+  await page.getByRole('button', { name: 'About Mylder' }).click()
+  const about = page.getByRole('dialog', { name: 'About Mylder' })
+  await expect(about).toBeVisible()
+  await expect(about).toContainText(/Rejseplanen's SIRI-ET, updated \d\d:\d\d:\d\d/)
+  await expect(about).toContainText("Delays and cancellations: Rejsekort & Rejseplan A/S, through Rejseplanen's SIRI-ET.")
+  await step('about')
+  await page.keyboard.press('Escape')
+  await expect(about).toBeHidden()
+  await step('about closed')
+}

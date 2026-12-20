@@ -1,0 +1,8 @@
+{
+  "journey": "cards-360",
+  "pass": true,
+  "steps": [
+    "01-six-cards-at-360: six cards at 360 (http://localhost:4402/en?stop=8600626)",
+    "02-scrolled-to-the-sixth-card: scrolled to the sixth card (http://localhost:4402/en?stop=8600626)"
+  ]
+}

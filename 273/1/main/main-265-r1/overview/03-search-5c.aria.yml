@@ -1,0 +1,258 @@
+- main:
+  - heading "Mylder" [level=1]
+  - region "Map of Copenhagen's transit, from timetables and delays"
+- banner:
+  - link "Mylder":
+    - /url: /en
+  - time: Updated 09:10:48
+  - group "Filters":
+    - button "Bus 364" [pressed]
+    - button "Metro 38" [pressed]
+    - button "S-tog 27" [pressed]
+    - button "Train 67" [pressed]
+    - button "Light rail 21" [pressed]
+    - button "Planes 8" [pressed]
+  - navigation "Language":
+    - link "Dansk":
+      - /url: /da?tab=vehicles
+  - button "About Mylder"
+  - button "Latest now 144 24 min late at Bibliotekstorvet (Nordmarks Allé)"
+  - text: 144 to Vallensbæk St., at Bibliotekstorvet (Nordmarks Allé)
+- status: "Planes: recorded adsb.lol data."
+- list "Data states":
+  - listitem: Live
+  - listitem: Ageing
+  - listitem: Estimated
+  - listitem: Timetable only
+  - listitem: No signal
+  - listitem: Planes
+- text: Scale 1 km
+- toolbar "Map controls":
+  - button "Zoom in"
+  - button "Zoom out"
+  - separator
+  - button "Centre the map"
+  - separator
+  - button "3D view"
+  - button "Reset to north"
+  - separator
+  - button "Pause"
+- text: "Transit data:"
+- link "Rejseplanen":
+  - /url: https://www.rejseplanen.dk/
+- text: (
+- link "CC BY 4.0":
+  - /url: https://creativecommons.org/licenses/by/4.0/
+- text: ") · Delays: Rejsekort & Rejseplan A/S · Aircraft:"
+- link "© adsb.lol contributors":
+  - /url: https://adsb.lol/
+- text: under the
+- link "ODbL":
+  - /url: https://opendatacommons.org/licenses/odbl/
+- text: ·
+- link "© OpenStreetMap contributors":
+  - /url: https://www.openstreetmap.org/copyright
+- text: ·
+- link "© OpenMapTiles":
+  - /url: https://openmaptiles.org/
+- text: ·
+- link "OpenFreeMap":
+  - /url: https://openfreemap.org/
+- dialog "Overview":
+  - heading "Overview" [level=2]
+  - button "Close"
+  - tablist "Overview":
+    - tab "City pulse"
+    - tab "Vehicles 579" [selected]
+    - tab "Disruptions"
+  - tabpanel "Vehicles 579":
+    - text: Search lines and destinations
+    - group:
+      - combobox "Search lines and destinations": 5C
+      - button "Clear"
+    - paragraph:
+      - text: Timetable ·
+      - time: placed 09:10:48
+    - status
+    - table "Vehicles":
+      - rowgroup:
+        - row "Line Destination Position Delay":
+          - columnheader "Line":
+            - button "Line"
+          - columnheader "Destination":
+            - button "Destination"
+          - columnheader "Position":
+            - button "Position"
+          - columnheader "Delay":
+            - button "Delay"
+      - rowgroup:
+        - row "5C Bus 5C to Husum Torv Estimated 3 min late":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Husum Torv":
+            - link "Bus 5C to Husum Torv":
+              - /url: "?tab=vehicles&trip=bus.5C.21d4082f45.20261031.0831"
+              - text: Husum Torv
+          - cell "Estimated"
+          - cell "3 min late"
+        - row "5C Bus 5C to Husum Torv Estimated On time":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Husum Torv":
+            - link "Bus 5C to Husum Torv":
+              - /url: "?tab=vehicles&trip=bus.5C.21d4082f45.20261031.0847"
+              - text: Husum Torv
+          - cell "Estimated"
+          - cell "On time"
+        - row "5C Bus 5C to Husum Torv Estimated 2 min late":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Husum Torv":
+            - link "Bus 5C to Husum Torv":
+              - /url: "?tab=vehicles&trip=bus.5C.21d4082f45.20261031.0901"
+              - text: Husum Torv
+          - cell "Estimated"
+          - cell "2 min late"
+        - row "5C Bus 5C to Sundbyvester Plads Estimated 3 min late":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Sundbyvester Plads":
+            - link "Bus 5C to Sundbyvester Plads":
+              - /url: "?tab=vehicles&trip=bus.5C.3b683c7f80.20261031.0905"
+              - text: Sundbyvester Plads
+          - cell "Estimated"
+          - cell "3 min late"
+        - row "5C Bus 5C to Sundbyvester Plads Timetable only Delay unknown":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Sundbyvester Plads":
+            - link "Bus 5C to Sundbyvester Plads":
+              - /url: "?tab=vehicles&trip=bus.5C.3b683c7f80.20261031.0914"
+              - text: Sundbyvester Plads
+          - cell "Timetable only"
+          - cell "Delay unknown"
+        - row "5C Bus 5C to Sundbyvester Plads Estimated On time":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Sundbyvester Plads":
+            - link "Bus 5C to Sundbyvester Plads":
+              - /url: "?tab=vehicles&trip=bus.5C.74043bd110.20261031.0826"
+              - text: Sundbyvester Plads
+          - cell "Estimated"
+          - cell "On time"
+        - row "5C Bus 5C to Sundbyvester Plads Estimated 1 min late":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Sundbyvester Plads":
+            - link "Bus 5C to Sundbyvester Plads":
+              - /url: "?tab=vehicles&trip=bus.5C.74043bd110.20261031.0838"
+              - text: Sundbyvester Plads
+          - cell "Estimated"
+          - cell "1 min late"
+        - row "5C Bus 5C to Sundbyvester Plads Estimated 2 min late":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Sundbyvester Plads":
+            - link "Bus 5C to Sundbyvester Plads":
+              - /url: "?tab=vehicles&trip=bus.5C.74043bd110.20261031.0850"
+              - text: Sundbyvester Plads
+          - cell "Estimated"
+          - cell "2 min late"
+        - row "5C Bus 5C to Sundbyvester Plads Estimated On time":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Sundbyvester Plads":
+            - link "Bus 5C to Sundbyvester Plads":
+              - /url: "?tab=vehicles&trip=bus.5C.74043bd110.20261031.0901"
+              - text: Sundbyvester Plads
+          - cell "Estimated"
+          - cell "On time"
+        - row "5C Bus 5C to Sundbyvester Plads Timetable only Delay unknown":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Sundbyvester Plads":
+            - link "Bus 5C to Sundbyvester Plads":
+              - /url: "?tab=vehicles&trip=bus.5C.74043bd110.20261031.0911"
+              - text: Sundbyvester Plads
+          - cell "Timetable only"
+          - cell "Delay unknown"
+        - row "5C Bus 5C to Herlev Hospital Estimated 7 min late":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Herlev Hospital":
+            - link "Bus 5C to Herlev Hospital":
+              - /url: "?tab=vehicles&trip=bus.5C.94268b9b1c.20261031.0810"
+              - text: Herlev Hospital
+          - cell "Estimated"
+          - cell "7 min late"
+        - row "5C Bus 5C to Herlev Hospital Estimated 1 min early":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Herlev Hospital":
+            - link "Bus 5C to Herlev Hospital":
+              - /url: "?tab=vehicles&trip=bus.5C.94268b9b1c.20261031.0826"
+              - text: Herlev Hospital
+          - cell "Estimated"
+          - cell "1 min early"
+        - row "5C Bus 5C to Herlev Hospital Estimated 1 min late":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Herlev Hospital":
+            - link "Bus 5C to Herlev Hospital":
+              - /url: "?tab=vehicles&trip=bus.5C.94268b9b1c.20261031.0842"
+              - text: Herlev Hospital
+          - cell "Estimated"
+          - cell "1 min late"
+        - row "5C Bus 5C to Herlev Hospital Timetable only Delay unknown":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Herlev Hospital":
+            - link "Bus 5C to Herlev Hospital":
+              - /url: "?tab=vehicles&trip=bus.5C.94268b9b1c.20261031.0913"
+              - text: Herlev Hospital
+          - cell "Timetable only"
+          - cell "Delay unknown"
+        - row "5C Bus 5C to Herlev Hospital Estimated 2 min late":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Herlev Hospital":
+            - link "Bus 5C to Herlev Hospital":
+              - /url: "?tab=vehicles&trip=bus.5C.bfa9380a11.20261031.0906"
+              - text: Herlev Hospital
+          - cell "Estimated"
+          - cell "2 min late"
+        - row "5C Bus 5C to Københavns Lufthavn Estimated 6 min late":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Københavns Lufthavn":
+            - link "Bus 5C to Københavns Lufthavn":
+              - /url: "?tab=vehicles&trip=bus.5C.cae926d4aa.20261031.0809"
+              - text: Københavns Lufthavn
+          - cell "Estimated"
+          - cell "6 min late"
+        - row "5C Bus 5C to Københavns Lufthavn Estimated On time":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Københavns Lufthavn":
+            - link "Bus 5C to Københavns Lufthavn":
+              - /url: "?tab=vehicles&trip=bus.5C.cae926d4aa.20261031.0822"
+              - text: Københavns Lufthavn
+          - cell "Estimated"
+          - cell "On time"
+        - row "5C Bus 5C to Københavns Lufthavn Estimated On time":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Københavns Lufthavn":
+            - link "Bus 5C to Københavns Lufthavn":
+              - /url: "?tab=vehicles&trip=bus.5C.cae926d4aa.20261031.0834"
+              - text: Københavns Lufthavn
+          - cell "Estimated"
+          - cell "On time"
+        - row "5C Bus 5C to Københavns Lufthavn Estimated 1 min early":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Københavns Lufthavn":
+            - link "Bus 5C to Københavns Lufthavn":
+              - /url: "?tab=vehicles&trip=bus.5C.cae926d4aa.20261031.0846"
+              - text: Københavns Lufthavn
+          - cell "Estimated"
+          - cell "1 min early"
+        - row "5C Bus 5C to Københavns Lufthavn Estimated 5 min late":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Københavns Lufthavn":
+            - link "Bus 5C to Københavns Lufthavn":
+              - /url: "?tab=vehicles&trip=bus.5C.cae926d4aa.20261031.0857"
+              - text: Københavns Lufthavn
+          - cell "Estimated"
+          - cell "5 min late"
+        - row "5C Bus 5C to Husum Torv Estimated 2 min late":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Husum Torv":
+            - link "Bus 5C to Husum Torv":
+              - /url: "?tab=vehicles&trip=bus.5C.e3976d01ff.20261031.0858"
+              - text: Husum Torv
+          - cell "Estimated"
+          - cell "2 min late"
+- alert
+- region "Notifications"

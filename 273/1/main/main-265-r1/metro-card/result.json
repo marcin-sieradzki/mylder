@@ -1,0 +1,8 @@
+{
+  "journey": "metro-card",
+  "pass": true,
+  "steps": [
+    "01-centred-on-metro-metro-m1-7f21f99145-20261031-0915: centred on metro metro.M1.7f21f99145.20261031.0915 (http://localhost:4304/en?map=16.00/55.68729/12.49166)",
+    "02-metro-card-timetable-only: metro card timetable only (http://localhost:4304/en?map=16.00/55.68729/12.49166)"
+  ]
+}

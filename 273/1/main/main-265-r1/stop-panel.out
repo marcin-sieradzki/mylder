@@ -1,0 +1,12 @@
+FAIL stop-panel: 5 steps in .verify/main-265-r1/stop-panel/
+expect(page).toHaveURL(expected) failed
+
+Expected pattern: /trip=/
+Received string:  "http://localhost:4304/en?stop=6584"
+Timeout: 5000ms
+
+Call log:
+  - Expect "toHaveURL" with timeout 5000ms
+    13 × locator resolved to <html lang="en">…</html>
+       - unexpected value "http://localhost:4304/en?stop=6584"
+

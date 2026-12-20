@@ -1,0 +1,12 @@
+{
+  "journey": "stop-panel",
+  "pass": false,
+  "error": "expect(page).toHaveURL(expected) failed\n\nExpected pattern: /trip=/\nReceived string:  \"http://localhost:4304/en?stop=6584\"\nTimeout: 5000ms\n\nCall log:\n  - Expect \"toHaveURL\" with timeout 5000ms\n    13 × locator resolved to <html lang=\"en\">…</html>\n       - unexpected value \"http://localhost:4304/en?stop=6584\"\n",
+  "steps": [
+    "01-at-t-rnby-st-: at Tårnby St. (http://localhost:4304/en?map=16.00/55.62986/12.60210)",
+    "02-t-rnby-st-panel: Tårnby St. panel (http://localhost:4304/en?map=16.00/55.62986/12.60210&stop=840)",
+    "03-n-rreport-st-: Nørreport St. (http://localhost:4304/en?stop=6584)",
+    "04-n-rreport-arrivals: Nørreport arrivals (http://localhost:4304/en?stop=6584&board=arrivals)",
+    "05-failure: failure (http://localhost:4304/en?stop=6584)"
+  ]
+}

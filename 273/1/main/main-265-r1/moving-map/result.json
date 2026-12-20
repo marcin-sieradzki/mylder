@@ -1,0 +1,12 @@
+{
+  "journey": "moving-map",
+  "pass": false,
+  "error": "an Estimated bus card with the not-GPS line\n\nexpect(received).not.toBe(expected) // Object.is equality\n\nExpected: not \"\"",
+  "steps": [
+    "01-map-loaded: map loaded (http://localhost:4304/en)",
+    "02-chrome-checked: chrome checked (http://localhost:4304/en)",
+    "03-buses-hidden: buses hidden (http://localhost:4304/en?hide=bus)",
+    "04-buses-back: buses back (http://localhost:4304/en)",
+    "05-failure: failure (http://localhost:4304/en?map=16.00/55.64787149278592/12.471145683537767)"
+  ]
+}

@@ -1,0 +1,13 @@
+{"overflow":["DIV.WR1Jma_scroll scroll 288>286 overflow-x auto"],"tableRight":303.578125,"tableWidth":287.578125,"docScroll":320,"vw":320}
+FAIL vehicles-320: 4 steps in .verify/branch-265-r1/vehicles-320/
+containers that scroll sideways
+
+expect(received).toEqual(expected) // deep equality
+
+- Expected  - 1
++ Received  + 3
+
+- Array []
++ Array [
++   "DIV.WR1Jma_scroll scroll 288>286 overflow-x auto",
++ ]

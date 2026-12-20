@@ -1,0 +1,8 @@
+{
+  "journey": "disruptions",
+  "pass": true,
+  "steps": [
+    "01-disruptions-on-siri-et: disruptions on siri-et (http://localhost:4304/en?tab=disruptions)",
+    "02-about-disruptions-fact: about disruptions fact (http://localhost:4304/en?tab=disruptions)"
+  ]
+}
