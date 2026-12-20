@@ -1,5 +1,5 @@
 // Where the browser's asks for the server's routes go: the page's own server, or, in the GitHub
-// Pages demo, the simulated tracker in a Web Worker beside the pages (ADR 0013), which answers
+// Pages demo, the tracker in a Web Worker beside the pages (ADR 0013), which answers
 // each route as the server would.
 import 'client-only'
 import type { RouteAnswer, RouteAsk } from '../demo/protocol.ts'

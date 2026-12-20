@@ -49,7 +49,7 @@ import { answerOutcome, failureOutcome, healthAfter, type Outcome } from './heal
 import { countBy, CpuClock, RUNNING_OUT_DAYS, runLine, STALE_DAYS, timetableAge } from './report.ts'
 import { callsKey, Rejseplanen, type CallError } from './rejseplanen/client.ts'
 import type { Snapshot } from './snapshot.ts'
-import { snapshotSourceOf, type Source } from './source.ts'
+import { snapshotSourceOf, type Source } from './source-kind.ts'
 import { Store } from './store.ts'
 import type { Timetable } from './timetable.ts'
 import { joinTable, NO_UPDATES, UpdateFeed } from './updates.ts'

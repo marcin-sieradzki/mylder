@@ -6,7 +6,7 @@ The SIRI-ET reader (spec #146, ADR 0019), apart from the tracker so that the lis
 - `reader.ts` merges each journey's calls across messages and gives the update table at a moment, dropping finished journeys and those of a service day that has ended, and holding to its caps.
 - `table.ts` is the update table's versioned schema, the listener's and the tracker's contract.
 - `box.ts` gives the box's stops from a timetable's manifest and stops file, whether read from a folder or fetched from the app, as the listener's are.
-- `recording.ts` reads a recorded folder's messages, all at once or as a clock reaches each, and the box's stops from its timetable.
+- `recording.ts` reads a recorded folder's messages, all at once or as a clock reaches each, and the box's stops from its timetable; `replay.ts` reads a recording's messages as a clock reaches each from a stream of its gzipped file, with no file system, as the demo's worker does.
 
 The listener (`src/listener/`) serves the table to the tracker over HTTPS (ADR 0019, amended); the tracker fetches and decodes it in `src/tracker/updates.ts`.
 

@@ -5,7 +5,7 @@ on:
     branches: [main]
   pull_request:
   # The timetable job's commits start no workflow, so its new timetable is checked here, after a
-  # run that worked, and the demo takes it up.
+  # run that worked.
   workflow_run:
     workflows: [Timetable]
     types: [completed]
@@ -72,8 +72,8 @@ jobs:
           cat started.txt
           grep -F "MYLDER_UPDATES_TOKEN and MYLDER_APP_URL are not set" started.txt
 
-  # The GitHub Pages demo (ADR 0013): the static export with the simulated tracker in a Web
-  # Worker, tested on its build, and deployed from main.
+  # The GitHub Pages demo (ADR 0013, ADR 0020): the static export with the tracker on the SIRI-ET
+  # recording in a Web Worker, tested on its build, and deployed from main.
   demo:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
