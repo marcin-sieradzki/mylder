@@ -14,10 +14,10 @@ const saved = (recording: string, name: string): Snapshot =>
   ) as Snapshot
 
 /**
- * The timetable source's six saved minutes, 07:20 to 07:25 in Copenhagen: the tracker's run with
+ * The timetable source's ten saved minutes, 07:20 to 07:29 in Copenhagen: the tracker's run with
  * no call, position mode none, the API ok and nothing spent.
  */
-const ON_TIMETABLE = ['0001.json', '0002.json', '0003.json', '0004.json', '0005.json', '0006.json']
+const ON_TIMETABLE = Array.from({ length: 10 }, (_, i) => `${String(i + 1).padStart(4, '0')}.json`)
 const onTimetable = saved('timetable-source', '0006.json')
 
 describe("City pulse's paused rule on the timetable source", () => {

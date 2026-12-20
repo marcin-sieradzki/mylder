@@ -120,7 +120,7 @@ describe('a trip standing at a stop', () => {
 })
 
 describe('the timetable alone, from one snapshot to the next', () => {
-  // The timetable source's six saved minutes: no realtime, so each snapshot only carries on what
+  // The timetable source's ten saved minutes: no realtime, so each snapshot only carries on what
   // the one before said, and no dot should move when it lands.
   const folder = join(process.cwd(), 'recordings', 'timetable-source')
   const readIn = (path: string): unknown => JSON.parse(readFileSync(join(folder, path), 'utf8'))
