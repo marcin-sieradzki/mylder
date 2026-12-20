@@ -103,7 +103,7 @@ for (const plan of RECORDINGS.filter((each) => chosen(each.name))) {
 }
 
 for (const plan of TIMETABLE_PLANS.filter((each) => chosen(each.name))) {
-  const timetable = await emptied(plan.name)
+  const timetable = await emptied(plan.name, plan.fixture)
   const served = await Effect.runPromise(onTimetable(plan, timetable))
   const clock: RecordingClock = { start: new Date(plan.start).toISOString() }
   await writeJson(join(recordingDir(plan.name), 'clock.json'), clock)
