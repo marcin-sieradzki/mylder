@@ -1,7 +1,6 @@
 // The call budget's pacing (docs/live-data.md, "The pacing rule"): each run compares the month's
 // calls with the line, the share of 50,000 that the month's minutes so far allow, and sets the
-// level, which decides the poll interval, how often the disruptions are fetched and whether
-// on-demand calls are allowed. The level moves only at a run; the snapshot carries it.
+// level, which decides the poll interval and how often the disruptions are fetched. The level moves only at a run; the snapshot carries it.
 import 'server-only'
 import { checkedEvery } from '../domain/disruption.ts'
 import type { IsoDate } from '../timetable/format.ts'
@@ -13,9 +12,6 @@ export const MONTHLY_CALLS = 50_000
 
 /** The month is spent at this many calls; the rest covers a counter a few minutes behind. */
 export const SPENT_AT = 49_500
-
-/** On-demand calls stop when the month's calls come this close to the line. */
-export const CUSHION = 100
 
 /** The month is tight when its calls run this far ahead of the line. */
 export const TIGHT_GAP = 1_500
@@ -79,8 +75,6 @@ export interface Pacing {
   readonly line: number
   /** Calls spent minus the line: under zero is a cushion, over it the month runs ahead. */
   readonly gap: number
-  /** Whether a viewer's opened stop or vehicle may spend a call; the calls are #32's. */
-  readonly onDemand: boolean
   /** Seconds to the next run. */
   readonly pollInterval: number
   /** Minutes between disruption fetches, or undefined when there are none; the fetch is #57's. */
@@ -115,7 +109,6 @@ export function pacing({ calls, now, timezone, quotaGone = false }: PacingInput)
     calls,
     line,
     gap,
-    onDemand: level === 'normal' && gap <= -CUSHION,
     pollInterval: POLL_INTERVAL[level],
     ...(every === undefined ? {} : { disruptionsEvery: every }),
     ...(level === 'spent' ? { resumes: month.next } : {}),

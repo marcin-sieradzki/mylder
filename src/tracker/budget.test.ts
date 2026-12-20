@@ -18,27 +18,17 @@ describe('monthOf', () => {
 })
 
 describe('pacing', () => {
-  it('is normal with a cushion when the month spends under its line', () => {
+  it('is normal when the month spends under its line', () => {
     expect(pacing({ calls: line(0.5) - 500, now: at(0.5), timezone: zone })).toMatchObject({
       level: 'normal',
-      onDemand: true,
       pollInterval: 60,
       disruptionsEvery: 15,
-    })
-  })
-
-  it('stops on-demand calls within 100 of the line, still at 60 s', () => {
-    expect(pacing({ calls: line(0.5) - 50, now: at(0.5), timezone: zone })).toMatchObject({
-      level: 'normal',
-      onDemand: false,
-      pollInterval: 60,
     })
   })
 
   it('stretches to 90 s when the month runs ahead of its line', () => {
     expect(pacing({ calls: line(0.5) + 1, now: at(0.5), timezone: zone })).toMatchObject({
       level: 'stretched',
-      onDemand: false,
       pollInterval: 90,
       disruptionsEvery: 15,
     })
@@ -53,7 +43,7 @@ describe('pacing', () => {
   })
 
   it('is spent at 49,500 calls or after a quota error, until the 1st', () => {
-    const spent = { level: 'spent', onDemand: false, resumes: '2026-11-01' }
+    const spent = { level: 'spent', resumes: '2026-11-01' }
     expect(pacing({ calls: SPENT_AT, now: at(0.99), timezone: zone })).toMatchObject(spent)
     expect(pacing({ calls: 10, now: at(0.1), timezone: zone, quotaGone: true })).toMatchObject(
       spent,
