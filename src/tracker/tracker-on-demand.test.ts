@@ -192,6 +192,20 @@ describe('a stop’s on-demand departures', () => {
     }).pipe(Effect.provide(tracker())),
   )
 
+  it.effect('makes the 11th stop’s call when the next minute opens, refused late in a minute', () =>
+    Effect.gen(function* () {
+      // Refused 10 s before the minute ends, inside the 20 s its lease would last.
+      yield* TestClock.setTime(NEXT_MINUTE - 10_000)
+      for (const stop of BUSY_STOPS.slice(0, 10)) yield* departures(stop)
+      const eleventh = (yield* departures(BUSY_STOPS[10]))!
+      expect(eleventh.source.kind).toBe('timetable')
+      expect(eleventh.nextDue).toBeLessThanOrEqual(NEXT_MINUTE)
+      // Asked again when it was told to: the refused request's lease no longer holds the stop.
+      yield* TestClock.setTime(NEXT_MINUTE)
+      expect((yield* departures(BUSY_STOPS[10]))?.source.kind).toBe('rejseplanen')
+    }).pipe(Effect.provide(tracker())),
+  )
+
   it.effect(
     'makes no call at a normal level without a cushion, and keeps the snapshot’s delay',
     () =>

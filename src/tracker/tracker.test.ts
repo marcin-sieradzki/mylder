@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@effect/vitest'
-import { Effect, Layer, Logger } from 'effect'
+import { Effect, Fiber, Layer, Logger } from 'effect'
 import { TestClock } from 'effect/testing'
 import { expectedUnderway } from './build'
 import { EMPTY_ANSWER_MIN_UNDERWAY } from './health'
@@ -10,6 +10,7 @@ import { simulatedClient } from './simulation/layer'
 import type { Snapshot } from './snapshot'
 import { readSource } from './source'
 import { fixtureTimetable } from './testing'
+import { memoryStore, Store } from './store'
 import type { Timetable } from './timetable'
 import { Tracker, type PositionMode } from './tracker'
 
@@ -170,6 +171,43 @@ describe('the tracker', () => {
       expect(calls(third)).toBe(3)
       expect(third.fetched).toBe(MOMENT + 60_000)
     }).pipe(Effect.provide(tracker())),
+  )
+
+  it.effect('makes no second run when a request takes the lease after the first run stored', () =>
+    Effect.gen(function* () {
+      yield* TestClock.setTime(MOMENT)
+      // The first request stalls past the 60 s lease between reading the store and taking it.
+      const stalled = yield* Effect.forkChild(snapshot)
+      yield* TestClock.adjust('1 second')
+      const first = yield* snapshot
+      yield* TestClock.adjust('60 seconds')
+      const late = yield* Fiber.join(stalled)
+      expect(late).toEqual(first)
+      expect(calls(late)).toBe(2)
+    }).pipe(
+      Effect.provide(
+        trackerLayer({
+          timetable,
+          source: simulated,
+          positionMode: 'CALC_REPORT',
+          store: Layer.effect(
+            Store,
+            Effect.gen(function* () {
+              const store = yield* memoryStore()
+              let stalls = 1
+              return {
+                ...store,
+                setIfAbsent: (key, value, seconds) =>
+                  (key.endsWith(':lease:first') && stalls-- > 0
+                    ? Effect.sleep('61 seconds')
+                    : Effect.void
+                  ).pipe(Effect.andThen(store.setIfAbsent(key, value, seconds))),
+              }
+            }),
+          ),
+        }),
+      ),
+    ),
   )
 
   it.effect('names its source, position mode, timetable and when the next one is due', () =>

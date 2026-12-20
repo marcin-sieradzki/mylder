@@ -8,7 +8,7 @@ import { Clock, Context, Effect, Layer } from 'effect'
 export interface StoreShape {
   /** The value at a key, or undefined when there is none or it has expired. */
   readonly get: (key: string) => Effect.Effect<unknown>
-  /** Sets a key's value, kept for `seconds` when given, else for good. */
+  /** Sets a key's value, kept for `seconds` when given (a fraction of one too), else for good. */
   readonly set: (key: string, value: unknown, seconds?: number) => Effect.Effect<void>
   /** Sets a key's value only when it has none; true when this call set it. The lease. */
   readonly setIfAbsent: (key: string, value: unknown, seconds: number) => Effect.Effect<boolean>
