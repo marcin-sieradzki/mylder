@@ -1,0 +1,120 @@
+- main:
+  - heading "Mylder" [level=1]
+  - region "Kort over Københavns trafik, ud fra køreplaner og forsinkelser"
+- banner:
+  - link "Mylder":
+    - /url: /da
+  - time: Opdateret 09:23:51
+  - group "Filtre":
+    - button "Bus 367" [pressed]
+    - button "Metro 36" [pressed]
+    - button "S-tog 29" [pressed]
+    - button "Tog 74" [pressed]
+    - button "Letbane 21" [pressed]
+    - button "Fly 9" [pressed]
+  - navigation "Sprog":
+    - link "English":
+      - /url: /en?tab=disruptions
+  - button "Om Mylder"
+  - button "Mest forsinket nu 144 21 min forsinket ved Vejlegårdsparken (Vejlesvinget)"
+  - text: 144 mod Vallensbæk St., ved Vejlegårdsparken (Vejlesvinget)
+- status: "Fly: optagne data fra adsb.lol."
+- list "Datatilstande":
+  - listitem: Beregnet
+  - listitem: Kun køreplan
+  - listitem: Intet signal
+  - listitem: Fly
+- text: Målestok 1 km
+- toolbar "Kortknapper":
+  - button "Zoom ind"
+  - button "Zoom ud"
+  - separator
+  - button "Centrér kortet"
+  - separator
+  - button "3D-visning"
+  - button "Drej mod nord"
+  - separator
+  - button "Pause"
+- text: "Trafikdata:"
+- link "Rejseplanen":
+  - /url: https://www.rejseplanen.dk/
+- text: (
+- link "CC BY 4.0":
+  - /url: https://creativecommons.org/licenses/by/4.0/
+- text: ") · Forsinkelser: Rejsekort & Rejseplan A/S · Fly:"
+- link "© adsb.lol-bidragydere":
+  - /url: https://adsb.lol/
+- text: under
+- link "ODbL":
+  - /url: https://opendatacommons.org/licenses/odbl/
+- text: ·
+- link "© OpenStreetMap-bidragydere":
+  - /url: https://www.openstreetmap.org/copyright
+- text: ·
+- link "© OpenMapTiles":
+  - /url: https://openmaptiles.org/
+- text: ·
+- link "OpenFreeMap":
+  - /url: https://openfreemap.org/
+- dialog "Overblik":
+  - heading "Overblik" [level=2]
+  - button "Luk"
+  - tablist "Overblik":
+    - tab "Byens puls"
+    - tab "Køretøjer 595"
+    - tab "Driftsforstyrrelser 15" [selected]
+  - tabpanel "Driftsforstyrrelser 15":
+    - region "Aflyste ture":
+      - heading "Aflyste ture" [level=3]
+      - list "Aflyste ture":
+        - listitem:
+          - button "Bus 102A mod Køge St., aflyst"
+          - text: 102A Køge St. Skulle have været ved Østertorp (Tessebøllevej) kl. 09:24
+        - listitem:
+          - button "Bus 102A mod Herfølge Holmebækskolen, aflyst"
+          - text: 102A Herfølge Holmebækskolen Skulle have været ved Vagtelvej, ved Holmebækskolen (Holmebækvej) kl. 09:25
+    - region "Ture der springer stop over":
+      - heading "Ture der springer stop over" [level=3]
+      - list "Ture der springer stop over":
+        - listitem:
+          - button "S-tog A mod Køge St., stopper ikke ved Greve St., Karlslunde St., Solrød Strand St., Jersie St., Køge Nord St., Ølby St. og Køge St."
+          - text: A Køge St. Stopper ikke ved Greve St., Karlslunde St., Solrød Strand St., Jersie St., Køge Nord St., Ølby St. og Køge St.
+        - listitem:
+          - button "Bus 68 mod Bella Center St. (Martha Christensens Vej), stopper ikke ved Otto Mønsteds Plads (Rysensteensgade)"
+          - text: 68 Bella Center St. (Martha Christensens Vej) Stopper ikke ved Otto Mønsteds Plads (Rysensteensgade)
+        - listitem:
+          - button "Bus 68 mod Kigkurren (Sturlasgade), stopper ikke ved Otto Mønsteds Plads (Rysensteensgade)"
+          - text: 68 Kigkurren (Sturlasgade) Stopper ikke ved Otto Mønsteds Plads (Rysensteensgade)
+        - listitem:
+          - button "Bus 68 mod Lyngby St. (Jernbanepladsen), stopper ikke ved Otto Mønsteds Plads (Rysensteensgade)"
+          - text: 68 Lyngby St. (Jernbanepladsen) Stopper ikke ved Otto Mønsteds Plads (Rysensteensgade)
+        - listitem:
+          - button "Bus 77 mod Bella Center, stopper ikke ved Brydes Allé (Sundholmsvej)"
+          - text: 77 Bella Center Stopper ikke ved Brydes Allé (Sundholmsvej)
+        - listitem:
+          - button "Bus 121 mod Køge St. Østre Banevej, stopper ikke ved Rønnevej (Nylandsvej)"
+          - text: 121 Køge St. Østre Banevej Stopper ikke ved Rønnevej (Nylandsvej)
+        - listitem:
+          - button "Bus 130 mod Rødovre Nord St., stopper ikke ved Islevdalvej (Slotsherrensvej)"
+          - text: 130 Rødovre Nord St. Stopper ikke ved Islevdalvej (Slotsherrensvej)
+        - listitem:
+          - button "Bus 144 mod Vallensbæk St., stopper ikke ved Liselundsvej (Vejlesvinget)"
+          - text: 144 Vallensbæk St. Stopper ikke ved Liselundsvej (Vejlesvinget)
+        - listitem:
+          - button "Bus 179 mod Lyngby St., stopper ikke ved Håbets Allé (Jægersborgvej)"
+          - text: 179 Lyngby St. Stopper ikke ved Håbets Allé (Jægersborgvej)
+        - listitem:
+          - button "Bus 191 mod Lyngby St., stopper ikke ved Kongevejen (Skovbrynet)"
+          - text: 191 Lyngby St. Stopper ikke ved Kongevejen (Skovbrynet)
+        - listitem:
+          - button "Bus 301 mod Kongens Vænge ATP, stopper ikke ved Grønnevang Fritids- og Ungdomsklub (Højager)"
+          - text: 301 Kongens Vænge ATP Stopper ikke ved Grønnevang Fritids- og Ungdomsklub (Højager)
+        - listitem:
+          - button "Bus 313 mod Kyndby Huse, stopper ikke ved Jægersprislejren (Hovedgaden) og Jægerspris, JAS (Møllevej)"
+          - text: 313 Kyndby Huse Stopper ikke ved Jægersprislejren (Hovedgaden) og Jægerspris, JAS (Møllevej)
+        - listitem:
+          - button "Bus 500S mod Kokkedal St., stopper ikke ved Søndergårdsvej (Ballerupvej)"
+          - text: 500S Kokkedal St. Stopper ikke ved Søndergårdsvej (Ballerupvej)
+    - paragraph: Rejseplanens aflysninger · opdateret 09:23
+- alert
+- region "Notifikationer"

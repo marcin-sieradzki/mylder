@@ -1,0 +1,10 @@
+{
+  "journey": "about-facts",
+  "pass": false,
+  "error": "no Positions fact\n\nexpect(received).not.toContain(expected) // indexOf\n\nExpected value: not \"Positions\"\nReceived array:     [\"Source\", \"Positions\", \"Rejseplanen's realtime\", \"Delays\", \"Poll\", \"Data budget\", \"Calls this month\", \"Server store\"]",
+  "steps": [
+    "01-map-loaded: map loaded (http://localhost:4231/en)",
+    "02-about-open: about open (http://localhost:4231/en)",
+    "03-failure: failure (http://localhost:4231/en)"
+  ]
+}

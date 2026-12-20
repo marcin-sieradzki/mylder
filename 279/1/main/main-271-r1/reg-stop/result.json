@@ -1,0 +1,12 @@
+{
+  "journey": "reg-stop",
+  "pass": true,
+  "steps": [
+    "01-n-rreport-departures: nørreport departures (http://localhost:4231/en?stop=6584)",
+    "02-n-rreport-arrivals: nørreport arrivals (http://localhost:4231/en?stop=6584&board=arrivals)",
+    "03-back-to-departures: back to departures (http://localhost:4231/en?stop=6584)",
+    "04-n-rreport-in-danish: nørreport in danish (http://localhost:4231/da?stop=6584)",
+    "05-standing-at-first-stop: standing at first stop (http://localhost:4231/en?stop=8600650)",
+    "06-standing-trip-opened: standing trip opened (http://localhost:4231/en?trip=train.RE.39702cbb39.20261031.0908)"
+  ]
+}

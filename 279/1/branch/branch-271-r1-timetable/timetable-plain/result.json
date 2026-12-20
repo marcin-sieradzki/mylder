@@ -1,0 +1,9 @@
+{
+  "journey": "timetable-plain",
+  "pass": true,
+  "steps": [
+    "01-timetable-map: timetable map (http://localhost:4233/en)",
+    "02-about-on-timetable: about on timetable (http://localhost:4233/en)",
+    "03-disruptions-off: disruptions off (http://localhost:4233/en?tab=disruptions)"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "journey": "nosignal-near",
+  "pass": true,
+  "steps": [
+    "01-fresh-feed-map: fresh feed map (http://localhost:4233/en)",
+    "02-no-signal-bus-panel: no signal bus panel (http://localhost:4233/en?trip=bus.1A.48c080f3c1.20261031.0855)",
+    "03-no-signal-bus-panel-danish: no signal bus panel, danish (http://localhost:4233/da?trip=bus.1A.48c080f3c1.20261031.0855)"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "journey": "reg-dis-quiet",
+  "pass": true,
+  "steps": [
+    "01-fresh-feed: fresh feed (http://localhost:4233/en?tab=disruptions)",
+    "02-quiet-feed-card: quiet feed card (http://localhost:4233/en?tab=disruptions)",
+    "03-quiet-feed-card-danish: quiet feed card, danish (http://localhost:4233/da?tab=disruptions)"
+  ]
+}

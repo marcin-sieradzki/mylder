@@ -1,0 +1,6 @@
+warning: Unable to perform style diff: Style is not done loading..  Rebuilding the style from scratch.
+warning: [.WebGL-0x46c00348200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+warning: [.WebGL-0x46c0034a600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+warning: [.WebGL-0x46c00348200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+warning: [.WebGL-0x46c0034a600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+warning: Unable to perform style diff: Style is not done loading..  Rebuilding the style from scratch.

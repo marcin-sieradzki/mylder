@@ -1,0 +1,10 @@
+{
+  "journey": "about-facts",
+  "pass": true,
+  "steps": [
+    "01-map-loaded: map loaded (http://localhost:4232/en)",
+    "02-about-open: about open (http://localhost:4232/en)",
+    "03-about-this-page-facts: about this page facts (http://localhost:4232/en)",
+    "04-om-mylder-facts: om mylder facts (http://localhost:4232/da)"
+  ]
+}

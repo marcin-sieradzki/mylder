@@ -1,0 +1,9 @@
+{
+  "journey": "nosignal-near",
+  "pass": false,
+  "error": "expect(locator).toBeVisible() failed\n\nLocator: getByRole('dialog', { name: /to Hellerup St\\./ }).getByText(/^Near \\S/)\nExpected: visible\nTimeout: 30000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByRole('dialog', { name: /to Hellerup St\\./ }).getByText(/^Near \\S/) with timeout 30000ms\n  - waiting for getByRole('dialog', { name: /to Hellerup St\\./ }).getByText(/^Near \\S/)\n",
+  "steps": [
+    "01-fresh-feed-map: fresh feed map (http://localhost:4233/en)",
+    "02-failure: failure (http://localhost:4233/en?trip=bus.1A.48c080f3c1.20261031.0855)"
+  ]
+}

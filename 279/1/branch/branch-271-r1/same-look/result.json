@@ -1,0 +1,10 @@
+{
+  "journey": "same-look",
+  "pass": true,
+  "steps": [
+    "01-city-at-zoom-13-with-chrome: city at zoom 13 with chrome (http://localhost:4232/en?map=13.00/55.67600/12.56800)",
+    "02-city-pulse: city pulse (http://localhost:4232/en?map=13.00/55.67600/12.56800)",
+    "03-how-sure-are-we: how sure are we (http://localhost:4232/en?map=13.00/55.67600/12.56800)",
+    "04-danish-map: danish map (http://localhost:4232/da?map=13.00/55.67600/12.56800)"
+  ]
+}
