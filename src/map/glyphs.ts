@@ -37,7 +37,6 @@ export function vehicleTokens(): string[] {
     `${DOT}-timetable-dash`,
     `${DOT}-no-signal-cut-width`,
     `${STATE}-no-signal`,
-    `${STATE}-outline`,
     `${STATE}-halo`,
   ]
 }
@@ -55,8 +54,6 @@ export interface Look {
     readonly dash: readonly [number, number]
   }
   readonly noSignal: { readonly cut: number; readonly grey: RGBA }
-  /** The hairline round a light colour on the light map; transparent on the dark. */
-  readonly outline: RGBA
 }
 
 const TRANSPARENT: RGBA = [0, 0, 0, 0]
@@ -86,7 +83,6 @@ export function lookOf(paint: Paint): Look {
       dash: [on, off],
     },
     noSignal: { cut: size('no-signal-cut-width'), grey: colour('no-signal') },
-    outline: colour('outline'),
   }
 }
 

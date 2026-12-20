@@ -179,6 +179,8 @@ export function CityPulse() {
   if (!pulse) return <PulseLoading />
   // No vehicle is Live or Ageing (ADR 0020): the strip and the key count them as none, and hide
   // them (`.states`).
+  // Perron's strip and key always take Live and Ageing; the CSS hides them.
+  // perron-stand-in: perron#255
   const counts = { live: 0, ageing: 0, ...pulse.states }
   const budget = budgetLine(snapshot, dictionary)
   return (

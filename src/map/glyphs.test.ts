@@ -47,12 +47,6 @@ describe("a vehicle's glyph", () => {
     })
   })
 
-  it('reads the hairline round a light colour, which the planes draw, on the light map only', () => {
-    expect(look().outline).toEqual([18, 24, 27, 115])
-    root.dataset.theme = 'dark'
-    expect(look().outline[3]).toBe(0)
-  })
-
   it('takes the No signal grey and the halo from the theme', () => {
     expect(look().halo).toEqual({ width: 1.6, colour: [0xed, 0xef, 0xeb, 255] })
     root.dataset.theme = 'dark'
