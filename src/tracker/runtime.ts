@@ -76,6 +76,8 @@ export interface TrackerLayerOptions {
   readonly listener?: ListenerAddress
   /** The `HttpClient` the listener's table is fetched through; the real network when left out. */
   readonly updatesHttp?: Layer.Layer<Http.HttpClient.HttpClient>
+  /** The store; in memory when left out, as it is wherever no Redis URL is set. */
+  readonly store?: Layer.Layer<Store>
 }
 
 /** The tracker with all it needs: the store in memory, the timetable, the source's client. */
@@ -92,7 +94,7 @@ export function trackerLayer(options: TrackerLayerOptions): Layer.Layer<Tracker 
     Layer.provide(http),
   )
   const base = Layer.mergeAll(
-    memoryLayer,
+    options.store ?? memoryLayer,
     Layer.succeed(TimetableService, options.timetable),
     Layer.succeed(TrackerConfig, settings),
     options.cpu ?? processCpu,

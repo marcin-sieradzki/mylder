@@ -139,6 +139,8 @@ export function startListener({ config, connect, fetch, log: write }: RunOptions
   const renewToken = async () => {
     try {
       const token = await newToken()
+      // Stopped while the token was on its way: stop() has closed every link and every timer.
+      if (stopped) return
       for (const address of config.datasets) {
         const { link } = links.get(address.dataset)!
         if (!link || link.renew(token)) continue
@@ -150,6 +152,7 @@ export function startListener({ config, connect, fetch, log: write }: RunOptions
       }
       later(TOKEN_EVERY, renewToken)
     } catch (error) {
+      if (stopped) return
       log({ level: 'warn', message: `The listener couldn’t renew its token: ${messageOf(error)}` })
       later(TOKEN_RETRY, renewToken)
     }
@@ -271,10 +274,12 @@ export function startListener({ config, connect, fetch, log: write }: RunOptions
   void stops()
   newToken().then(
     () => {
+      if (stopped) return
       later(TOKEN_EVERY, renewToken)
       for (const address of config.datasets) open(address)
     },
     (error) => {
+      if (stopped) return
       log({
         level: 'warn',
         message: `The listener couldn’t get its first token: ${messageOf(error)}`,

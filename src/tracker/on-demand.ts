@@ -78,13 +78,20 @@ export function onDemand({ store, key, pace, failed }: OnDemandSettings): OnDema
       const now = yield* Clock.currentTimeMillis
       const pacing = yield* pace(now)
       if (!pacing.onDemand) return {}
-      if (!(yield* store.setIfAbsent(key(`on-demand:lease:${name}`), now, LEASE_SECONDS))) {
+      const lease = key(`on-demand:lease:${name}`)
+      if (!(yield* store.setIfAbsent(lease, now, LEASE_SECONDS))) {
         return { askAgain: now + MIN_CDN_SECONDS * 1000 }
       }
       const minute = Math.floor(now / 60_000)
       // Kept past its minute, so a request on the boundary still finds its count.
       const used = yield* store.increment(key(`on-demand:minute:${minute}`), 2 * ON_DEMAND_SECONDS)
-      if (used > ON_DEMAND_PER_MINUTE) return { askAgain: (minute + 1) * 60_000 }
+      if (used > ON_DEMAND_PER_MINUTE) {
+        // No call is made, so the lease ends when the next minute opens, never later: a viewer
+        // told to ask again then finds the name free.
+        const nextMinute = (minute + 1) * 60_000
+        yield* store.set(lease, now, Math.min(LEASE_SECONDS, (nextMinute - now) / 1000))
+        return { askAgain: nextMinute }
+      }
       const result = yield* Effect.result(call)
       if (Result.isFailure(result)) {
         yield* failed(result.failure, pacing)
