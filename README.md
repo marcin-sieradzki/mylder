@@ -4,7 +4,7 @@
 
 _Mylder_ is Danish for a teeming crowd, and it echoes _myldretid_, rush hour.
 
-**Live:** [mylder.marcinsieradzki.com](https://mylder.marcinsieradzki.com/en) runs on today's timetable, with delays and cancellations from SIRI-ET. **Demo:** [marcin-sieradzki.github.io/mylder](https://marcin-sieradzki.github.io/mylder/) runs the whole app on simulated data, with the server's tracker in a Web Worker in your browser.
+**Live:** [mylder.marcinsieradzki.com](https://mylder.marcinsieradzki.com/en) runs on today's timetable, with delays and cancellations from SIRI-ET. **Demo:** [marcin-sieradzki.github.io/mylder](https://marcin-sieradzki.github.io/mylder/) runs the whole app on a recorded hour of SIRI-ET's delays from Saturday 31 October 2026, looped, with the server's tracker in a Web Worker in your browser.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/map-dark.png">
@@ -40,7 +40,7 @@ Rejseplanen API ──▶ one Next.js app ──────────CDN─�
   disruptions)       to the Labs GTFS timetable     along their paths
 ```
 
-The free Rejseplanen key allows about one call a minute, so browsers never call the API. The app's server makes that call only while someone is watching, joins the answer to a timetable prepared from Rejseplan Labs GTFS, decides each trip's data state, and serves one snapshot of the whole city through the CDN. Every browser polls that snapshot and moves each vehicle along its path until the next one. Until the key arrives, Mylder runs on the timetable source: it makes no call, places every vehicle where its timetable says it should be, marks each one Timetable only, and says so on every screen ([ADR 0018](docs/adr/0018-mylder-goes-public-on-the-timetable-and-siri-et-and-adds-the-api-with-the-key.md)). A simulated Rejseplanen, which builds the API's answers from the timetable so every data state shows, is there to choose for development, the recordings and the demo. One environment variable, `MYLDER_SOURCE`, picks the timetable (the default), the simulation, a recording or the real API ([`docs/testing-seams.md`](docs/testing-seams.md)). The planes overhead come from adsb.lol, which needs no key, on a snapshot of their own that browsers poll every 10 s ([`docs/aircraft.md`](docs/aircraft.md)). The decisions and their reasons are in [`docs/adr/`](docs/adr/); the plumbing in [`docs/live-data.md`](docs/live-data.md), [`docs/timetable.md`](docs/timetable.md) and [`docs/screens.md`](docs/screens.md).
+The free Rejseplanen key allows about one call a minute, so browsers never call the API. The app's server makes that call only while someone is watching, joins the answer to a timetable prepared from Rejseplan Labs GTFS, decides each trip's data state, and serves one snapshot of the whole city through the CDN. Every browser polls that snapshot and moves each vehicle along its path until the next one. Until the key arrives, Mylder runs on the timetable source: it makes no call, places every vehicle where its timetable says it should be, marks each one Timetable only, and says so on every screen ([ADR 0018](docs/adr/0018-mylder-goes-public-on-the-timetable-and-siri-et-and-adds-the-api-with-the-key.md)). A simulated Rejseplanen, which builds the API's answers from the timetable so every data state shows, is there to choose for development and the recordings. One environment variable, `MYLDER_SOURCE`, picks the timetable (the default), the simulation, a recording or the real API ([`docs/testing-seams.md`](docs/testing-seams.md)). The planes overhead come from adsb.lol, which needs no key, on a snapshot of their own that browsers poll every 10 s ([`docs/aircraft.md`](docs/aircraft.md)). The decisions and their reasons are in [`docs/adr/`](docs/adr/); the plumbing in [`docs/live-data.md`](docs/live-data.md), [`docs/timetable.md`](docs/timetable.md) and [`docs/screens.md`](docs/screens.md).
 
 ## Roadmap
 
@@ -56,7 +56,7 @@ The free Rejseplanen key allows about one call a minute, so browsers never call 
 - [x] Vehicles list: every vehicle on the map in a searchable table, sortable by its columns
 - [x] Disruptions on one screen, and an About dialog with the sources and their terms
 - [x] English and Danish, light and dark, mobile first
-- [x] A simulated demo on GitHub Pages
+- [x] A demo on GitHub Pages, on recorded SIRI-ET delays
 - [x] The planes over Copenhagen, live from adsb.lol with adsb.fi as its fallback
 - [x] Every vehicle on its timetable by default, with no invented realtime
 - [x] Delays and cancellations from Rejseplanen's SIRI-ET feed, through one small always-on listener
@@ -123,7 +123,7 @@ Each folder's name says where its code may run. Three are guarded, so a wrong im
 | `src/map/`       | Browser only               | MapLibre, the deck.gl layer and the animation loop    | `client-only`: `next build` fails in a server module   |
 | `src/screens/`   | Browser                    | Client components for the screens, built from Perron  |                                                        |
 | `src/i18n/`      | Both, loader on the server | English and Danish dictionaries and the language type |                                                        |
-| `src/demo/`      | Web Worker, demo only      | The simulated tracker of the GitHub Pages demo        |                                                        |
+| `src/demo/`      | Web Worker, demo only      | The GitHub Pages demo's tracker, on recorded SIRI-ET  |                                                        |
 
 Tests sit beside the code they test; Playwright journeys are in `e2e/`, and the timetable job in `scripts/timetable/`.
 
