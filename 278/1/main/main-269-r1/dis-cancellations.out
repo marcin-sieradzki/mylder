@@ -1,0 +1,38 @@
+snapshot 2026-10-31T08:23:35.761Z want {"c":1,"s":13} got {"c":0,"s":0}
+snapshot 2026-10-31T08:23:35.761Z want {"c":1,"s":13} got {"c":0,"s":0}
+snapshot 2026-10-31T08:23:35.761Z want {"c":1,"s":13} got {"c":0,"s":0}
+snapshot 2026-10-31T08:23:35.761Z want {"c":1,"s":13} got {"c":0,"s":0}
+snapshot 2026-10-31T08:23:35.761Z want {"c":1,"s":13} got {"c":0,"s":0}
+snapshot 2026-10-31T08:23:35.761Z want {"c":1,"s":13} got {"c":0,"s":0}
+snapshot 2026-10-31T08:23:35.761Z want {"c":1,"s":13} got {"c":0,"s":0}
+snapshot 2026-10-31T08:23:35.761Z want {"c":1,"s":13} got {"c":0,"s":0}
+snapshot 2026-10-31T08:23:35.761Z want {"c":1,"s":13} got {"c":0,"s":0}
+snapshot 2026-10-31T08:23:35.761Z want {"c":1,"s":13} got {"c":0,"s":0}
+snapshot 2026-10-31T08:23:35.761Z want {"c":1,"s":13} got {"c":0,"s":0}
+snapshot 2026-10-31T08:23:35.761Z want {"c":1,"s":13} got {"c":0,"s":0}
+snapshot 2026-10-31T08:23:35.761Z want {"c":1,"s":13} got {"c":0,"s":0}
+snapshot 2026-10-31T08:23:35.761Z want {"c":1,"s":13} got {"c":0,"s":0}
+snapshot 2026-10-31T08:23:35.761Z want {"c":1,"s":13} got {"c":0,"s":0}
+snapshot 2026-10-31T08:23:35.761Z want {"c":1,"s":13} got {"c":0,"s":0}
+snapshot 2026-10-31T08:23:35.761Z want {"c":1,"s":13} got {"c":0,"s":0}
+snapshot 2026-10-31T08:23:35.761Z want {"c":1,"s":13} got {"c":0,"s":0}
+snapshot 2026-10-31T08:24:36.523Z want {"c":1,"s":13} got {"c":0,"s":0}
+snapshot 2026-10-31T08:24:36.523Z want {"c":1,"s":13} got {"c":0,"s":0}
+snapshot 2026-10-31T08:24:36.523Z want {"c":1,"s":13} got {"c":0,"s":0}
+snapshot 2026-10-31T08:24:36.523Z want {"c":1,"s":13} got {"c":0,"s":0}
+snapshot 2026-10-31T08:24:36.523Z want {"c":1,"s":13} got {"c":0,"s":0}
+snapshot 2026-10-31T08:24:36.523Z want {"c":1,"s":13} got {"c":0,"s":0}
+snapshot 2026-10-31T08:24:36.523Z want {"c":1,"s":13} got {"c":0,"s":0}
+snapshot 2026-10-31T08:24:36.523Z want {"c":1,"s":13} got {"c":0,"s":0}
+snapshot 2026-10-31T08:24:36.523Z want {"c":1,"s":13} got {"c":0,"s":0}
+snapshot 2026-10-31T08:24:36.523Z want {"c":1,"s":13} got {"c":0,"s":0}
+snapshot 2026-10-31T08:24:36.523Z want {"c":1,"s":13} got {"c":0,"s":0}
+snapshot 2026-10-31T08:24:36.523Z want {"c":1,"s":13} got {"c":0,"s":0}
+FAIL dis-cancellations: 2 steps in .verify/main-269-r1/dis-cancellations/
+expect(received).toBe(expected) // Object.is equality
+
+Expected: true
+Received: false
+
+Call Log:
+- Timeout 90000ms exceeded while waiting on the predicate

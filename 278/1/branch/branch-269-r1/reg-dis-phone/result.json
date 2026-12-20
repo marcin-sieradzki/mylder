@@ -1,0 +1,7 @@
+{
+  "journey": "reg-dis-phone",
+  "pass": true,
+  "steps": [
+    "01-a-train-row-wraps-on-a-phone: a train row wraps on a phone (http://localhost:4212/da?tab=disruptions)"
+  ]
+}

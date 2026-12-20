@@ -1,0 +1,9 @@
+{
+  "journey": "dis-cancellations",
+  "pass": false,
+  "error": "expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false\n\nCall Log:\n- Timeout 90000ms exceeded while waiting on the predicate",
+  "steps": [
+    "01-map-at-09-23: map at 09:23 (http://localhost:4211/en)",
+    "02-failure: failure (http://localhost:4211/en?tab=disruptions)"
+  ]
+}

@@ -1,0 +1,101 @@
+30090:
+68
+Kigkurren (Sturlasgade)
+Cancelled
+~4 min
+09:38
+68
+Gladsaxe Trafikplads Via Mellemvangen
+Timetable only
+~12 min
+09:46
+—
+Delay unknown
+68
+Bella Center St. (Martha Christensens Vej)
+Cancelled
+~23 min
+09:54
+68
+Lyngby St. (Jernbanepladsen)
+Timetable only
+~27 min
+10:01
+—
+Delay unknown
+5344:
+260R
+Køge St.
+Estimated
+Now
+Timetabled 09:33
+09:33
+~09:35
++2 min
+2 min late
+101A
+Ølby St.
+Estimated
+~4 min
+Timetabled 09:39
+09:39
+~09:38
+−1 min
+1 min early
+102A
+Køge St.
+Cancelled
+~6 min
+09:40
+102A
+Præstø St.
+Timetable only
+~11 min
+09:45
+—
+Delay unknown
+101A
+Hastrup Fasanvej
+Timetable only
+~12 min
+09:46
+—
+Delay unknown
+245R
+Borup St.
+Timetable only
+~13 min
+09:47
+—
+Delay unknown
+260R
+Ringsted St.
+Timetable only
+~16 min
+09:50
+—
+Delay unknown
+101A
+Hastrup Fasanvej
+Estimated
+~23 min
+Timetabled 09:56
+09:56
+~09:57
++1 min
+1 min late
+101A
+Køge Nord St.
+Timetable only
+~25 min
+09:59
+—
+Delay unknown
+102A
+Køge St.
+Timetable only
+~26 min
+10:00
+—
+Delay unknown
+PASS reg-stop-cancelled: 2 steps in .verify/branch-269-r1/reg-stop-cancelled/

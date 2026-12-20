@@ -1,0 +1,10 @@
+{
+  "journey": "dis-no-messages",
+  "pass": false,
+  "error": "tab must not say \"Disruption messages\"\n\nexpect(received).not.toContain(expected) // indexOf\n\nExpected substring: not \"Disruption messages\"\nReceived string:        \"Disruption messages come with Rejseplanen's live connection, which isn't connected yet.\"",
+  "steps": [
+    "01-map-loaded: map loaded (http://localhost:4211/en)",
+    "02-disruptions-tab: disruptions tab (http://localhost:4211/en?tab=disruptions)",
+    "03-failure: failure (http://localhost:4211/en?tab=disruptions)"
+  ]
+}

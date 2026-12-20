@@ -1,0 +1,8 @@
+{
+  "journey": "reg-dis-filters",
+  "pass": true,
+  "steps": [
+    "01-all-modes: all modes (http://localhost:4212/en?tab=disruptions)",
+    "02-buses-hidden: buses hidden (http://localhost:4212/en?tab=disruptions&hide=bus)"
+  ]
+}

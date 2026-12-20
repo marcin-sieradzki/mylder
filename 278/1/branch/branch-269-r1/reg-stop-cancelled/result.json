@@ -1,0 +1,8 @@
+{
+  "journey": "reg-stop-cancelled",
+  "pass": true,
+  "steps": [
+    "01-otto-m-nsteds-plads-cancelled-68-kigkurren: otto mønsteds plads cancelled 68 kigkurren (http://localhost:4212/en?stop=30090)",
+    "02-f-ndediget-cancelled-102a: fændediget cancelled 102A (http://localhost:4212/en?stop=5344)"
+  ]
+}

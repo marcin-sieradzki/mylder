@@ -1,0 +1,16 @@
+4211 08:31 15
+C bus 102A Køge St.
+S bus 121 Køge St. Østre Banevej [11]
+S bus 130 Rødovre Nord St. [39]
+S bus 144 Vallensbæk St. [40]
+S bus 152 Måløv St. [14]
+S bus 179 Lyngby St. [27]
+S bus 191 Lyngby St. [38]
+S bus 301 Kongens Vænge ATP [27]
+S bus 313 Kyndby Huse [11, 12]
+S bus 500S Kokkedal St. [23]
+S bus 5C Husum Torv [2, 3]
+S bus 68 Bella Center St. (Martha Christensens Vej) [43]
+S bus 68 Kigkurren (Sturlasgade) [24]
+S bus 68 Lyngby St. (Jernbanepladsen) [13]
+S s-tog A Køge St. [29, 30, 31, 32, 33, 34, 35]

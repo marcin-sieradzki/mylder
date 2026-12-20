@@ -1,0 +1,9 @@
+{
+  "journey": "dis-off",
+  "pass": false,
+  "error": "expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Cancellations come with Rejseplanen's delays, which are off on this map.\"\nReceived: \"Disruption messages come with Rejseplanen's live connection, which isn't connected yet.\"",
+  "steps": [
+    "01-disruptions-tab-delays-off: disruptions tab, delays off (http://localhost:4213/en?tab=disruptions)",
+    "02-failure: failure (http://localhost:4213/en?tab=disruptions)"
+  ]
+}

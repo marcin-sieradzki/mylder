@@ -1,0 +1,11 @@
+{
+  "journey": "dis-no-messages",
+  "pass": true,
+  "steps": [
+    "01-map-loaded: map loaded (http://localhost:4212/en)",
+    "02-disruptions-tab: disruptions tab (http://localhost:4212/en?tab=disruptions)",
+    "03-after-a-poll: after a poll (http://localhost:4212/en?tab=disruptions)",
+    "04-about: about (http://localhost:4212/en?tab=disruptions)",
+    "05-danish-tab: danish tab (http://localhost:4212/da?tab=disruptions)"
+  ]
+}

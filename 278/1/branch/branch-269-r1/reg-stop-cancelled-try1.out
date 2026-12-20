@@ -1,0 +1,37 @@
+30090:
+68
+Kigkurren (Sturlasgade)
+Cancelled
+~4 min
+09:38
+68
+Gladsaxe Trafikplads Via Mellemvangen
+Timetable only
+~12 min
+09:46
+—
+Delay unknown
+68
+Bella Center St. (Martha Christensens Vej)
+Cancelled
+~23 min
+09:54
+68
+Lyngby St. (Jernbanepladsen)
+Timetable only
+~27 min
+10:01
+—
+Delay unknown
+FAIL reg-stop-cancelled: 1 steps in .verify/branch-269-r1/reg-stop-cancelled/
+expect(locator).toBeVisible() failed
+
+Locator: getByRole('dialog', { name: /Otto Mønsteds Plads/ }).getByRole('list', { name: 'Departures' }).getByRole('listitem').filter({ hasText: 'Lyngby St. (Jernbanepladsen)' }).filter({ hasText: 'Cancelled' }).first()
+Expected: visible
+Timeout: 5000ms
+Error: element(s) not found
+
+Call log:
+  - Expect "toBeVisible" getByRole('dialog', { name: /Otto Mønsteds Plads/ }).getByRole('list', { name: 'Departures' }).getByRole('listitem').filter({ hasText: 'Lyngby St. (Jernbanepladsen)' }).filter({ hasText: 'Cancelled' }).first() with timeout 5000ms
+  - waiting for getByRole('dialog', { name: /Otto Mønsteds Plads/ }).getByRole('list', { name: 'Departures' }).getByRole('listitem').filter({ hasText: 'Lyngby St. (Jernbanepladsen)' }).filter({ hasText: 'Cancelled' }).first()
+

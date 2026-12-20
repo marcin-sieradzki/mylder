@@ -1,0 +1,9 @@
+TAB:
+Disruption messages come with Rejseplanen's live connection, which isn't connected yet.
+FAIL dis-no-messages: 3 steps in .verify/main-269-r1/dis-no-messages/
+tab must not say "Disruption messages"
+
+expect(received).not.toContain(expected) // indexOf
+
+Expected substring: not "Disruption messages"
+Received string:        "Disruption messages come with Rejseplanen's live connection, which isn't connected yet."

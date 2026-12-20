@@ -1,0 +1,10 @@
+{
+  "journey": "dis-cancellations",
+  "pass": true,
+  "steps": [
+    "01-map-at-09-23: map at 09:23 (http://localhost:4212/en)",
+    "02-disruptions-lists: disruptions lists (http://localhost:4212/en?tab=disruptions)",
+    "03-row-opened-its-trip: row opened its trip (http://localhost:4212/en?tab=disruptions&trip=bus.102A.5c72f1b7d1.20261031.0922)",
+    "04-danish-lists: danish lists (http://localhost:4212/da?tab=disruptions)"
+  ]
+}

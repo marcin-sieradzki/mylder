@@ -1,0 +1,9 @@
+{
+  "journey": "dis-off",
+  "pass": true,
+  "steps": [
+    "01-disruptions-tab-delays-off: disruptions tab, delays off (http://localhost:4213/en?tab=disruptions)",
+    "02-about-delays-off: about, delays off (http://localhost:4213/en?tab=disruptions)",
+    "03-danish-delays-off: danish, delays off (http://localhost:4213/da?tab=disruptions)"
+  ]
+}

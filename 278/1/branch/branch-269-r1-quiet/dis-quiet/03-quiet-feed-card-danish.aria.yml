@@ -1,0 +1,120 @@
+- main:
+  - heading "Mylder" [level=1]
+  - region "Kort over Københavns trafik, ud fra køreplaner og forsinkelser"
+- banner:
+  - link "Mylder":
+    - /url: /da
+  - time: Opdateret 10:01:24
+  - group "Filtre":
+    - button "Bus 413" [pressed]
+    - button "Metro 38" [pressed]
+    - button "S-tog 44" [pressed]
+    - button "Tog 80" [pressed]
+    - button "Letbane 20" [pressed]
+    - button "Fly 10" [pressed]
+  - navigation "Sprog":
+    - link "English":
+      - /url: /en?tab=disruptions
+  - button "Om Mylder"
+- status: "Fly: optagne data fra adsb.lol."
+- list "Datatilstande":
+  - listitem: Beregnet
+  - listitem: Kun køreplan
+  - listitem: Intet signal
+  - listitem: Fly
+- text: Målestok 1 km
+- toolbar "Kortknapper":
+  - button "Zoom ind"
+  - button "Zoom ud"
+  - separator
+  - button "Centrér kortet"
+  - separator
+  - button "3D-visning"
+  - button "Drej mod nord"
+  - separator
+  - button "Pause"
+- text: "Trafikdata:"
+- link "Rejseplanen":
+  - /url: https://www.rejseplanen.dk/
+- text: (
+- link "CC BY 4.0":
+  - /url: https://creativecommons.org/licenses/by/4.0/
+- text: ") · Forsinkelser: Rejsekort & Rejseplan A/S · Fly:"
+- link "© adsb.lol-bidragydere":
+  - /url: https://adsb.lol/
+- text: under
+- link "ODbL":
+  - /url: https://opendatacommons.org/licenses/odbl/
+- text: ·
+- link "© OpenStreetMap-bidragydere":
+  - /url: https://www.openstreetmap.org/copyright
+- text: ·
+- link "© OpenMapTiles":
+  - /url: https://openmaptiles.org/
+- text: ·
+- link "OpenFreeMap":
+  - /url: https://openfreemap.org/
+- dialog "Overblik":
+  - heading "Overblik" [level=2]
+  - button "Luk"
+  - tablist "Overblik":
+    - tab "Byens puls"
+    - tab "Køretøjer 660"
+    - tab "Driftsforstyrrelser 15" [selected]
+  - tabpanel "Driftsforstyrrelser 15":
+    - list "Fra Mylder":
+      - listitem:
+        - text: Problemer med realtidsdata
+        - paragraph: Forsinkelser fra Rejseplanen ikke opdateret siden 09:56
+        - paragraph: Fra Mylder, om Mylders egne data
+    - region "Aflyste ture":
+      - heading "Aflyste ture" [level=3]
+      - list "Aflyste ture":
+        - listitem:
+          - button "Tog 950R mod Hillerød, aflyst"
+          - text: 950R Hillerød Skulle have været ved Fjellenstrup St. kl. 10:02
+    - region "Ture der springer stop over":
+      - heading "Ture der springer stop over" [level=3]
+      - list "Ture der springer stop over":
+        - listitem:
+          - button "Bus 7A mod Rødovre Nord St., stopper ikke ved Islevdalvej (Slotsherrensvej)"
+          - text: 7A Rødovre Nord St. Stopper ikke ved Islevdalvej (Slotsherrensvej)
+        - listitem:
+          - button "Bus 68 mod Bella Center St. (Martha Christensens Vej), stopper ikke ved Otto Mønsteds Plads (Rysensteensgade)"
+          - text: 68 Bella Center St. (Martha Christensens Vej) Stopper ikke ved Otto Mønsteds Plads (Rysensteensgade)
+        - listitem:
+          - button "Bus 130 mod Rødovre Nord St., stopper ikke ved Islevdalvej (Slotsherrensvej)"
+          - text: 130 Rødovre Nord St. Stopper ikke ved Islevdalvej (Slotsherrensvej)
+        - listitem:
+          - button "Bus 144 mod Vallensbæk St., stopper ikke ved Liselundsvej (Vejlesvinget)"
+          - text: 144 Vallensbæk St. Stopper ikke ved Liselundsvej (Vejlesvinget)
+        - listitem:
+          - button "Bus 149 mod Glostrup Nord, stopper ikke ved Hyldespjældet, Storetorv (Damgårdsvej)"
+          - text: 149 Glostrup Nord Stopper ikke ved Hyldespjældet, Storetorv (Damgårdsvej)
+        - listitem:
+          - button "Bus 149 mod Glostrup St., stopper ikke ved Hyldespjældet, Storetorv (Damgårdsvej)"
+          - text: 149 Glostrup St. Stopper ikke ved Hyldespjældet, Storetorv (Damgårdsvej)
+        - listitem:
+          - button "Bus 179 mod Lyngby St., stopper ikke ved Håbets Allé (Jægersborgvej)"
+          - text: 179 Lyngby St. Stopper ikke ved Håbets Allé (Jægersborgvej)
+        - listitem:
+          - button "Bus 191 mod Lyngby St., stopper ikke ved Kongevejen (Skovbrynet)"
+          - text: 191 Lyngby St. Stopper ikke ved Kongevejen (Skovbrynet)
+        - listitem:
+          - button "Bus 301 mod Kongens Vænge ATP, stopper ikke ved Grønnevang Fritids- og Ungdomsklub (Højager)"
+          - text: 301 Kongens Vænge ATP Stopper ikke ved Grønnevang Fritids- og Ungdomsklub (Højager)
+        - listitem:
+          - button "Bus 341 mod Helsingør St., stopper ikke ved Højstrup, Magdalenevej (Nordre Strandvej)"
+          - text: 341 Helsingør St. Stopper ikke ved Højstrup, Magdalenevej (Nordre Strandvej)
+        - listitem:
+          - button "Bus 500S mod Kokkedal St., stopper ikke ved Søndergårdsvej (Ballerupvej)"
+          - text: 500S Kokkedal St. Stopper ikke ved Søndergårdsvej (Ballerupvej)
+        - listitem:
+          - button "Bus 500S mod Kokkedal St., stopper ikke ved Søndergårdsvej (Ballerupvej)"
+          - text: 500S Kokkedal St. Stopper ikke ved Søndergårdsvej (Ballerupvej)
+        - listitem:
+          - button "Bus 500S mod Kokkedal St., stopper ikke ved Søndergårdsvej (Ballerupvej)"
+          - text: 500S Kokkedal St. Stopper ikke ved Søndergårdsvej (Ballerupvej)
+    - paragraph: Rejseplanens aflysninger · opdateret 09:56
+- alert
+- region "Notifikationer"

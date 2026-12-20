@@ -1,0 +1,113 @@
+BEFORE tab "Disruptions 18" 
+TRIPS SKIPPING STOPS
+7A
+Rødovre Nord St.
+Doesn't stop at Islevdalvej (Slotsherrensvej)
+68
+Bella Center St. (Martha Christensens Vej)
+Doesn't stop at Otto Mønsteds Plads (Rysensteensgade)
+68
+Kigkurren (Sturlasgade)
+Doesn't stop at Otto Mønsteds Plads (Rysensteensgade)
+68
+Bella Center St. (Martha Christensens Vej)
+Doesn't stop at Otto Mønsteds Plads (Rysensteensgade)
+68
+Lyngby St. (Jernbanepladsen)
+Doesn't stop at Otto Mønsteds Plads (Rysensteensgade)
+130
+Rødovre Nord St.
+Doesn't stop at Islevdalvej (Slotsherrensvej)
+130
+Rødovre Nord St.
+Doesn't stop at Islevdalvej (Slotsherrensvej)
+143
+Galgebakken
+Doesn't stop at Liselundsvej (Vejlesvinget)
+144
+Vallensbæk St.
+Doesn't stop at Liselundsvej (Vejlesvinget)
+149
+Glostrup Nord
+Doesn't stop at Hyldespjældet, Storetorv (Damgårdsvej)
+149
+Glostrup St.
+Doesn't stop at Hyldespjældet, Storetorv (Damgårdsvej)
+179
+Lyngby St.
+Doesn't stop at Håbets Allé (Jægersborgvej)
+191
+Lyngby St.
+Doesn't stop at Kongevejen (Skovbrynet)
+301
+Kongens Vænge ATP
+Doesn't stop at Grønnevang Fritids- og Ungdomsklub (Højager)
+341
+Helsingør St.
+Doesn't stop at Højstrup, Magdalenevej (Nordre Strandvej)
+500S
+Kokkedal St.
+Doesn't stop at Søndergårdsvej (Ballerupvej)
+500S
+Kokkedal St.
+Doesn't stop at Søndergårdsvej (Ballerupvej)
+500S
+Kokkedal St.
+Doesn't stop at Søndergårdsvej (Ballerupvej)
+
+Rejseplanen's cancellations · updated 09:54
+AFTER tab "Disruptions 15" 
+Data feed problems
+
+Delays from Rejseplanen not updated since 09:56
+
+From Mylder, about its own data
+
+CANCELLED TRIPS
+950R
+Hillerød
+Was due at Fjellenstrup St. at 10:02
+TRIPS SKIPPING STOPS
+7A
+Rødovre Nord St.
+Doesn't stop at Islevdalvej (Slotsherrensvej)
+68
+Bella Center St. (Martha Christensens Vej)
+Doesn't stop at Otto Mønsteds Plads (Rysensteensgade)
+130
+Rødovre Nord St.
+Doesn't stop at Islevdalvej (Slotsherrensvej)
+144
+Vallensbæk St.
+Doesn't stop at Liselundsvej (Vejlesvinget)
+149
+Glostrup Nord
+Doesn't stop at Hyldespjældet, Storetorv (Damgårdsvej)
+149
+Glostrup St.
+Doesn't stop at Hyldespjældet, Storetorv (Damgårdsvej)
+179
+Lyngby St.
+Doesn't stop at Håbets Allé (Jægersborgvej)
+191
+Lyngby St.
+Doesn't stop at Kongevejen (Skovbrynet)
+301
+Kongens Vænge ATP
+Doesn't stop at Grønnevang Fritids- og Ungdomsklub (Højager)
+341
+Helsingør St.
+Doesn't stop at Højstrup, Magdalenevej (Nordre Strandvej)
+500S
+Kokkedal St.
+Doesn't stop at Søndergårdsvej (Ballerupvej)
+500S
+Kokkedal St.
+Doesn't stop at Søndergårdsvej (Ballerupvej)
+500S
+Kokkedal St.
+Doesn't stop at Søndergårdsvej (Ballerupvej)
+
+Rejseplanen's cancellations · updated 09:56
+snapshot rows 14 fresh false
+PASS dis-quiet: 3 steps in .verify/branch-269-r1-quiet/dis-quiet/

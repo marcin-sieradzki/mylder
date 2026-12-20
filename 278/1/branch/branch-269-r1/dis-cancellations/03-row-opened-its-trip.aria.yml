@@ -1,0 +1,186 @@
+- main:
+  - heading "Mylder" [level=1]
+  - region "Map of Copenhagen's transit, from timetables and delays"
+- banner:
+  - link "Mylder":
+    - /url: /en
+  - time: Updated 09:27:00
+  - group "Filters":
+    - button "Bus 354" [pressed]
+    - button "Metro 37" [pressed]
+    - button "S-tog 29" [pressed]
+    - button "Train 75" [pressed]
+    - button "Light rail 21" [pressed]
+    - button "Planes 9" [pressed]
+  - navigation "Language":
+    - link "Dansk":
+      - /url: /da?tab=disruptions&trip=bus.102A.5c72f1b7d1.20261031.0922
+  - button "About Mylder"
+  - button "Latest now 144 22 min late at Rønnebækhus (Vallensbæk Torvevej)"
+  - text: 144 to Vallensbæk St., between Rønnebækhus (Vallensbæk Torvevej) and Vallensbæk St.
+- status: "Planes: recorded adsb.lol data."
+- list "Data states":
+  - listitem: Estimated
+  - listitem: Timetable only
+  - listitem: No signal
+  - listitem: Planes
+- text: Scale 1 km
+- toolbar "Map controls":
+  - button "Zoom in"
+  - button "Zoom out"
+  - separator
+  - button "Centre the map"
+  - separator
+  - button "3D view"
+  - button "Reset to north"
+  - separator
+  - button "Pause"
+- text: "Transit data:"
+- link "Rejseplanen":
+  - /url: https://www.rejseplanen.dk/
+- text: (
+- link "CC BY 4.0":
+  - /url: https://creativecommons.org/licenses/by/4.0/
+- text: ") · Delays: Rejsekort & Rejseplan A/S · Aircraft:"
+- link "© adsb.lol contributors":
+  - /url: https://adsb.lol/
+- text: under the
+- link "ODbL":
+  - /url: https://opendatacommons.org/licenses/odbl/
+- text: ·
+- link "© OpenStreetMap contributors":
+  - /url: https://www.openstreetmap.org/copyright
+- text: ·
+- link "© OpenMapTiles":
+  - /url: https://openmaptiles.org/
+- text: ·
+- link "OpenFreeMap":
+  - /url: https://openfreemap.org/
+- dialog "Overview":
+  - heading "Overview" [level=2]
+  - button "Close"
+  - tablist "Overview":
+    - tab "City pulse"
+    - tab "Vehicles 593"
+    - tab "Disruptions 12" [selected]
+  - tabpanel "Disruptions 12":
+    - region "Cancelled trips":
+      - heading "Cancelled trips" [level=3]
+      - list "Cancelled trips":
+        - listitem:
+          - button "Bus 102A to Køge St., cancelled"
+          - text: 102A Køge St. Was due at Svansbjergvej (Vordingborgvej) at 09:28
+    - region "Trips skipping stops":
+      - heading "Trips skipping stops" [level=3]
+      - list "Trips skipping stops":
+        - listitem:
+          - button "S-tog A to Køge St., doesn't stop at Greve St., Karlslunde St., Solrød Strand St., Jersie St., Køge Nord St., Ølby St. and Køge St."
+          - text: A Køge St. Doesn't stop at Greve St., Karlslunde St., Solrød Strand St., Jersie St., Køge Nord St., Ølby St. and Køge St.
+        - listitem:
+          - button "Bus 68 to Bella Center St. (Martha Christensens Vej), doesn't stop at Otto Mønsteds Plads (Rysensteensgade)"
+          - text: 68 Bella Center St. (Martha Christensens Vej) Doesn't stop at Otto Mønsteds Plads (Rysensteensgade)
+        - listitem:
+          - button "Bus 68 to Kigkurren (Sturlasgade), doesn't stop at Otto Mønsteds Plads (Rysensteensgade)"
+          - text: 68 Kigkurren (Sturlasgade) Doesn't stop at Otto Mønsteds Plads (Rysensteensgade)
+        - listitem:
+          - button "Bus 68 to Lyngby St. (Jernbanepladsen), doesn't stop at Otto Mønsteds Plads (Rysensteensgade)"
+          - text: 68 Lyngby St. (Jernbanepladsen) Doesn't stop at Otto Mønsteds Plads (Rysensteensgade)
+        - listitem:
+          - button "Bus 121 to Køge St. Østre Banevej, doesn't stop at Rønnevej (Nylandsvej)"
+          - text: 121 Køge St. Østre Banevej Doesn't stop at Rønnevej (Nylandsvej)
+        - listitem:
+          - button "Bus 144 to Vallensbæk St., doesn't stop at Liselundsvej (Vejlesvinget)"
+          - text: 144 Vallensbæk St. Doesn't stop at Liselundsvej (Vejlesvinget)
+        - listitem:
+          - button "Bus 179 to Lyngby St., doesn't stop at Håbets Allé (Jægersborgvej)"
+          - text: 179 Lyngby St. Doesn't stop at Håbets Allé (Jægersborgvej)
+        - listitem:
+          - button "Bus 191 to Lyngby St., doesn't stop at Kongevejen (Skovbrynet)"
+          - text: 191 Lyngby St. Doesn't stop at Kongevejen (Skovbrynet)
+        - listitem:
+          - button "Bus 301 to Kongens Vænge ATP, doesn't stop at Grønnevang Fritids- og Ungdomsklub (Højager)"
+          - text: 301 Kongens Vænge ATP Doesn't stop at Grønnevang Fritids- og Ungdomsklub (Højager)
+        - listitem:
+          - button "Bus 313 to Kyndby Huse, doesn't stop at Jægersprislejren (Hovedgaden) and Jægerspris, JAS (Møllevej)"
+          - text: 313 Kyndby Huse Doesn't stop at Jægersprislejren (Hovedgaden) and Jægerspris, JAS (Møllevej)
+        - listitem:
+          - button "Bus 500S to Kokkedal St., doesn't stop at Søndergårdsvej (Ballerupvej)"
+          - text: 500S Kokkedal St. Doesn't stop at Søndergårdsvej (Ballerupvej)
+    - paragraph: Rejseplanen's cancellations · updated 09:27
+- dialog "102A to Køge St.":
+  - heading "102A to Køge St." [level=2]
+  - text: Bus
+  - button "Follow" [disabled]
+  - button "Show whole line"
+  - button "Close"
+  - paragraph: Cancelled
+  - term: Delay
+  - definition: Unknown
+  - term: Next stop
+  - definition: Unknown
+  - list "Stops":
+    - listitem:
+      - text: Holmebækskolen (Hestehavevej) Cancelled
+      - time: 09:22
+    - listitem:
+      - text: Præstebanken (Hestehavevej) Cancelled
+      - time: 09:22
+    - listitem:
+      - text: Nonnebanken (Hestehavevej) Cancelled
+      - time: 09:23
+    - listitem:
+      - text: Vestertorp (Møllebækvej) Cancelled
+      - time: 09:23
+    - listitem:
+      - text: Østertorp (Tessebøllevej) Cancelled
+      - time: 09:24
+    - listitem:
+      - text: Tinggården (Tessebøllevej) Cancelled
+      - time: 09:25
+    - listitem:
+      - text: Billesborgvej (Tessebøllevej) Cancelled
+      - time: 09:26
+    - listitem:
+      - text: Herfølge Skole (Billesborgvej) Cancelled
+      - time: 09:27
+    - listitem:
+      - text: Svansbjergvej (Vordingborgvej) Cancelled
+      - time: 09:28
+    - listitem:
+      - text: Solvangsvej (Vordingborgvej) Cancelled
+      - time: 09:30
+    - listitem:
+      - text: Gl. Hastrupvej (Vordingborgvej) Cancelled
+      - time: 09:32
+    - listitem:
+      - text: Boskovcentret (Vordingborgvej) Cancelled
+      - time: 09:34
+    - listitem:
+      - text: Plougsvej (Vordingborgvej) Cancelled
+      - time: 09:34
+    - listitem:
+      - text: Hastrupvej (Vordingborgvej) Cancelled
+      - time: 09:35
+    - listitem:
+      - text: Primulavej (Vordingborgvej) Cancelled
+      - time: 09:37
+    - listitem:
+      - text: Skovparken (Søndre Allé) Cancelled
+      - time: 09:38
+    - listitem:
+      - text: Sandmarksbo (Søndre Allé) Cancelled
+      - time: 09:39
+    - listitem:
+      - text: Blegdammen (Søndre Allé) Cancelled
+      - time: 09:40
+    - listitem:
+      - text: Fændediget (Bag Haverne) Cancelled
+      - time: 09:40
+    - listitem:
+      - text: Køge St. Cancelled
+      - time: 09:42
+  - paragraph:
+    - text: Timetable and Rejseplanen's delays ·
+    - time: updated 09:21:15
+- alert
+- region "Notifications"

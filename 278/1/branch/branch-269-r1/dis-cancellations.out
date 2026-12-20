@@ -1,0 +1,113 @@
+snapshot 2026-10-31T08:27:00.387Z want {"c":1,"s":11} got {"c":1,"s":11}
+SNAPSHOT CANCELLED:
+bus 102A to Køge St.
+SNAPSHOT SKIPPING:
+bus 121 to Køge St. Østre Banevej [11]
+bus 144 to Vallensbæk St. [40]
+bus 179 to Lyngby St. [27]
+bus 191 to Lyngby St. [38]
+bus 301 to Kongens Vænge ATP [27]
+bus 313 to Kyndby Huse [11,12]
+bus 500S to Kokkedal St. [23]
+bus 68 to Bella Center St. (Martha Christensens Vej) [43]
+bus 68 to Kigkurren (Sturlasgade) [24]
+bus 68 to Lyngby St. (Jernbanepladsen) [13]
+s-tog A to Køge St. [29,30,31,32,33,34,35]
+TAB at snapshot 2026-10-31T08:27:00.387Z:
+CANCELLED TRIPS
+102A
+Køge St.
+Was due at Svansbjergvej (Vordingborgvej) at 09:28
+TRIPS SKIPPING STOPS
+A
+Køge St.
+Doesn't stop at Greve St., Karlslunde St., Solrød Strand St., Jersie St., Køge Nord St., Ølby St. and Køge St.
+68
+Bella Center St. (Martha Christensens Vej)
+Doesn't stop at Otto Mønsteds Plads (Rysensteensgade)
+68
+Kigkurren (Sturlasgade)
+Doesn't stop at Otto Mønsteds Plads (Rysensteensgade)
+68
+Lyngby St. (Jernbanepladsen)
+Doesn't stop at Otto Mønsteds Plads (Rysensteensgade)
+121
+Køge St. Østre Banevej
+Doesn't stop at Rønnevej (Nylandsvej)
+144
+Vallensbæk St.
+Doesn't stop at Liselundsvej (Vejlesvinget)
+179
+Lyngby St.
+Doesn't stop at Håbets Allé (Jægersborgvej)
+191
+Lyngby St.
+Doesn't stop at Kongevejen (Skovbrynet)
+301
+Kongens Vænge ATP
+Doesn't stop at Grønnevang Fritids- og Ungdomsklub (Højager)
+313
+Kyndby Huse
+Doesn't stop at Jægersprislejren (Hovedgaden) and Jægerspris, JAS (Møllevej)
+500S
+Kokkedal St.
+Doesn't stop at Søndergårdsvej (Ballerupvej)
+
+Rejseplanen's cancellations · updated 09:27
+ROW BUTTONS:
+Bus 102A to Køge St., cancelled
+S-tog A to Køge St., doesn't stop at Greve St., Karlslunde St., Solrød Strand St., Jersie St., Køge Nord St., Ølby St. and Køge St.
+Bus 68 to Bella Center St. (Martha Christensens Vej), doesn't stop at Otto Mønsteds Plads (Rysensteensgade)
+Bus 68 to Kigkurren (Sturlasgade), doesn't stop at Otto Mønsteds Plads (Rysensteensgade)
+Bus 68 to Lyngby St. (Jernbanepladsen), doesn't stop at Otto Mønsteds Plads (Rysensteensgade)
+Bus 121 to Køge St. Østre Banevej, doesn't stop at Rønnevej (Nylandsvej)
+Bus 144 to Vallensbæk St., doesn't stop at Liselundsvej (Vejlesvinget)
+Bus 179 to Lyngby St., doesn't stop at Håbets Allé (Jægersborgvej)
+Bus 191 to Lyngby St., doesn't stop at Kongevejen (Skovbrynet)
+Bus 301 to Kongens Vænge ATP, doesn't stop at Grønnevang Fritids- og Ungdomsklub (Højager)
+Bus 313 to Kyndby Huse, doesn't stop at Jægersprislejren (Hovedgaden) and Jægerspris, JAS (Møllevej)
+Bus 500S to Kokkedal St., doesn't stop at Søndergårdsvej (Ballerupvej)
+TAB LABEL "Disruptions\n12" source line minute 09:27
+OPENING Bus 102A to Køge St., cancelled
+DA TAB:
+AFLYSTE TURE
+102A
+Køge St.
+Skulle have været ved Svansbjergvej (Vordingborgvej) kl. 09:28
+TURE DER SPRINGER STOP OVER
+A
+Køge St.
+Stopper ikke ved Greve St., Karlslunde St., Solrød Strand St., Jersie St., Køge Nord St., Ølby St. og Køge St.
+68
+Bella Center St. (Martha Christensens Vej)
+Stopper ikke ved Otto Mønsteds Plads (Rysensteensgade)
+68
+Kigkurren (Sturlasgade)
+Stopper ikke ved Otto Mønsteds Plads (Rysensteensgade)
+68
+Lyngby St. (Jernbanepladsen)
+Stopper ikke ved Otto Mønsteds Plads (Rysensteensgade)
+121
+Køge St. Østre Banevej
+Stopper ikke ved Rønnevej (Nylandsvej)
+144
+Vallensbæk St.
+Stopper ikke ved Liselundsvej (Vejlesvinget)
+179
+Lyngby St.
+Stopper ikke ved Håbets Allé (Jægersborgvej)
+191
+Lyngby St.
+Stopper ikke ved Kongevejen (Skovbrynet)
+301
+Kongens Vænge ATP
+Stopper ikke ved Grønnevang Fritids- og Ungdomsklub (Højager)
+313
+Kyndby Huse
+Stopper ikke ved Jægersprislejren (Hovedgaden) og Jægerspris, JAS (Møllevej)
+500S
+Kokkedal St.
+Stopper ikke ved Søndergårdsvej (Ballerupvej)
+
+Rejseplanens aflysninger · opdateret 09:27
+PASS dis-cancellations: 4 steps in .verify/branch-269-r1/dis-cancellations/

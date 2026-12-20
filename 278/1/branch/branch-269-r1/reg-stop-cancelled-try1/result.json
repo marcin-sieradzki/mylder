@@ -1,0 +1,8 @@
+{
+  "journey": "reg-stop-cancelled",
+  "pass": false,
+  "error": "expect(locator).toBeVisible() failed\n\nLocator: getByRole('dialog', { name: /Otto Mønsteds Plads/ }).getByRole('list', { name: 'Departures' }).getByRole('listitem').filter({ hasText: 'Lyngby St. (Jernbanepladsen)' }).filter({ hasText: 'Cancelled' }).first()\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByRole('dialog', { name: /Otto Mønsteds Plads/ }).getByRole('list', { name: 'Departures' }).getByRole('listitem').filter({ hasText: 'Lyngby St. (Jernbanepladsen)' }).filter({ hasText: 'Cancelled' }).first() with timeout 5000ms\n  - waiting for getByRole('dialog', { name: /Otto Mønsteds Plads/ }).getByRole('list', { name: 'Departures' }).getByRole('listitem').filter({ hasText: 'Lyngby St. (Jernbanepladsen)' }).filter({ hasText: 'Cancelled' }).first()\n",
+  "steps": [
+    "01-failure: failure (http://localhost:4212/en?stop=30090)"
+  ]
+}

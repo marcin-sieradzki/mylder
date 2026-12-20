@@ -1,0 +1,74 @@
+TAB:
+Cancellations come with Rejseplanen's delays, which are off on this map.
+TAB LABEL "Disruptions"
+ABOUT:
+About Mylder
+Close
+
+A map of Copenhagen's buses, S-tog, Metro and trains, live from Rejseplanen's timetable and delays, not GPS: each position is estimated from the stops the vehicle has passed and the timetable.
+
+Mylder shows the data as Rejseplanen sends it, in its own words and language, and marks every figure it works out itself.
+
+Mylder is non-commercial: no advertising, no paid tier, and no sale of the data or of anything built on it.
+
+DATA AND CREDITS
+
+Timetable data: Rejseplanen, under CC BY 4.0. Timetable of 15 December.
+
+Map: © OpenStreetMap contributors under the ODbL, © OpenMapTiles, OpenFreeMap.
+
+Building heights come from OpenStreetMap and are approximate.
+
+Aircraft: © adsb.lol contributors under the ODbL.
+
+The planes are recorded adsb.lol data, open under the same licence in Mylder's repository.
+
+The map's style is a fork of OpenFreeMap's Positron, itself from OpenMapTiles' Positron GL Style: see its licence.
+
+DATA STATES
+Estimated
+
+No GPS: the position is worked out from the stops the vehicle has passed and the timetable.
+
+Timetable only
+
+No realtime for this trip today, so it is placed from the timetable. Every Metro train is.
+
+No signal
+
+The trip had realtime, and it stopped 5 minutes ago or more; the dot moves on the timetable and its last delay.
+
+THIS PAGE
+
+The positions on this page are the timetable's plan, not reports from the vehicles.
+
+Source
+Rejseplanen's timetable, no live positions yet
+Positions
+No position calls
+Rejseplanen's realtime
+Not connected yet
+Poll
+Every 60 s
+Data budget
+Normal
+Calls this month
+0
+Server store
+Available
+KEYS
+
++ and − zoom the map.
+
+← → ↑ ↓ move it.
+
+Shift + ← and → turn the map.
+
+Shift + ↑ and ↓ tilt it.
+
+Esc closes the vehicle card or panel.
+
+The pause button, beside the zoom buttons, stops the vehicles moving, and the play button starts them again.
+DA TAB:
+Aflysninger kommer med Rejseplanens forsinkelser, som er slået fra på dette kort.
+PASS dis-off: 3 steps in .verify/branch-269-r1-timetable/dis-off/
