@@ -14,7 +14,7 @@
    are, in place of the bordered table's space.200: Perron's least widths for its headers and the
    destination, with its 1 px frame, leave a 286 px sheet room for a three-character line badge
    only, so a four-character one, such as 960R or 250S, pushed the table 2 px past the sheet.
-   perron-stand-in: perron#TBD */
+   perron-stand-in: perron#254 */
 .scroll
   :global(.pn-VehicleTable[data-bordered][data-compact])
   :global(.pn-VehicleTable-headerCell:first-child .pn-VehicleTable-sortButton),
