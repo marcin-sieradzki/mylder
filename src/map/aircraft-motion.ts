@@ -2,13 +2,15 @@
 // position, along its track at its ground speed, for at most one poll interval past the
 // position's time, then standing until the next answer. An aircraft on the ground, one with no
 // track or speed, and a No signal one stand at their fix. When a new answer lands, a dot drawn
-// near its new place glides there in a second, as a vehicle's does (motion.ts), and jumps from
-// farther. Times are on the aircraft server's clock, in milliseconds since the epoch.
+// near its new place glides there in a second, and jumps from farther. Times are on the aircraft
+// server's clock, in milliseconds since the epoch.
 import 'client-only'
 import type { AircraftState } from '../domain/aircraft-state.ts'
 import { distance } from '../domain/trip-motion.ts'
 import type { AircraftSnapshot, SnapshotAircraft } from '../tracker/aircraft/index.ts'
-import { EASE_FOR } from './motion.ts'
+
+/** How long an aircraft's dot takes to glide to its new place. */
+export const EASE_FOR = 1000
 
 /** A point as longitude and latitude, the order deck.gl takes. */
 export type LonLat = readonly [lon: number, lat: number]
