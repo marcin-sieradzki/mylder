@@ -1,0 +1,10 @@
+{
+  "journey": "named-cancellations",
+  "pass": true,
+  "steps": [
+    "01-past-09-21-15-cancelled-102a-left-out-of-the-count: past 09:21:15, cancelled 102A left out of the count (http://localhost:4303/en)",
+    "02-f-ndediget-102a-cancelled: Fændediget 102A cancelled (http://localhost:4303/en?stop=5344)",
+    "03-otto-m-nsteds-plads-68s-cancelled: Otto Mønsteds Plads 68s cancelled (http://localhost:4303/en?stop=30090)",
+    "04-bus-68-skips-otto-m-nsteds-plads: bus 68 skips Otto Mønsteds Plads (http://localhost:4303/en?trip=bus.68.bb4e5908a5.20261031.0916)"
+  ]
+}

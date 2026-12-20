@@ -1,0 +1,9 @@
+{
+  "journey": "vehicles-320",
+  "pass": true,
+  "steps": [
+    "01-map-loaded-at-320: map loaded at 320 (http://localhost:4303/en)",
+    "02-vehicles-tab-at-320: vehicles tab at 320 (http://localhost:4303/en?tab=vehicles)",
+    "03-after-sideways-check: after sideways check (http://localhost:4303/en?tab=vehicles)"
+  ]
+}

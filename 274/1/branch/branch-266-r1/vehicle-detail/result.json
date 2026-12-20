@@ -1,0 +1,13 @@
+{
+  "journey": "vehicle-detail",
+  "pass": true,
+  "steps": [
+    "01-vehicles-tab: vehicles tab (http://localhost:4303/en?tab=vehicles)",
+    "02-panel-from-list-vestamager-st-metro-: panel from list: Vestamager St. (Metro) (http://localhost:4303/en?tab=vehicles&trip=metro.M1.7f21f99145.20261031.0845)",
+    "03-whole-line: whole line (http://localhost:4303/en?tab=vehicles&trip=metro.M1.7f21f99145.20261031.0845&map=10.83/55.65913/12.54007)",
+    "04-follow: follow (http://localhost:4303/en?tab=vehicles&trip=metro.M1.7f21f99145.20261031.0845&map=10.83/55.65913/12.54007)",
+    "05-closed: closed (http://localhost:4303/en?tab=vehicles&map=10.83/55.62480/12.57772)",
+    "06-estimated-bus-bus-1a-def713f298-20261031-0843-delay-300: estimated bus bus.1A.def713f298.20261031.0843 delay 300 (http://localhost:4303/en?trip=bus.1A.def713f298.20261031.0843)",
+    "07-trip-not-found: trip not found (http://localhost:4303/en?trip=nothing)"
+  ]
+}

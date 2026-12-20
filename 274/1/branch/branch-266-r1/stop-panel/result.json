@@ -1,0 +1,13 @@
+{
+  "journey": "stop-panel",
+  "pass": true,
+  "steps": [
+    "01-at-t-rnby-st-: at Tårnby St. (http://localhost:4303/en?map=16.00/55.62986/12.60210)",
+    "02-t-rnby-st-panel: Tårnby St. panel (http://localhost:4303/en?map=16.00/55.62986/12.60210&stop=840)",
+    "03-n-rreport-st-: Nørreport St. (http://localhost:4303/en?stop=6584)",
+    "04-n-rreport-arrivals: Nørreport arrivals (http://localhost:4303/en?stop=6584&board=arrivals)",
+    "05-standing-row-opened-trip: standing row opened trip (http://localhost:4303/en?trip=bus.6A.f508f312e6.20261031.0909)",
+    "06-gammel-strand-metro-arrivals: Gammel Strand metro arrivals (http://localhost:4303/en?stop=8603332&board=arrivals)",
+    "07-stop-not-found: stop not found (http://localhost:4303/en?stop=nowhere)"
+  ]
+}
