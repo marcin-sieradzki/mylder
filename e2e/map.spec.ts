@@ -1,7 +1,8 @@
 import type { Locator } from '@playwright/test'
 import { expect, test } from './recording'
 
-// The map on the weekday recording, whose timetable the routes serve.
+// The map on the timetable source with SIRI-ET's recorded updates, on the recording's timetable,
+// which the routes serve.
 
 test('the map draws Copenhagen in a canvas named for it', async ({ page }) => {
   const stops = page.waitForResponse(
@@ -138,7 +139,7 @@ test('phone filters keep their names and counts inside each button', async ({ pa
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto('/en')
   const modes = page.getByRole('group', { name: 'Filters' }).getByRole('button')
-  await expect(modes).toHaveCount(5)
+  await expect(modes).toHaveCount(6)
   await expect
     .poll(() =>
       modes.evaluateAll((buttons) =>

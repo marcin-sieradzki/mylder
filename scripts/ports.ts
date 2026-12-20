@@ -5,24 +5,42 @@
 
 /** Playwright's servers on the production build (playwright.config.ts). */
 export const E2E_PORTS = {
-  /** The weekday recording, with its aircraft; the tests' base URL. */
+  /**
+   * The timetable source with SIRI-ET's updates from the SIRI-ET recording
+   * (`MYLDER_UPDATES=recording:siri-et`), as production runs, with the weekday recording's
+   * aircraft; the tests' base URL.
+   */
   recording: 4173,
   /**
    * `MYLDER_SOURCE` unset, so the default source, the timetable, with the aircraft off: proves the
    * default source starts.
    */
   default: 4174,
-  /** The weekday recording again, for the snapshot route's tests alone, which count its calls. */
+  /**
+   * API only: the weekday recording, for the snapshot route's tests of it alone, which count its
+   * calls. Goes with the Rejseplanen API (spec #263).
+   */
   snapshot: 4176,
-  /** The crowded recording, for the tests that open a stop with more trains than it lists. */
+  /**
+   * API only: the crowded recording, for the tests that open a stop with more trains than it
+   * lists. Goes with the Rejseplanen API (spec #263).
+   */
   crowded: 4177,
-  /** The simulation, chosen with `MYLDER_SOURCE=simulated`, with the aircraft off. */
+  /**
+   * API only: the simulation, chosen with `MYLDER_SOURCE=simulated`, with the aircraft off. Goes
+   * with the Rejseplanen API (spec #263).
+   */
   simulated: 4178,
   /**
-   * The timetable source with SIRI-ET's updates from the SIRI-ET recording
-   * (`MYLDER_UPDATES=recording:siri-et`), at its clock, with the aircraft off.
+   * The timetable source with SIRI-ET's updates from the SIRI-ET recording, at its clock, with the
+   * aircraft off, for the delays' tests, which start its clock themselves.
    */
   updates: 4179,
+  /**
+   * API only: the weekday recording of Rejseplanen's answers, with its aircraft, for the journeys
+   * that need its disruption messages or its banner. Goes with the Rejseplanen API (spec #263).
+   */
+  weekday: 4180,
 } as const
 
 /** The GitHub Pages demo, served from out/ (`npm run demo:serve`, playwright.demo.config.ts). */

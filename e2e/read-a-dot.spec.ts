@@ -1,28 +1,35 @@
-import { expect, onScreen, savedSnapshots, serveFirstMinute, test } from './recording'
+import { expect, savedMinute, serveSavedMinute, test } from './recording'
 
-// Reading the map: a dot's card, the legend, the controls and the credit, on the weekday
-// recording's first minute, served at the moment it was fetched so every dot is where the
+// Reading the map: a dot's card, the legend, the controls and the credit, on the SIRI-ET
+// recording's saved minute of 09:22, served at the moment it was fetched so every dot is where the
 // snapshot put it.
 
 interface Trip {
   key: string
   position: [number, number]
+  cancelled?: true
 }
-const first = savedSnapshots()[0] as { trips: Trip[] }
-/** A bus on line 991 to Teglholmen, with no other dot within 100 px at the opening view. */
-const BUS_991 = first.trips.find((trip) => trip.key === 'bus.991.7ce514fd98.20260616.0700')!
+const minute = savedMinute() as { trips: Trip[] }
+/** Every vehicle of the minute but the cancelled ones, which the map leaves out. */
+const DRAWN = String(minute.trips.filter((trip) => !trip.cancelled).length)
+/** Bus 68 to Lyngby St., 1 min early, with no other dot within 800 m. */
+const BUS_68 = minute.trips.find((trip) => trip.key === 'bus.68.bb4e5908a5.20261031.0916')!
 
 test("a pointer within 12 px of a dot's centre opens its card", async ({ page }) => {
-  await serveFirstMinute(page)
-  await page.goto('/en')
-  await expect(page.locator('[data-vehicles]')).toHaveAttribute('data-vehicles', '17')
+  await serveSavedMinute(page)
+  const [lat, lon] = BUS_68.position
+  await page.goto(`/en?map=14.00/${lat.toFixed(5)}/${lon.toFixed(5)}`)
+  await expect(page.locator('[data-vehicles]')).toHaveAttribute('data-vehicles', DRAWN)
   const { width, height } = page.viewportSize()!
-  const dot = onScreen(BUS_991.position, width, height)
-  await page.mouse.move(dot.x + 8, dot.y - 8)
   const card = page.getByRole('tooltip')
-  await expect(card).toContainText('Bus 991 to Teglholmen')
+  // The bus runs on from the map's centre, a few px a second; point until the card opens.
+  await expect(async () => {
+    await page.mouse.move(width / 2 + 200, height / 2 + 200)
+    await page.mouse.move(width / 2 + 8, height / 2 - 8)
+    await expect(card).toContainText('Bus 68 to Lyngby St. (Jernbanepladsen)', { timeout: 1_000 })
+  }).toPass()
   await expect(card).toContainText('Estimated from stops and timetable, not GPS')
-  await page.mouse.move(dot.x + 200, dot.y + 200)
+  await page.mouse.move(width / 2 + 200, height / 2 + 200)
   await expect(card).toBeHidden()
 })
 

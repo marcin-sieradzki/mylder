@@ -1,6 +1,6 @@
-import { expect, test } from './recording'
+import { expect, serveSavedMinute, test } from './recording'
 
-// The sheet beside the map on the weekday recording.
+// The sheet beside the map on the SIRI-ET recording.
 
 test('a reload and the language switch keep the open tab', async ({ page }) => {
   await page.goto('/en')
@@ -50,6 +50,8 @@ test.describe('on a phone', () => {
 })
 
 test('the Vehicles list has a row for every vehicle the map draws', async ({ page }) => {
+  // The saved minute of 09:22, when the RE of 09:08 runs to Næstved St.
+  await serveSavedMinute(page)
   await page.goto('/en?tab=vehicles')
   const map = page.locator('[data-vehicles]')
   const table = page
@@ -71,6 +73,8 @@ test('the Vehicles list has a row for every vehicle the map draws', async ({ pag
 })
 
 test('Vehicles keeps its outer insets and fits the narrow phone sheet', async ({ page }) => {
+  // The saved minute of 09:22, its longest destinations among its rows.
+  await serveSavedMinute(page)
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto('/en?tab=vehicles')
   const sheet = page.getByRole('dialog', { name: 'Overview' })
