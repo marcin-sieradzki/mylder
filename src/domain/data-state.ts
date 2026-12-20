@@ -24,7 +24,7 @@ export interface TripRealtime {
   /** When a `REPORT_ONLY` answer last carried the trip. Only these can make it Live or Ageing. */
   readonly reported?: number
   /**
-   * When an update (an opened stop or vehicle) last gave the trip an expected time, a platform or
+   * When an update (a SIRI-ET journey) last gave the trip an expected time, a platform or
    * a cancellation. A departure row with none of them, such as a Metro row without a prognosis,
    * is no update.
    */

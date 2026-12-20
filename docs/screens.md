@@ -170,7 +170,7 @@ Each source has its own clock, and the screens never blend them. A time is alway
 | Screen         | Source line                                                                                                                                 |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Moving map     | The corner credit, and "Updated 08:14:05" in the top bar: the positions' time, with seconds                                                 |
-| Vehicle detail | "Rejseplanen · position 08:14:05 · times 08:14:20", or "· times from the timetable"; the messages' "checked 08:15"                          |
+| Vehicle detail | "Rejseplanen · position 08:14:05 · times from the timetable"                                                                                |
 | Stop panel     | Each tab its own: "Rejseplanen · departures 08:14:20", or "Timetable and positions 08:14:05"; "Metro: planned times" beside an interval row |
 | City pulse     | "Rejseplanen · positions 08:14:05 · timetable of 12 October"; the chart's "Planned, from today's timetable"                                 |
 | Vehicles list  | "Rejseplanen · positions 08:14:05"                                                                                                          |
