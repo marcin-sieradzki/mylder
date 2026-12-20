@@ -28,19 +28,23 @@ const minute2 = saved('siri-et', '0002.json')
  */
 const weekday = saved('weekday', '0001.json')
 
-/** One of the weekday's Estimated S-trains, as the template for hand-made trips. */
-const template = weekday.trips.find((trip) => trip.key === 's-tog.A.0bc307e3eb.20260616.0707')!
+/** Bus 2A, Estimated from its update in SIRI-ET's minute, as the template for hand-made trips. */
+const template = minute2.trips.find((trip) => trip.key === 'bus.2A.643c65fb6f.20261031.0857')!
 
-/** A hand-made trip on the weekday's minute, `delay` seconds late, seen at the snapshot's time. */
+/** A hand-made trip on SIRI-ET's minute, `delay` seconds late by an update at the snapshot's time. */
 const trip = (key: string, delay: number, change: Partial<SnapshotTrip> = {}): SnapshotTrip => ({
   ...template,
   key,
   delay,
+  updated: minute2.fetched,
   ...change,
 })
 
-/** The weekday's minute with only `trips` on it. */
-const withTrips = (...trips: SnapshotTrip[]): Snapshot => ({ ...weekday, trips })
+/** SIRI-ET's minute with only `trips` on it. */
+const withTrips = (...trips: SnapshotTrip[]): Snapshot => ({ ...minute2, trips })
+
+/** The weekday's minute with only `trips` on it, positions from Rejseplanen. */
+const reportedTrips = (...trips: SnapshotTrip[]): Snapshot => ({ ...weekday, trips })
 
 const keysOf = (latest: Latest | undefined) =>
   latest?.kind === 'standout' ? latest.trips.map((ranked) => ranked.trip.key) : undefined
@@ -76,18 +80,18 @@ describe('Latest now', () => {
         trip('g', 100),
         trip('h', -60),
       ),
-      weekday.fetched,
+      minute2.fetched,
     )
     expect(keysOf(latest)).toEqual(['b', 'd', 'f', 'e', 'c'])
     expect(latest?.kind === 'standout' && latest.count).toBe(8)
   })
 
   it('breaks a tie by the trip key, whatever order the snapshot lists them in', () => {
-    expect(keysOf(latestOf(withTrips(trip('b', 300), trip('a', 300)), weekday.fetched))).toEqual([
+    expect(keysOf(latestOf(withTrips(trip('b', 300), trip('a', 300)), minute2.fetched))).toEqual([
       'a',
       'b',
     ])
-    expect(keysOf(latestOf(withTrips(trip('a', 300), trip('b', 300)), weekday.fetched))).toEqual([
+    expect(keysOf(latestOf(withTrips(trip('a', 300), trip('b', 300)), minute2.fetched))).toEqual([
       'a',
       'b',
     ])
@@ -96,7 +100,7 @@ describe('Latest now', () => {
   it('never names a cancelled trip, however late', () => {
     const latest = latestOf(
       withTrips(trip('cancelled', 1800, { cancelled: true }), trip('running', 300)),
-      weekday.fetched,
+      minute2.fetched,
     )
     expect(keysOf(latest)).toEqual(['running'])
     expect(latest?.kind === 'standout' && latest.count).toBe(1)
@@ -105,7 +109,7 @@ describe('Latest now', () => {
   it('never ranks an early trip', () => {
     const latest = latestOf(
       withTrips(trip('late', 240), trip('early', -300), trip('on-time', 0)),
-      weekday.fetched,
+      minute2.fetched,
     )
     expect(keysOf(latest)).toEqual(['late'])
     expect(latest?.kind === 'standout' && latest.count).toBe(3)
@@ -114,22 +118,22 @@ describe('Latest now', () => {
   it('is calm when no trip is 3 min or more late, with the largest delay', () => {
     const latest = latestOf(
       withTrips(trip('a', 60), trip('b', 149), trip('c', -120)),
-      weekday.fetched,
+      minute2.fetched,
     )
     expect(latest).toMatchObject({ kind: 'calm', delay: 149, count: 3 })
     // 150 s shows as "+3 min", the Delay component's late, so it stands out.
-    expect(keysOf(latestOf(withTrips(trip('a', 60), trip('b', 150)), weekday.fetched))).toEqual([
+    expect(keysOf(latestOf(withTrips(trip('a', 60), trip('b', 150)), minute2.fetched))).toEqual([
       'b',
       'a',
     ])
   })
 
   it('is calm at 0 when every trip with a delay runs early or on time', () => {
-    const latest = latestOf(withTrips(trip('a', -60), trip('b', 0)), weekday.fetched)
+    const latest = latestOf(withTrips(trip('a', -60), trip('b', 0)), minute2.fetched)
     expect(latest).toMatchObject({ kind: 'calm', delay: 0, count: 2 })
     // The on-time trip is listed, the early one never.
     expect(latest?.kind === 'calm' && latest.trips.map((ranked) => ranked.trip.key)).toEqual(['b'])
-    expect(latestOf(withTrips(trip('a', -60), trip('b', -30)), weekday.fetched)).toMatchObject({
+    expect(latestOf(withTrips(trip('a', -60), trip('b', -30)), minute2.fetched)).toMatchObject({
       kind: 'calm',
       delay: 0,
       trips: [],
@@ -147,7 +151,7 @@ describe('Latest now', () => {
         trip('f', 100),
         trip('early', -120),
       ),
-      weekday.fetched,
+      minute2.fetched,
     )
     expect(latest?.kind).toBe('calm')
     expect(latest?.kind === 'calm' && latest.trips.map((ranked) => ranked.trip.key)).toEqual([
@@ -162,7 +166,7 @@ describe('Latest now', () => {
   it('lists on-time trips when calm, after the late ones, but never an early one', () => {
     const latest = latestOf(
       withTrips(trip('on-time', 0), trip('early', -60), trip('late', 60)),
-      weekday.fetched,
+      minute2.fetched,
     )
     expect(latest?.kind === 'calm' && latest.trips.map((ranked) => ranked.trip.key)).toEqual([
       'late',
@@ -170,26 +174,17 @@ describe('Latest now', () => {
     ])
   })
 
-  it('counts only the trips whose state shows a delay now, by the clock', () => {
-    // Seen 4 min before the snapshot, a computed position keeps the trip Estimated for 5 min
-    // (docs/data-states.md), then it is No signal and its delay unknown: the next trip leads.
-    const ageing = withTrips(
-      trip('old', 900, { seen: weekday.fetched - 4 * MINUTE }),
-      trip('new', 300),
-    )
-    expect(keysOf(latestOf(ageing, weekday.fetched))).toEqual(['old', 'new'])
-    expect(keysOf(latestOf(ageing, weekday.fetched + 1.5 * MINUTE))).toEqual(['new'])
-    // Six minutes on, every trip with a delay is No signal.
-    expect(latestOf(weekday, weekday.fetched + 6 * MINUTE)).toEqual({ kind: 'none' })
-  })
-
   it('leaves out a Timetable only trip, which carries no delay it shows', () => {
     const latest = latestOf(
       withTrips(
-        trip('placed', 900, { state: 'timetable-only', seen: undefined, hadRealtime: false }),
+        trip('placed', 900, {
+          state: 'timetable-only',
+          updated: undefined,
+          hadRealtime: false,
+        }),
         trip('a', 300),
       ),
-      weekday.fetched,
+      minute2.fetched,
     )
     expect(keysOf(latest)).toEqual(['a'])
   })
@@ -216,7 +211,7 @@ describe('Latest now', () => {
 
   it('is nothing with the delays off', () => {
     // The timetable source without SIRI-ET: no trip carries a delay, and no feed is on.
-    expect(latestOf(saved('timetable-source', '0006.json'), weekday.fetched)).toBeUndefined()
+    expect(latestOf(saved('timetable-source', '0006.json'), minute2.fetched)).toBeUndefined()
     // SIRI-ET's minute with the feed switched off and its delays gone, as `MYLDER_UPDATES` unset.
     const off: Snapshot = {
       ...minute2,
@@ -250,5 +245,20 @@ describe('Latest now', () => {
     const latest = latestOf(weekday, weekday.fetched)
     expect(keysOf(latest)?.[0]).toBe('s-tog.A.0bc307e3eb.20260616.0707')
     expect(latest?.kind === 'standout' && latest.count).toBe(13)
+  })
+})
+
+describe('Latest now on Rejseplanen’s positions', () => {
+  it('counts only the trips whose state shows a delay now, by the clock', () => {
+    // Seen 4 min before the snapshot, a computed position keeps the trip Estimated for 5 min
+    // (docs/data-states.md), then it is No signal and its delay unknown: the next trip leads.
+    const ageing = reportedTrips(
+      trip('old', 900, { seen: weekday.fetched - 4 * MINUTE, updated: undefined }),
+      trip('new', 300, { seen: weekday.fetched, updated: undefined }),
+    )
+    expect(keysOf(latestOf(ageing, weekday.fetched))).toEqual(['old', 'new'])
+    expect(keysOf(latestOf(ageing, weekday.fetched + 1.5 * MINUTE))).toEqual(['new'])
+    // Six minutes on, every trip with a delay is No signal.
+    expect(latestOf(weekday, weekday.fetched + 6 * MINUTE)).toEqual({ kind: 'none' })
   })
 })

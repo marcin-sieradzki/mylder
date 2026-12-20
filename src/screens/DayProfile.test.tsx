@@ -12,11 +12,14 @@ import type { Snapshot } from '../tracker/index'
 import { MapScreen } from './MapScreen'
 import { Providers } from './Providers'
 
-/** A saved snapshot of the weekday recording, landed as the poll brings it. */
+/** A saved snapshot of the timetable source's run, landed as the poll brings it. */
 const land = (name: string, change: Partial<Snapshot> = {}) => {
   const snapshot = {
     ...(JSON.parse(
-      readFileSync(join(process.cwd(), 'recordings', 'weekday', 'snapshots', name), 'utf8'),
+      readFileSync(
+        join(process.cwd(), 'recordings', 'timetable-source', 'snapshots', name),
+        'utf8',
+      ),
     ) as Snapshot),
     ...change,
   }
@@ -43,7 +46,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-// The weekday recording's Tuesday, 16 June, from the fixture timetable's day profiles: its few
+// The saved Tuesday, 16 June, from the fixture timetable's day profiles: its few
 // trips run in the small hours and the morning, 14 underway from 07:30 to 08:00.
 describe("City pulse's day profile", () => {
   it("draws today's planned trips by quarter hour, labelled planned, with its peak", async () => {

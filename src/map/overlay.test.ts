@@ -51,10 +51,15 @@ vi.mock('@deck.gl/maplibre', () => ({
   },
 }))
 
-const recording = join(process.cwd(), 'recordings', 'weekday')
+const recording = join(process.cwd(), 'recordings', 'timetable-source')
 const read = (path: string): string => readFileSync(join(recording, path), 'utf8')
 const minute6 = JSON.parse(read('snapshots/0006.json')) as Snapshot
-const aircraft = JSON.parse(read('answers/aircraft/0006.json')) as AircraftSnapshot
+const aircraft = JSON.parse(
+  readFileSync(
+    join(process.cwd(), 'recordings', 'weekday', 'answers', 'aircraft', '0006.json'),
+    'utf8',
+  ),
+) as AircraftSnapshot
 /** The aircraft's server reads the moment it fetched them, as its answer's date header says. */
 const atFetch = (snapshot: AircraftSnapshot) => ({
   snapshot,
@@ -421,7 +426,7 @@ describe('the overlay on a turned map', () => {
 })
 
 describe('the spotlight on the map', () => {
-  /** The weekday's minute drawn over a flat map at Nørreport, the dots standing still. */
+  /** The timetable source's minute drawn over a flat map at Nørreport, the dots standing still. */
   async function drawnStill() {
     motionPause.set(true)
     const camera = stubProjection({ centre: [12.57, 55.68], zoom: 14 })

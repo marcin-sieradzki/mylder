@@ -24,6 +24,8 @@ const saved = (recording: string, name: string): Snapshot =>
 // disruption list and København Syd St.'s departure and arrival boards; and a month spent.
 const weekday = saved('weekday', '0006.json')
 const spent = saved('spent', '0003.json')
+// 07:25 on the timetable source, as production serves it.
+const onTimetable = saved('timetable-source', '0006.json')
 const aircraft = JSON.parse(
   readFileSync(
     join(process.cwd(), 'recordings', 'weekday', 'answers', 'aircraft', '0001.json'),
@@ -182,7 +184,7 @@ describe('the About dialog', () => {
 
   it('credits adsb.lol for the aircraft beside the map, in English and Danish', () => {
     liveAircraft.update({ snapshot: { ...aircraft, provider: 'adsb.lol' } })
-    show('en', weekday)
+    show('en', onTimetable)
     const dialog = openDialog('About Mylder')
     expect(dialog).toHaveTextContent(
       'Building heights come from OpenStreetMap and are approximate.Aircraft: © adsb.lol contributors under the ODbL.',
@@ -193,13 +195,13 @@ describe('the About dialog', () => {
     )
     act(() => aboutDialog.close())
     cleanup()
-    show('da', weekday)
+    show('da', onTimetable)
     expect(openDialog('Om Mylder')).toHaveTextContent('Fly: © adsb.lol-bidragydere under ODbL.')
   })
 
   it('says recorded planes are recorded adsb.lol data, open in the repository, in both languages', () => {
     liveAircraft.update({ snapshot: aircraft })
-    show('en', weekday)
+    show('en', onTimetable)
     const dialog = openDialog('About Mylder')
     expect(dialog).toHaveTextContent(
       "Aircraft: © adsb.lol contributors under the ODbL.The planes are recorded adsb.lol data, open under the same licence in Mylder's repository.",
@@ -210,7 +212,7 @@ describe('the About dialog', () => {
     )
     act(() => aboutDialog.close())
     cleanup()
-    show('da', weekday)
+    show('da', onTimetable)
     expect(openDialog('Om Mylder')).toHaveTextContent(
       'Fly: © adsb.lol-bidragydere under ODbL.Flyene er optagne data fra adsb.lol, åbne under samme licens i Mylders repository.',
     )
@@ -218,13 +220,13 @@ describe('the About dialog', () => {
 
   it('says nothing of a recording when the planes are live', () => {
     liveAircraft.update({ snapshot: { ...aircraft, provider: 'adsb.lol' } })
-    show('en', weekday)
+    show('en', onTimetable)
     expect(openDialog('About Mylder')).not.toHaveTextContent('recorded')
   })
 
   it('credits adsb.fi with a link to its home page when it answered, in English and Danish', () => {
     liveAircraft.update({ snapshot: { ...aircraft, provider: 'adsb.fi' } })
-    show('en', weekday)
+    show('en', onTimetable)
     const dialog = openDialog('About Mylder')
     expect(dialog).toHaveTextContent('approximate.Aircraft: © adsb.fi.')
     expect(dialog).not.toHaveTextContent('adsb.lol')
@@ -234,12 +236,12 @@ describe('the About dialog', () => {
     )
     act(() => aboutDialog.close())
     cleanup()
-    show('da', weekday)
+    show('da', onTimetable)
     expect(openDialog('Om Mylder')).toHaveTextContent('omtrentlige.Fly: © adsb.fi.')
   })
 
   it('names no aircraft credit while the page has none', () => {
-    show('en', weekday)
+    show('en', onTimetable)
     expect(openDialog('About Mylder')).not.toHaveTextContent('Aircraft')
   })
 
@@ -254,7 +256,7 @@ describe('the About dialog', () => {
         aircraft: [],
       },
     })
-    show('en', weekday)
+    show('en', onTimetable)
     expect(openDialog('About Mylder')).not.toHaveTextContent('Aircraft')
   })
 
@@ -281,7 +283,6 @@ describe('the About dialog', () => {
 
   describe('on the timetable source', () => {
     // Its last saved minute, 07:25, on the timetable prepared on 2 June, with no call made.
-    const onTimetable = saved('timetable-source', '0006.json')
 
     it('names the timetable as the source, says the positions are its plan, and credits it', () => {
       show('en', onTimetable)
@@ -352,7 +353,6 @@ describe('the About dialog', () => {
 
   it('says on the timetable source that disruption messages aren’t connected yet', () => {
     // Its last saved minute: no call made, so no disruption list either.
-    const onTimetable = saved('timetable-source', '0006.json')
     show('en', onTimetable)
     expect(fact(openDialog('About Mylder'), 'Disruptions')).toBe('Not connected yet')
     act(() => aboutDialog.close())
@@ -363,7 +363,6 @@ describe('the About dialog', () => {
 
   it('says on the timetable source that Rejseplanen’s realtime isn’t connected yet, not Unknown', () => {
     // Its last saved minute: Rejseplanen was never asked, so there is no realtime time to give.
-    const onTimetable = saved('timetable-source', '0006.json')
     show('en', onTimetable)
     let dialog = openDialog('About Mylder')
     expect(fact(dialog, "Rejseplanen's realtime")).toBe('Not connected yet')
@@ -398,7 +397,7 @@ describe('the About dialog', () => {
 
   it('opens from the corner credit’s Rejseplanen link, and Esc closes it and returns focus', async () => {
     const user = userEvent.setup()
-    show('en', weekday)
+    show('en', onTimetable)
     const link = screen.getByRole('link', { name: 'Rejseplanen' })
     await user.click(link)
     expect(screen.getByRole('dialog', { name: 'About Mylder' })).toBeInTheDocument()

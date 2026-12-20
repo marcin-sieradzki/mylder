@@ -133,25 +133,44 @@ export const RECORDINGS: readonly RecordingPlan[] = [
  * `MYLDER_TIMETABLE_FROM=<name>` runs the timetable source on. The source makes no call, so the
  * folder holds no answers and is no recording for `MYLDER_SOURCE=recording:<name>`.
  */
-export type TimetablePlan = Pick<RecordingPlan, 'name' | 'start' | 'minutes' | 'answers'>
+export type TimetablePlan = Pick<
+  RecordingPlan,
+  'name' | 'start' | 'minutes' | 'answers' | 'fixture'
+>
 
 export const ON_TIMETABLE: TimetablePlan = {
   name: 'timetable-source',
   start: RECORDING_START,
-  // To 07:25, when the 991 stands Waiting at Orientkaj St.
-  minutes: 6,
-  // Nørreport, with buses and S-tog; Orientkaj St., where the 991 leaves at 07:30; Bella Center
-  // St., where the Metro runs to an interval. An S-tog, a bus and a Metro trip underway.
+  // To 07:29, the 991 standing Waiting at Orientkaj St. from 07:25.
+  minutes: 10,
+  // Nørreport, with buses and S-tog; Orientkaj St., where the 991 leaves at 07:30; Hillerød St.,
+  // with none in the next 30 minutes; Bella Center St., where the Metro runs to an interval;
+  // Refshaleøen, where a bus stands at the stop. An S-tog, a bus and a Metro trip underway, and
+  // the 991 that stands Waiting at Orientkaj St.
   answers: {
     minute: 1,
-    stops: ['27532', '54307', '8603313'],
-    arrivals: ['27532', '8603313'],
+    stops: ['27532', '54307', '8600683', '8603313', '48645'],
+    arrivals: ['27532', '8603313', '8600683', '48645'],
     trips: [
       's-tog.A.0bc307e3eb.20260616.0707',
       'bus.5C.32331e0e20.20260616.0707',
       'metro.M1.7f21f99145.20260616.0707',
+      'bus.991.7ce514fd98.20260616.0730',
     ],
   },
+}
+
+/**
+ * The timetable source on the hand-made crowded timetable (scripts/timetable/fixtures/gtfs-crowded):
+ * six trains standing at København H at once from 07:20 to 07:24, more than the stop panel lists
+ * before "Show all", with the stop's answer of 07:22 saved for screen tests.
+ */
+export const CROWDED_TIMETABLE: TimetablePlan = {
+  name: 'timetable-crowded',
+  fixture: 'gtfs-crowded',
+  start: RECORDING_START,
+  minutes: 5,
+  answers: { minute: 2, stops: ['8600626'] },
 }
 
 /** 07:20 in Copenhagen on Tuesday 2026-08-25, the day before the fixture's window ends. */
@@ -168,7 +187,11 @@ export const ENDING_TIMETABLE: TimetablePlan = {
 }
 
 /** The timetable source's plans, each saved by `npm run recordings`. */
-export const TIMETABLE_PLANS: readonly TimetablePlan[] = [ON_TIMETABLE, ENDING_TIMETABLE]
+export const TIMETABLE_PLANS: readonly TimetablePlan[] = [
+  ON_TIMETABLE,
+  CROWDED_TIMETABLE,
+  ENDING_TIMETABLE,
+]
 
 /** 09:21 in Copenhagen on Saturday 2026-10-31, in the SIRI-ET recording's hour. */
 const SIRI_ET_MOMENT = Date.UTC(2026, 9, 31, 8, 21)

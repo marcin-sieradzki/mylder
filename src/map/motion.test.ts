@@ -5,9 +5,9 @@ import { readNetwork } from '../timetable/network.ts'
 import type { Snapshot, SnapshotTrip } from '../tracker/index.ts'
 import { CATCH_UP_RATE, motionOf, placeAt, targetAt, type Motion } from './motion.ts'
 
-// The weekday recording's sixth and seventh minutes, a minute apart, on its own timetable: the
+// The timetable source's sixth and seventh minutes, a minute apart, on its own timetable: the
 // fixture timetable's real patterns and paths.
-const recording = join(process.cwd(), 'recordings', 'weekday')
+const recording = join(process.cwd(), 'recordings', 'timetable-source')
 const read = (path: string): unknown => JSON.parse(readFileSync(join(recording, path), 'utf8'))
 const manifest = read('timetable/manifest.json') as { files: Record<string, string> }
 const network = readNetwork({
@@ -21,7 +21,8 @@ const minute7 = read('snapshots/0007.json') as Snapshot
 const FETCHED = minute6.fetched
 const s = (seconds: number) => FETCHED + seconds * 1000
 
-const A_LIVE = 's-tog.A.0bc307e3eb.20260616.0707'
+const A = 's-tog.A.0bc307e3eb.20260616.0707'
+const A_LATER = 's-tog.A.0bc307e3eb.20260616.0717'
 const WAITING = 'bus.991.7ce514fd98.20260616.0730'
 const M1_LAST_LEG = 'metro.M1.7f21f99145.20260616.0703'
 
@@ -46,17 +47,17 @@ const progressAt = (moving: Motion, time: number) => Math.round(placeAt(moving, 
 
 describe('where a dot is drawn between polls', () => {
   it('moves at constant speed from its progress at fetch to each next call at its time', () => {
-    // A at 12,550 m at fetch, at its next call (14,350 m) 60 s later, then 15,040 m at 180 s.
-    const a = motion(A_LIVE)
-    expect(progressAt(a, s(0))).toBe(12550)
-    expect(progressAt(a, s(30))).toBe(13450)
-    expect(progressAt(a, s(60))).toBe(14350)
-    expect(progressAt(a, s(120))).toBe(14695)
+    // A at 15,040 m at fetch, at its next call (15,766 m) 120 s later, then 17,774 m at 240 s.
+    const a = motion(A)
+    expect(progressAt(a, s(0))).toBe(15040)
+    expect(progressAt(a, s(60))).toBe(15403)
+    expect(progressAt(a, s(120))).toBe(15766)
+    expect(progressAt(a, s(180))).toBe(16770)
   })
 
   it('places a page opened mid-minute where the trip is now, not where it was at fetch', () => {
-    // Opened 34 s after the snapshot was fetched: 34/60 of the way to the next call.
-    expect(progressAt(motion(A_LIVE), s(34))).toBe(13570)
+    // Opened 34 s after the snapshot was fetched: 34/120 of the way to the next call.
+    expect(progressAt(motion(A), s(34))).toBe(15246)
   })
 
   it('holds a Waiting trip at its first stop until it leaves', () => {
@@ -70,8 +71,9 @@ describe('where a dot is drawn between polls', () => {
   })
 
   it('carries the last speed on past the last next call until the next snapshot', () => {
-    // A runs 726 m in the 120 s before its third next call (15,766 m at 300 s); 60 s more is 363 m.
-    expect(progressAt(motion(A_LIVE), s(360))).toBe(16129)
+    // The later A runs 1,694 m in the 120 s before its third next call (12,550 m at 360 s); 60 s
+    // more is 847 m.
+    expect(progressAt(motion(A_LATER), s(420))).toBe(13397)
   })
 
   it("never runs past the pattern's end", () => {
@@ -85,10 +87,10 @@ describe('where a dot is drawn between polls', () => {
 describe('a trip standing at a stop', () => {
   // A on its own path, given a call it stands at by hand: it arrives at its stop 5 (at 60 s) and
   // leaves it at 120 s, then reaches its stop 6 at 240 s.
-  const path = network.pathOf(tripOf(minute6, A_LIVE).pattern)
+  const path = network.pathOf(tripOf(minute6, A).pattern)
   const at = (index: number) => path.stops[index]
   const standing = (progress: number, arrival: number, departure: number) =>
-    motion(A_LIVE, minute6, undefined, {
+    motion(A, minute6, undefined, {
       progress,
       next: [
         { index: 5, stop: 'A5', arrival: s(arrival), time: s(departure) },
@@ -118,7 +120,7 @@ describe('a trip standing at a stop', () => {
 })
 
 describe('the timetable alone, from one snapshot to the next', () => {
-  // The timetable source's six saved minutes: no realtime, so each snapshot only carries on what
+  // The timetable source's ten saved minutes: no realtime, so each snapshot only carries on what
   // the one before said, and no dot should move when it lands.
   const folder = join(process.cwd(), 'recordings', 'timetable-source')
   const readIn = (path: string): unknown => JSON.parse(readFileSync(join(folder, path), 'utf8'))
@@ -161,16 +163,17 @@ describe('the timetable alone, from one snapshot to the next', () => {
 
 describe('where a dot goes when a new snapshot lands', () => {
   // The seventh minute was fetched at 60 s and lands at 65 s. On the sixth minute's timeline A
-  // is drawn at 14,379 m then; the seventh agrees, unless a report moves it.
+  // is drawn at 15,433 m then; the seventh agrees, unless an update moves it.
   const LANDED = s(65)
-  const drawn = { progress: placeAt(motion(A_LIVE), LANDED).progress, at: LANDED }
-  /** A's motion from the seventh minute, with its progress at fetch moved by a report. */
-  const reported = (progress: number) => motion(A_LIVE, minute7, drawn, { progress })
+  const drawn = { progress: placeAt(motion(A), LANDED).progress, at: LANDED }
+  /** A's motion from the seventh minute, with its progress at fetch moved by an update. */
+  const moved = (progress: number, change: Partial<SnapshotTrip> = {}) =>
+    motion(A, minute7, drawn, { progress, ...change })
 
   it('carries on unchanged when the new timeline agrees with the old', () => {
-    const same = motion(A_LIVE, minute7, drawn)
-    expect(progressAt(same, LANDED)).toBe(14379)
-    expect(progressAt(same, s(100))).toBe(14580)
+    const same = motion(A, minute7, drawn)
+    expect(progressAt(same, LANDED)).toBe(15433)
+    expect(progressAt(same, s(100))).toBe(15645)
   })
 
   /** Where the dot is drawn every 100 ms for 2 minutes after it lands, as frames would draw it. */
@@ -187,72 +190,75 @@ describe('where a dot goes when a new snapshot lands', () => {
     )
 
   it('speeds up to catch a timeline ahead of it, from where it stands, never jumping', () => {
-    // Reported 300 m further on, at 14,650 m at 60 s, then 3.25 m/s: on that pace the new
-    // timeline passed 14,379 m 88 s before the snapshot landed, so the dot runs twice as fast
-    // for 88 s and is on it from then on.
-    const ahead = reported(14650)
+    // Moved 150 m further on, to 15,553 m at 60 s, then 3.55 m/s to its next call: on that pace
+    // the new timeline passed 15,433 m 39 s before the snapshot landed, so the dot runs twice as
+    // fast for 39 s and is on it from then on.
+    const ahead = moved(15553)
     const drawnAt = frames(ahead)
-    expect(Math.round(drawnAt[0])).toBe(14379)
+    expect(Math.round(drawnAt[0])).toBe(15433)
     const limit = CATCH_UP_RATE * fastest(ahead) + 0.01
     drawnAt.slice(1).forEach((progress, i) => {
       expect(progress).toBeGreaterThanOrEqual(drawnAt[i])
       expect(progress - drawnAt[i]).toBeLessThanOrEqual(limit)
     })
     expect(placeAt(ahead, LANDED + 30_000).progress).toBeLessThan(targetAt(ahead, LANDED + 30_000))
-    expect(placeAt(ahead, LANDED + 89_000).progress).toBeCloseTo(
-      targetAt(ahead, LANDED + 89_000),
+    expect(placeAt(ahead, LANDED + 40_000).progress).toBeCloseTo(
+      targetAt(ahead, LANDED + 40_000),
       3,
     )
     expect(placeAt(ahead, LANDED + 1000).opacity).toBe(1)
   })
 
   it('slows down to let a timeline behind it catch up, never running back', () => {
-    // Reported 300 m short, at 14,050 m at 60 s, then 8.25 m/s: the new timeline reaches the
-    // drawn dot 40 s after the snapshot was fetched, so the dot runs at half pace for 70 s.
-    const behind = reported(14050)
+    // Moved 300 m short, to 15,103 m at 60 s, then 11.05 m/s: the new timeline reaches the
+    // drawn dot 30 s after the snapshot was fetched, so the dot runs at half pace for 50 s.
+    const behind = moved(15103)
     const drawnAt = frames(behind)
-    expect(Math.round(drawnAt[0])).toBe(14379)
+    expect(Math.round(drawnAt[0])).toBe(15433)
     drawnAt.slice(1).forEach((progress, i) => expect(progress).toBeGreaterThanOrEqual(drawnAt[i]))
-    expect(placeAt(behind, LANDED + 10_000).progress).toBeGreaterThan(14379)
+    expect(placeAt(behind, LANDED + 10_000).progress).toBeGreaterThan(15433)
     expect(placeAt(behind, LANDED + 10_000).progress).toBeGreaterThan(
       targetAt(behind, LANDED + 10_000),
     )
-    expect(placeAt(behind, LANDED + 71_000).progress).toBeCloseTo(
-      targetAt(behind, LANDED + 71_000),
+    expect(placeAt(behind, LANDED + 40_000).progress).toBeGreaterThan(
+      targetAt(behind, LANDED + 40_000),
+    )
+    expect(placeAt(behind, LANDED + 51_000).progress).toBeCloseTo(
+      targetAt(behind, LANDED + 51_000),
       3,
     )
   })
 
   it('keeps moving at the new pace when its new timeline is only a little behind', () => {
-    // Reported 100 m short, at 14,250 m at 60 s, then 6.58 m/s: it reaches 14,379 m at 79.6 s,
-    // so the dot runs at half pace for 29 s rather than stopping dead.
-    const jitter = reported(14250)
-    expect(progressAt(jitter, LANDED)).toBe(14379)
-    expect(placeAt(jitter, s(70)).progress).toBeCloseTo(14379 + 0.5 * 6.58 * 5, 0)
+    // Moved 100 m short, to 15,303 m at 60 s, then 7.72 m/s: it reaches 15,433 m at 76.8 s,
+    // so the dot runs at half pace for 24 s rather than stopping dead.
+    const jitter = moved(15303)
+    expect(progressAt(jitter, LANDED)).toBe(15433)
+    expect(placeAt(jitter, s(70)).progress).toBeCloseTo(15433 + 0.5 * 7.72 * 5, 0)
     expect(placeAt(jitter, s(95)).progress).toBeCloseTo(targetAt(jitter, s(95)), 3)
   })
 
   it('holds just past a trip standing still, never running back to it', () => {
-    // The seventh minute has A stand at 14,350 m with no call ahead, 29 m behind the dot.
-    const standing = motion(A_LIVE, minute7, drawn, { progress: 14350, next: [] })
-    expect(progressAt(standing, LANDED)).toBe(14379)
-    expect(progressAt(standing, s(120))).toBe(14379)
+    // The seventh minute has A stand at 15,404 m with no call ahead, 29 m behind the dot.
+    const standing = moved(15404, { next: [] })
+    expect(progressAt(standing, LANDED)).toBe(15433)
+    expect(progressAt(standing, s(120))).toBe(15433)
   })
 
   it('fades and jumps to a timeline more than 2 minutes off, never drawing a point between', () => {
-    // Reported 800 m further on, at 15,150 m at 60 s, then 15,766 m at 300 s: at 2.57 m/s the
-    // new timeline passed the drawn dot 5 minutes earlier.
-    const far = reported(15150)
+    // Moved past its next call, to 17,000 m at 60 s, then 17,774 m at 240 s: at 4.3 m/s the new
+    // timeline passed the drawn dot 6 minutes earlier.
+    const far = moved(17000, { next: tripOf(minute7, A).next.slice(1) })
     const fading = placeAt(far, LANDED + 100)
-    expect(Math.round(fading.progress)).toBe(14379)
+    expect(Math.round(fading.progress)).toBe(15433)
     expect(fading.opacity).toBeLessThan(1)
     for (let after = 0; after <= 1000; after += 50) {
       const progress = progressAt(far, LANDED + after)
-      expect(progress === 14379 || progress >= 15162).toBe(true)
+      expect(progress === 15433 || progress >= 17022).toBe(true)
     }
-    // A second on, it is on the new timeline: 15,150 m plus 6 s at 2.57 m/s, wholly drawn.
+    // A second on, it is on the new timeline: 17,000 m plus 6 s at 4.3 m/s, wholly drawn.
     const landed = placeAt(far, LANDED + 1000)
-    expect(landed.progress).toBeCloseTo(15165.4, 0)
+    expect(landed.progress).toBeCloseTo(17025.8, 0)
     expect(landed.opacity).toBe(1)
   })
 })

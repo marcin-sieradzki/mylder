@@ -19,7 +19,7 @@ import { vehiclePaint, vehiclesOf } from './vehicles.ts'
 // Where a dot on its line's strand is drawn, with the map's camera stood in for: MapLibre draws
 // each strand on the ground, its `line-offset` in px at the camera's zoom, so a dot on the strand
 // is drawn on it however the map is turned or tilted.
-const recording = join(process.cwd(), 'recordings', 'weekday')
+const recording = join(process.cwd(), 'recordings', 'timetable-source')
 const read = (path: string): unknown => JSON.parse(readFileSync(join(recording, path), 'utf8'))
 const manifest = read('timetable/manifest.json') as { files: Record<string, string> }
 const network = readNetwork({
@@ -175,7 +175,12 @@ describe('picking a dot on its strand', () => {
   })
 
   it("opens a plane's card on the plane, and its panel on a tap, on a map tilted and turned", () => {
-    const answer = read('answers/aircraft/0001.json') as AircraftSnapshot
+    const answer = JSON.parse(
+      readFileSync(
+        join(process.cwd(), 'recordings', 'weekday', 'answers', 'aircraft', '0001.json'),
+        'utf8',
+      ),
+    ) as AircraftSnapshot
     const planes = aircraftOf(answer, aircraftLookNow(), aircraftStatesAt(answer, answer.fetched))
     const i = planes.keys.indexOf('458d99')
     const fix: [number, number] = [planes.positions[i * 2], planes.positions[i * 2 + 1]]

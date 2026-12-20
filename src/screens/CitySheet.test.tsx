@@ -13,10 +13,10 @@ import type { Snapshot } from '../tracker/index'
 import { MapScreen } from './MapScreen'
 import { Providers } from './Providers'
 
-/** A saved snapshot of the weekday recording. */
+/** A saved snapshot of the timetable source's run. */
 const saved = (name: string): Snapshot =>
   JSON.parse(
-    readFileSync(join(process.cwd(), 'recordings', 'weekday', 'snapshots', name), 'utf8'),
+    readFileSync(join(process.cwd(), 'recordings', 'timetable-source', 'snapshots', name), 'utf8'),
   ) as Snapshot
 
 /**
@@ -197,18 +197,24 @@ describe("City pulse's first figure", () => {
   it('leaves out a trip once it is No signal by the clock, with no poll', () => {
     vi.useFakeTimers({ shouldAdvanceTime: false })
     try {
-      const snapshot = saved('0006.json')
+      // The SIRI-ET recording's minute of 09:21:00, whose feed falls quiet 293.6 s after it.
+      const snapshot = JSON.parse(
+        readFileSync(
+          join(process.cwd(), 'recordings', 'siri-et', 'snapshots', '0001.json'),
+          'utf8',
+        ),
+      ) as Snapshot
       vi.setSystemTime(snapshot.fetched + 20_000)
       act(() => liveSnapshot.update({ snapshot, clockOffset: 0 }))
       renderScreen('en')
       const figure = () => within(sheet()).getByRole('group', { name: 'On the move' })
-      expect(figure()).toHaveTextContent('17')
-      // Six trips with computed positions fall silent at 5 min of the answer, and the seven
-      // reported ones Live then Ageing a minute later; the whole stays 18.
-      act(() => vi.advanceTimersByTime(230_000))
-      expect(figure()).toHaveTextContent(/^On the move11of 18 in service$/)
-      act(() => vi.advanceTimersByTime(60_000))
-      expect(figure()).toHaveTextContent(/^On the move4of 18 in service$/)
+      expect(figure()).toHaveTextContent(/^On the move530of 593 in service$/)
+      // The trips SIRI-ET's updates placed, 399 of them underway, fall silent with the feed; the
+      // whole stays 593.
+      act(() => vi.advanceTimersByTime(255_000))
+      expect(figure()).toHaveTextContent(/^On the move530of 593 in service$/)
+      act(() => vi.advanceTimersByTime(20_000))
+      expect(figure()).toHaveTextContent(/^On the move131of 593 in service$/)
     } finally {
       vi.useRealTimers()
     }

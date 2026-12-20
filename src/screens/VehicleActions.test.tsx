@@ -15,15 +15,15 @@ import { MapScreen } from './MapScreen'
 import { Providers } from './Providers'
 
 // Follow and Show whole line in vehicle detail, and the highlight chip they raise over the map
-// (docs/screens.md, "Vehicle detail", "The highlight chip"): from the weekday recording's second
+// (docs/screens.md, "Vehicle detail", "The highlight chip"): from the timetable source's second
 // minute, its timetable and the trip route's answers saved then. jsdom has no WebGL, so the map
 // itself never starts: these read what the screen says and what it hands the map.
-const recording = join(process.cwd(), 'recordings', 'weekday')
+const recording = join(process.cwd(), 'recordings', 'timetable-source')
 const read = (path: string): unknown => JSON.parse(readFileSync(join(recording, path), 'utf8'))
 const minute2 = read('snapshots/0002.json') as Snapshot
 const saved = (key: string) => read(`answers/trips/${key}.json`) as TripDetail
 
-/** Bus 5C to Husum Torv, on a computed position. */
+/** Bus 5C to Husum Torv, on its timetable. */
 const BUS = 'bus.5C.32331e0e20.20260616.0707'
 /** M1 to Vestamager, on its interval. */
 const M1 = 'metro.M1.7f21f99145.20260616.0707'

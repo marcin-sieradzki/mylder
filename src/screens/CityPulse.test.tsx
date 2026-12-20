@@ -17,7 +17,12 @@ const saved = (name: string, recording = 'weekday'): Snapshot =>
     readFileSync(join(process.cwd(), 'recordings', recording, 'snapshots', name), 'utf8'),
   ) as Snapshot
 
-// The sixth minute, a REPORT_ONLY answer at 07:25:00 in Copenhagen. Of the 13 trips underway
+// The SIRI-ET recording's minute of 09:21:00, on the timetable source: 593 trips, 402 Estimated
+// from an update (401 with a delay, averaging 1.04 min) and 191 Timetable only. Its feed's last
+// message came 6.4 s before the fetch, so it falls quiet 293.6 s after it.
+const withDelays = saved('0001.json', 'siri-et')
+
+// Rejseplanen's positions, on the weekday recording: the sixth minute, a REPORT_ONLY answer at 07:25:00 in Copenhagen. Of the 13 trips underway
 // outside the Metro, 7 reported: 1 of 6 buses, 5 of 6 S-trains and the 1 regional train. The 4
 // Metro trains are Timetable only, and a seventh bus waits at its first stop. 13 trips carry a
 // delay, under the 20 an average needs.
@@ -104,8 +109,18 @@ describe('Reported this minute', () => {
 })
 
 describe('the third figure', () => {
+  /** A smaller city than the recording's: the minute's first 13 trips with a delay, and the rest. */
+  const smaller = (snapshot: Snapshot): Snapshot => {
+    const delayed = snapshot.trips.filter((trip) => trip.delay !== undefined)
+    const kept = new Set(delayed.slice(0, 13).map((trip) => trip.key))
+    return {
+      ...snapshot,
+      trips: snapshot.trips.filter((trip) => trip.delay === undefined || kept.has(trip.key)),
+    }
+  }
+
   it('is Average delay, "—", while under 20 vehicles carry a delay', () => {
-    renderPulse('en', saved(MINUTE_6))
+    renderPulse('en', smaller(withDelays))
     expect(screen.queryByRole('group', { name: 'Reporting live' })).not.toBeInTheDocument()
     expect(figure('Average delay')).toHaveTextContent(
       /^Average delay—Unknown\s*Too few vehicles with a known delay$/,
@@ -113,48 +128,35 @@ describe('the third figure', () => {
   })
 
   it('says it in Danish', () => {
-    renderPulse('da', saved(MINUTE_6))
+    renderPulse('da', smaller(withDelays))
     expect(figure('Gennemsnitlig forsinkelse')).toHaveTextContent(
       'For få køretøjer med kendt forsinkelse',
     )
   })
 
   it('stays Average delay when a filter leaves no vehicle with a delay', () => {
+    // The Metro and the light rail are all that is left, and SIRI-ET's delays never reach them.
     window.history.replaceState(null, '', '/en?hide=bus,s-tog,train')
-    renderPulse('en', saved(MINUTE_6))
+    renderPulse('en', withDelays)
     expect(figure('Average delay')).toHaveTextContent('Too few vehicles with a known delay')
   })
 
   it('is the average delay once 20 or more vehicles carry one, the Metro left out', () => {
-    // A bigger city than the fixture's: the sixth minute's 13 trips with a delay, three times
-    // over, with keys of their own. Their mean is 101.5 s.
-    const snapshot = saved(MINUTE_6)
-    const delayed = snapshot.trips.filter((trip) => trip.delay !== undefined)
-    const city = {
-      ...snapshot,
-      trips: [
-        ...snapshot.trips,
-        ...[1, 2].flatMap((copy) =>
-          delayed.map((trip) => ({ ...trip, key: `${trip.key}+${copy}` })),
-        ),
-      ],
-    }
-    renderPulse('en', city)
+    // The minute's 401 trips with a delay, whose mean is 62.2 s.
+    renderPulse('en', withDelays)
     expect(figure('Average delay')).toHaveTextContent(
-      /^Average delay\+1\.7min, vehicles with a known delay, Metro left out$/,
+      /^Average delay\+1\.0min, vehicles with a known delay, Metro left out$/,
     )
   })
 
   it('writes the delay as Danish does', () => {
-    const snapshot = saved(MINUTE_6)
-    const early = snapshot.trips.map((trip) =>
-      trip.delay === undefined ? trip : { ...trip, delay: -90 },
-    )
-    const city = {
-      ...snapshot,
-      trips: [...early, ...early.map((trip) => ({ ...trip, key: `${trip.key}+1` }))],
+    const early = {
+      ...withDelays,
+      trips: withDelays.trips.map((trip) =>
+        trip.delay === undefined ? trip : { ...trip, delay: -90 },
+      ),
     }
-    renderPulse('da', city)
+    renderPulse('da', early)
     expect(figure('Gennemsnitlig forsinkelse')).toHaveTextContent('−1,5')
   })
 
@@ -248,6 +250,50 @@ describe('Reporting live, by mode', () => {
 
 describe('How sure are we?', () => {
   it("counts the trips on the map in each state, each with Mylder's sentence", () => {
+    renderPulse('en', withDelays)
+    const key = screen.getByRole('list', { name: 'How sure are we?' })
+    const items = within(key).getAllByRole('listitem')
+    expect(items.map((item) => item.textContent)).toEqual([
+      'Live 0 Reported by the vehicle in the latest answers.',
+      'Ageing 0 Last reported a few minutes ago; moving on along its path since.',
+      'Estimated 402 Worked out from passed stops and the timetable, or computed by Rejseplanen; not GPS.',
+      'Timetable only 191 No live positions yet; placed from the timetable.',
+      'No signal 0 Had realtime, missing for 5 min; moving on the timetable and its last delay.',
+    ])
+  })
+
+  it('ages its counts with the dots, with no poll', () => {
+    renderPulse('en', withDelays)
+    const key = () => screen.getByRole('list', { name: 'How sure are we?' })
+    const count = (state: string) =>
+      within(key())
+        .getAllByRole('listitem')
+        .find((item) => item.textContent?.startsWith(state))
+        ?.textContent?.match(/^\D+ (\d+) /)?.[1]
+    expect(count('Estimated')).toBe('402')
+    // The feed falls quiet 293.6 s after the fetch: every trip its updates placed turns No signal.
+    act(() => vi.advanceTimersByTime(270_000))
+    expect(count('Estimated')).toBe('402')
+    act(() => vi.advanceTimersByTime(5_000))
+    expect(count('Estimated')).toBe('0')
+    expect(count('No signal')).toBe('402')
+    expect(count('Timetable only')).toBe('191')
+  })
+
+  it('says it in Danish', () => {
+    renderPulse('da', withDelays)
+    const key = screen.getByRole('list', { name: 'Hvor sikre er vi?' })
+    // A trip placed from the timetable is "placeret efter køreplanen", as everywhere in Danish.
+    expect(key).toHaveTextContent('Ingen livepositioner endnu; placeret efter køreplanen.')
+    expect(key).toHaveTextContent(
+      'Regnet ud fra passerede stop og køreplanen, eller beregnet af Rejseplanen; ikke GPS.',
+    )
+    expect(key).not.toHaveTextContent('placeret ud fra')
+  })
+})
+
+describe('How sure are we?, with reported positions', () => {
+  it("counts the trips on the map in each state, each with Mylder's sentence", () => {
     renderPulse('en', saved(MINUTE_6))
     const key = screen.getByRole('list', { name: 'How sure are we?' })
     const items = within(key).getAllByRole('listitem')
@@ -281,12 +327,7 @@ describe('How sure are we?', () => {
     renderPulse('da', saved(MINUTE_6))
     const key = screen.getByRole('list', { name: 'Hvor sikre er vi?' })
     expect(key).toHaveTextContent('Meldt af køretøjet i de seneste svar.')
-    // A trip placed from the timetable is "placeret efter køreplanen", as everywhere in Danish.
     expect(key).toHaveTextContent('Ingen realtid for denne tur i dag; placeret efter køreplanen.')
-    expect(key).toHaveTextContent(
-      'Regnet ud fra passerede stop og køreplanen, eller beregnet af Rejseplanen; ikke GPS.',
-    )
-    expect(key).not.toHaveTextContent('placeret ud fra')
   })
 })
 

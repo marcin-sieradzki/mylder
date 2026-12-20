@@ -7,8 +7,9 @@ import type { Snapshot } from '../tracker/index.ts'
 import { readPaint } from './paint.ts'
 import { vehiclePaint, vehiclesOf } from './vehicles.ts'
 
-// The weekday recording's sixth minute, on its own timetable: 18 trips, one of them waiting.
-const recording = join(process.cwd(), 'recordings', 'weekday')
+// The timetable source's sixth minute, on its own timetable: 18 trips, every one Timetable only,
+// one of them waiting.
+const recording = join(process.cwd(), 'recordings', 'timetable-source')
 const read = (path: string): unknown => JSON.parse(readFileSync(join(recording, path), 'utf8'))
 const snapshot = read('snapshots/0006.json') as Snapshot
 const files = (patterns = read(`timetable/${manifest().files.patterns}`)) => ({
@@ -43,9 +44,9 @@ const lineOf = (vehicles: ReturnType<typeof draw>, key: string) => {
   return [...vehicles.line.subarray(i * 4, i * 4 + 4)]
 }
 
-const A_LIVE = 's-tog.A.0bc307e3eb.20260616.0707'
-const RE_LIVE = 'train.RE.7c3e865b99.20260616.0717'
-const BUS_LIVE = 'bus.5C.a74214d87d.20260616.0714'
+const A_TRAIN = 's-tog.A.0bc307e3eb.20260616.0707'
+const RE_TRAIN = 'train.RE.7c3e865b99.20260616.0717'
+const BUS = 'bus.5C.a74214d87d.20260616.0714'
 const WAITING = 'bus.991.7ce514fd98.20260616.0730'
 const M1_TIMETABLE = 'metro.M1.7f21f99145.20260616.0703'
 
@@ -58,20 +59,20 @@ describe('the vehicles on the map', () => {
     const vehicles = draw()
     expect(vehicles.length).toBe(18)
     expect(vehicles.keys).toEqual(snapshot.trips.map((trip) => trip.key))
-    const i = indexOf(vehicles, A_LIVE)
-    expect([...vehicles.positions.subarray(i * 2, i * 2 + 2)]).toEqual([12.5, 55.63996])
+    const i = indexOf(vehicles, A_TRAIN)
+    expect([...vehicles.positions.subarray(i * 2, i * 2 + 2)]).toEqual([12.52737, 55.65153])
   })
 
   it('leaves a cancelled trip off the map', () => {
     const cancelled: Snapshot = {
       ...snapshot,
       trips: snapshot.trips.map((trip) =>
-        trip.key === A_LIVE ? { ...trip, cancelled: true as const } : trip,
+        trip.key === A_TRAIN ? { ...trip, cancelled: true as const } : trip,
       ),
     }
     const vehicles = draw(cancelled)
     expect(vehicles.length).toBe(17)
-    expect(vehicles.keys).not.toContain(A_LIVE)
+    expect(vehicles.keys).not.toContain(A_TRAIN)
     expect(vehicles.positions).toHaveLength(17 * 2)
   })
 
@@ -87,10 +88,10 @@ describe('the vehicles on the map', () => {
 
   it("fills each dot in its line's colour, or its mode's, in its state's glyph", () => {
     const vehicles = draw()
-    // A Live A train is solid in line A's colour; a Live RE in the regional mode's.
-    expect(fillOf(vehicles, A_LIVE)).toEqual([0x00, 0xa1, 0xde, 255])
-    expect(fillOf(vehicles, RE_LIVE)).toEqual([0x23, 0x2c, 0x31, 255])
-    expect(fillOf(vehicles, BUS_LIVE)).toEqual([0xd9, 0x9a, 0x00, 255])
+    // A Timetable only A train is a ring in line A's colour; an RE in the regional mode's.
+    expect(lineOf(vehicles, A_TRAIN)).toEqual([0x00, 0xa1, 0xde, 255])
+    expect(lineOf(vehicles, RE_TRAIN)).toEqual([0x23, 0x2c, 0x31, 255])
+    expect(lineOf(vehicles, BUS)).toEqual([0xd9, 0x9a, 0x00, 255])
     // A Timetable only M1 train is a dashed ring in M1's green, with nothing inside.
     const m1 = indexOf(vehicles, M1_TIMETABLE)
     expect(lineOf(vehicles, M1_TIMETABLE)).toEqual([0x0b, 0x8a, 0x44, 255])
@@ -106,26 +107,29 @@ describe('the vehicles on the map', () => {
       lines: { name: string; colour: string }[]
     }
     patterns.lines.find((line) => line.name === 'A')!.colour = 'perron-color-transit-line-z'
-    expect(fillOf(draw(snapshot, readNetwork(files(patterns))), A_LIVE)).toEqual([
+    expect(lineOf(draw(snapshot, readNetwork(files(patterns))), A_TRAIN)).toEqual([
       0x23, 0x2c, 0x31, 255,
     ])
     // So does every line before the snapshot's timetable has loaded.
-    expect(fillOf(draw(snapshot, null), A_LIVE)).toEqual([0x23, 0x2c, 0x31, 255])
-    expect(fillOf(draw(snapshot, null), BUS_LIVE)).toEqual([0xd9, 0x9a, 0x00, 255])
+    expect(lineOf(draw(snapshot, null), A_TRAIN)).toEqual([0x23, 0x2c, 0x31, 255])
+    expect(lineOf(draw(snapshot, null), BUS)).toEqual([0xd9, 0x9a, 0x00, 255])
   })
 
   it('draws each vehicle in the data state it has by the clock, where one is given', () => {
-    // Four minutes on, A's report has aged: it is drawn Ageing, its fill no longer solid.
-    const states = new Map([[A_LIVE, 'ageing' as const]])
+    // Its updates gone quiet, A is drawn No signal: a solid grey dot, no longer a ring in line A's
+    // colour; the RE, given no state, keeps the snapshot's.
+    const states = new Map([[A_TRAIN, 'no-signal' as const]])
     const vehicles = vehiclesOf(snapshot, network, readPaint(root, vehiclePaint(network)), states)
-    expect(fillOf(vehicles, A_LIVE)[3]).toBeLessThan(255)
-    expect(fillOf(vehicles, RE_LIVE)).toEqual([0x23, 0x2c, 0x31, 255])
+    expect(fillOf(vehicles, A_TRAIN)[3]).toBe(255)
+    expect(lineOf(vehicles, A_TRAIN)).not.toEqual([0x00, 0xa1, 0xde, 255])
+    expect(fillOf(vehicles, RE_TRAIN)[3]).toBe(0)
+    expect(lineOf(vehicles, RE_TRAIN)).toEqual([0x23, 0x2c, 0x31, 255])
   })
 
   it('repaints in the dark theme', () => {
     root.dataset.theme = 'dark'
     const vehicles = draw()
-    expect(fillOf(vehicles, RE_LIVE)).toEqual([0xee, 0xf1, 0xf0, 255])
+    expect(lineOf(vehicles, RE_TRAIN)).toEqual([0xee, 0xf1, 0xf0, 255])
     expect(vehicles.haloColour).toEqual([0x15, 0x1b, 0x1e, 255])
   })
 })

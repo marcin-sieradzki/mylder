@@ -16,7 +16,10 @@ import { vehiclePaint, vehiclesOf } from './vehicles.ts'
 // deck.gl picks on the GPU, which jsdom lacks: these tests hand the picking what deck.gl finds
 // under a pointer, as it reports it, and check what the reader would then see picked.
 const snapshot = JSON.parse(
-  readFileSync(join(process.cwd(), 'recordings', 'weekday', 'snapshots', '0006.json'), 'utf8'),
+  readFileSync(
+    join(process.cwd(), 'recordings', 'timetable-source', 'snapshots', '0006.json'),
+    'utf8',
+  ),
 ) as Snapshot
 const vehicles = vehiclesOf(
   snapshot,

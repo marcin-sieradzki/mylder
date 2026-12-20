@@ -1,0 +1,572 @@
+{
+  "fetched": 1781587560000,
+  "nextDue": 1781587620000,
+  "pollInterval": 60,
+  "serviceDay": "2026-06-16",
+  "timetableVersion": "2026-06-02-4f2b8119",
+  "positionMode": "none",
+  "api": {
+    "status": "ok",
+    "since": 1781587200000
+  },
+  "budget": {
+    "level": "normal",
+    "calls": 0
+  },
+  "store": "ok",
+  "lastSeen": {},
+  "disruptions": null,
+  "source": {
+    "kind": "timetable"
+  },
+  "updates": {
+    "kind": "off",
+    "fresh": false,
+    "withUpdate": {},
+    "unmatched": {}
+  },
+  "status": {
+    "calls": [],
+    "unmatched": 0,
+    "modes": {
+      "bus": 7,
+      "metro": 2,
+      "s-tog": 6,
+      "train": 1
+    },
+    "states": {
+      "timetable-only": 16
+    },
+    "cpuMs": 0,
+    "timetable": {
+      "prepared": "2026-06-02",
+      "last": "2026-08-26",
+      "daysLeft": 72,
+      "daysOld": 14
+    }
+  },
+  "trips": [
+    {
+      "key": "bus.5C.32331e0e20.20260616.0707",
+      "line": "5C",
+      "mode": "bus",
+      "pattern": 0,
+      "headsign": "Husum Torv",
+      "state": "timetable-only",
+      "source": "timetable",
+      "hadRealtime": false,
+      "position": [
+        55.670578391055486,
+        12.569046992379898
+      ],
+      "progress": 4598,
+      "next": [
+        {
+          "index": 12,
+          "stop": "10844",
+          "time": 1781587680000
+        },
+        {
+          "index": 13,
+          "stop": "47029",
+          "time": 1781587860000
+        },
+        {
+          "index": 14,
+          "stop": "52836",
+          "time": 1781587980000
+        }
+      ]
+    },
+    {
+      "key": "bus.5C.32331e0e20.20260616.0716",
+      "line": "5C",
+      "mode": "bus",
+      "pattern": 0,
+      "headsign": "Husum Torv",
+      "state": "timetable-only",
+      "source": "timetable",
+      "hadRealtime": false,
+      "position": [
+        55.6665,
+        12.59535
+      ],
+      "progress": 2598,
+      "next": [
+        {
+          "index": 8,
+          "stop": "806",
+          "time": 1781587680000
+        },
+        {
+          "index": 9,
+          "stop": "807",
+          "time": 1781587800000
+        },
+        {
+          "index": 10,
+          "stop": "30091",
+          "time": 1781587980000
+        }
+      ]
+    },
+    {
+      "key": "bus.5C.a74214d87d.20260616.0714",
+      "line": "5C",
+      "mode": "bus",
+      "pattern": 1,
+      "headsign": "Sundbyvester Plads",
+      "state": "timetable-only",
+      "source": "timetable",
+      "hadRealtime": false,
+      "position": [
+        55.70575,
+        12.52258
+      ],
+      "progress": 3492,
+      "next": [
+        {
+          "index": 9,
+          "stop": "1968",
+          "time": 1781587680000
+        },
+        {
+          "index": 10,
+          "stop": "2151",
+          "time": 1781587860000
+        },
+        {
+          "index": 11,
+          "stop": "1969",
+          "time": 1781587920000
+        }
+      ]
+    },
+    {
+      "key": "bus.5C.b4936c5f43.20260616.0700",
+      "line": "5C",
+      "mode": "bus",
+      "pattern": 2,
+      "headsign": "Sundbyvester Plads",
+      "state": "timetable-only",
+      "source": "timetable",
+      "hadRealtime": false,
+      "position": [
+        55.701385690713174,
+        12.53596420179652
+      ],
+      "progress": 7855,
+      "next": [
+        {
+          "index": 14,
+          "stop": "2151",
+          "time": 1781587620000
+        },
+        {
+          "index": 15,
+          "stop": "1969",
+          "time": 1781587680000
+        },
+        {
+          "index": 16,
+          "stop": "1970",
+          "time": 1781587740000
+        }
+      ]
+    },
+    {
+      "key": "bus.5C.b4936c5f43.20260616.0716",
+      "line": "5C",
+      "mode": "bus",
+      "pattern": 2,
+      "headsign": "Sundbyvester Plads",
+      "state": "timetable-only",
+      "source": "timetable",
+      "hadRealtime": false,
+      "position": [
+        55.71283812848481,
+        12.468779650337481
+      ],
+      "progress": 3195,
+      "next": [
+        {
+          "index": 4,
+          "stop": "2148",
+          "time": 1781587620000
+        },
+        {
+          "index": 5,
+          "stop": "2275",
+          "time": 1781587680000
+        },
+        {
+          "index": 6,
+          "stop": "1966",
+          "time": 1781587740000
+        }
+      ]
+    },
+    {
+      "key": "bus.991.7ce514fd98.20260616.0700",
+      "line": "991",
+      "mode": "bus",
+      "pattern": 3,
+      "headsign": "Teglholmen",
+      "state": "timetable-only",
+      "source": "timetable",
+      "hadRealtime": false,
+      "position": [
+        55.68955684056954,
+        12.602195889369701
+      ],
+      "progress": 3065,
+      "next": [
+        {
+          "index": 2,
+          "stop": "10765",
+          "time": 1781587680000
+        },
+        {
+          "index": 3,
+          "stop": "29944",
+          "time": 1781588040000
+        },
+        {
+          "index": 4,
+          "stop": "10762",
+          "time": 1781588340000
+        }
+      ]
+    },
+    {
+      "key": "bus.991.7ce514fd98.20260616.0730",
+      "line": "991",
+      "mode": "bus",
+      "pattern": 3,
+      "headsign": "Teglholmen",
+      "state": "timetable-only",
+      "source": "timetable",
+      "hadRealtime": false,
+      "position": [
+        55.71171,
+        12.59599
+      ],
+      "progress": 0,
+      "next": [
+        {
+          "index": 0,
+          "stop": "54307",
+          "time": 1781587800000
+        },
+        {
+          "index": 1,
+          "stop": "48645",
+          "arrival": 1781588820000,
+          "time": 1781589180000
+        },
+        {
+          "index": 2,
+          "stop": "10765",
+          "time": 1781589480000
+        }
+      ],
+      "waiting": true
+    },
+    {
+      "key": "metro.M1.7f21f99145.20260616.0707",
+      "line": "M1",
+      "mode": "metro",
+      "pattern": 4,
+      "headsign": "Vestamager St. (Metro)",
+      "state": "timetable-only",
+      "source": "timetable",
+      "hadRealtime": false,
+      "position": [
+        55.63805,
+        12.58291
+      ],
+      "progress": 11615,
+      "next": [
+        {
+          "index": 12,
+          "stop": "8603313",
+          "arrival": 1781587560000,
+          "time": 1781587620000
+        },
+        {
+          "index": 13,
+          "stop": "8603315",
+          "arrival": 1781587680000,
+          "time": 1781587740000
+        },
+        {
+          "index": 14,
+          "stop": "8603317",
+          "time": 1781587800000
+        }
+      ]
+    },
+    {
+      "key": "metro.M1.c6fa766489.20260616.0705",
+      "line": "M1",
+      "mode": "metro",
+      "pattern": 5,
+      "headsign": "Vanløse St. (Metro)",
+      "state": "timetable-only",
+      "source": "timetable",
+      "hadRealtime": false,
+      "position": [
+        55.6835,
+        12.51288
+      ],
+      "progress": 12347,
+      "next": [
+        {
+          "index": 12,
+          "stop": "8603303",
+          "arrival": 1781587560000,
+          "time": 1781587620000
+        },
+        {
+          "index": 13,
+          "stop": "8603302",
+          "time": 1781587680000
+        },
+        {
+          "index": 14,
+          "stop": "8603301",
+          "time": 1781587800000
+        }
+      ]
+    },
+    {
+      "key": "s-tog.A.0bc307e3eb.20260616.0707",
+      "line": "A",
+      "mode": "s-tog",
+      "pattern": 6,
+      "headsign": "Hillerød St.",
+      "state": "timetable-only",
+      "source": "timetable",
+      "hadRealtime": false,
+      "position": [
+        55.652857081351,
+        12.53263770499201
+      ],
+      "progress": 15403,
+      "next": [
+        {
+          "index": 9,
+          "stop": "8600760",
+          "time": 1781587620000
+        },
+        {
+          "index": 10,
+          "stop": "8600634",
+          "time": 1781587740000
+        },
+        {
+          "index": 11,
+          "stop": "8600626",
+          "arrival": 1781587920000,
+          "time": 1781587980000
+        }
+      ]
+    },
+    {
+      "key": "s-tog.A.0bc307e3eb.20260616.0717",
+      "line": "A",
+      "mode": "s-tog",
+      "pattern": 6,
+      "headsign": "Hillerød St.",
+      "state": "timetable-only",
+      "source": "timetable",
+      "hadRealtime": false,
+      "position": [
+        55.62272728004355,
+        12.444053879357183
+      ],
+      "progress": 8323,
+      "next": [
+        {
+          "index": 4,
+          "stop": "8600765",
+          "time": 1781587620000
+        },
+        {
+          "index": 5,
+          "stop": "8600764",
+          "time": 1781587740000
+        },
+        {
+          "index": 6,
+          "stop": "8600763",
+          "time": 1781587860000
+        }
+      ]
+    },
+    {
+      "key": "s-tog.A.79fbe8e1f8.20260616.0705",
+      "line": "A",
+      "mode": "s-tog",
+      "pattern": 7,
+      "headsign": "Hundige St.",
+      "state": "timetable-only",
+      "source": "timetable",
+      "hadRealtime": false,
+      "position": [
+        55.76167,
+        12.52161
+      ],
+      "progress": 24078,
+      "next": [
+        {
+          "index": 9,
+          "stop": "8600673",
+          "time": 1781587620000
+        },
+        {
+          "index": 10,
+          "stop": "8600672",
+          "time": 1781587680000
+        },
+        {
+          "index": 11,
+          "stop": "8600655",
+          "time": 1781587800000
+        }
+      ]
+    },
+    {
+      "key": "s-tog.A.79fbe8e1f8.20260616.0715",
+      "line": "A",
+      "mode": "s-tog",
+      "pattern": 7,
+      "headsign": "Hundige St.",
+      "state": "timetable-only",
+      "source": "timetable",
+      "hadRealtime": false,
+      "position": [
+        55.83542943835121,
+        12.436231544704137
+      ],
+      "progress": 13776,
+      "next": [
+        {
+          "index": 4,
+          "stop": "8600677",
+          "time": 1781587800000
+        },
+        {
+          "index": 5,
+          "stop": "8600676",
+          "time": 1781587860000
+        },
+        {
+          "index": 6,
+          "stop": "8600636",
+          "time": 1781587920000
+        }
+      ]
+    },
+    {
+      "key": "s-tog.E.7c0294e28d.20260616.0705",
+      "line": "E",
+      "mode": "s-tog",
+      "pattern": 9,
+      "headsign": "Holte St.",
+      "state": "timetable-only",
+      "source": "timetable",
+      "hadRealtime": false,
+      "position": [
+        55.60776992393404,
+        12.350390287982066
+      ],
+      "progress": 22090,
+      "next": [
+        {
+          "index": 8,
+          "stop": "8600768",
+          "time": 1781587620000
+        },
+        {
+          "index": 9,
+          "stop": "8600767",
+          "time": 1781587740000
+        },
+        {
+          "index": 10,
+          "stop": "8600766",
+          "time": 1781587860000
+        }
+      ]
+    },
+    {
+      "key": "s-tog.E.e8dc141a28.20260616.0702",
+      "line": "E",
+      "mode": "s-tog",
+      "pattern": 10,
+      "headsign": "Køge St.",
+      "state": "timetable-only",
+      "source": "timetable",
+      "hadRealtime": false,
+      "position": [
+        55.688177504370834,
+        12.579402886469943
+      ],
+      "progress": 16698,
+      "next": [
+        {
+          "index": 11,
+          "stop": "8600646",
+          "time": 1781587620000
+        },
+        {
+          "index": 12,
+          "stop": "8600645",
+          "time": 1781587740000
+        },
+        {
+          "index": 13,
+          "stop": "8600626",
+          "arrival": 1781587860000,
+          "time": 1781587920000
+        }
+      ]
+    },
+    {
+      "key": "train.RE.7c3e865b99.20260616.0717",
+      "line": "RE",
+      "mode": "train",
+      "pattern": 11,
+      "headsign": "Næstved St.",
+      "state": "timetable-only",
+      "source": "timetable",
+      "hadRealtime": false,
+      "position": [
+        55.64145031277865,
+        12.388659023938589
+      ],
+      "progress": 13335,
+      "next": [
+        {
+          "index": 2,
+          "stop": "8600797",
+          "arrival": 1781588160000,
+          "time": 1781588220000
+        },
+        {
+          "index": 3,
+          "stop": "8600792",
+          "arrival": 1781588400000,
+          "time": 1781588460000
+        },
+        {
+          "index": 4,
+          "stop": "8600803",
+          "arrival": 1781588580000,
+          "time": 1781588940000
+        }
+      ]
+    }
+  ]
+}

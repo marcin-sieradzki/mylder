@@ -20,8 +20,8 @@ import { Providers } from './Providers'
 
 // The map itself draws with WebGL, which jsdom lacks; the end-to-end test sees its canvas.
 
-/** A saved snapshot of a recording: the weekday's, or one where the month's calls ran out. */
-const saved = (name: string, recording = 'weekday'): Snapshot =>
+/** A saved snapshot: the timetable source's, or a Rejseplanen recording's where one is named. */
+const saved = (name: string, recording = 'timetable-source'): Snapshot =>
   JSON.parse(
     readFileSync(join(process.cwd(), 'recordings', recording, 'snapshots', name), 'utf8'),
   ) as Snapshot
@@ -107,7 +107,7 @@ describe('the top bar', () => {
   })
 
   it('keeps the last answer time while Rejseplanen gives none or the page is disconnected', () => {
-    land(saved('0001.json'))
+    land(saved('0001.json', 'weekday'))
     renderScreen('da')
     const banner = screen.getByRole('banner')
     // The month's calls ran out a minute later: that snapshot was built from no answer, and the
