@@ -1,0 +1,10 @@
+{
+  "journey": "trip-panel-estimated",
+  "pass": true,
+  "steps": [
+    "01-vehicles-list: vehicles list (http://localhost:4202/en?tab=vehicles)",
+    "02-searched-5c: searched 5C (http://localhost:4202/en?tab=vehicles)",
+    "03-trip-panel: trip panel (http://localhost:4202/en?tab=vehicles&trip=bus.5C.21d4082f45.20261031.0815)",
+    "04-closed: closed (http://localhost:4202/en?tab=vehicles)"
+  ]
+}

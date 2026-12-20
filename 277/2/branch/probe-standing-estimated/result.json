@@ -1,0 +1,7 @@
+{
+  "journey": "probe-standing-estimated",
+  "pass": true,
+  "steps": [
+    "01-stop-8600683: stop 8600683 (http://localhost:4202/en?stop=8600683)"
+  ]
+}

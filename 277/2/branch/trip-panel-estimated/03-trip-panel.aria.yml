@@ -1,0 +1,409 @@
+- main:
+  - heading "Mylder" [level=1]
+  - region "Map of Copenhagen's transit, from timetables and delays"
+- banner:
+  - link "Mylder":
+    - /url: /en
+  - time: Updated 09:03:26
+  - group "Filters":
+    - button "Bus 351" [pressed]
+    - button "Metro 37" [pressed]
+    - button "S-tog 27" [pressed]
+    - button "Train 66" [pressed]
+    - button "Light rail 20" [pressed]
+    - button "Planes 10" [pressed]
+  - navigation "Language":
+    - link "Dansk":
+      - /url: /da?tab=vehicles&trip=bus.5C.21d4082f45.20261031.0815
+  - button "About Mylder"
+  - button "Latest now 144 25 min late at Porsager (Herstedvestervej)"
+  - text: 144 to Vallensbæk St., between Porsager (Herstedvestervej) and Hvidager (Herstedvestervej)
+- status: "Planes: recorded adsb.lol data."
+- list "Data states":
+  - listitem: Estimated
+  - listitem: Timetable only
+  - listitem: No signal
+  - listitem: Planes
+- text: Scale 1 km
+- toolbar "Map controls":
+  - button "Zoom in"
+  - button "Zoom out"
+  - separator
+  - button "Centre the map"
+  - separator
+  - button "3D view"
+  - button "Reset to north"
+  - separator
+  - button "Pause"
+- text: "Transit data:"
+- link "Rejseplanen":
+  - /url: https://www.rejseplanen.dk/
+- text: (
+- link "CC BY 4.0":
+  - /url: https://creativecommons.org/licenses/by/4.0/
+- text: ") · Delays: Rejsekort & Rejseplan A/S · Aircraft:"
+- link "© adsb.lol contributors":
+  - /url: https://adsb.lol/
+- text: under the
+- link "ODbL":
+  - /url: https://opendatacommons.org/licenses/odbl/
+- text: ·
+- link "© OpenStreetMap contributors":
+  - /url: https://www.openstreetmap.org/copyright
+- text: ·
+- link "© OpenMapTiles":
+  - /url: https://openmaptiles.org/
+- text: ·
+- link "OpenFreeMap":
+  - /url: https://openfreemap.org/
+- dialog "Overview":
+  - heading "Overview" [level=2]
+  - button "Close"
+  - tablist "Overview":
+    - tab "City pulse"
+    - tab "Vehicles 567" [selected]
+    - tab "Disruptions"
+  - tabpanel "Vehicles 567":
+    - text: Search lines and destinations
+    - group:
+      - combobox "Search lines and destinations": 5C
+      - button "Clear"
+    - paragraph:
+      - text: Timetable ·
+      - time: placed 09:03:26
+    - status
+    - table "Vehicles":
+      - rowgroup:
+        - row "Line Destination Position Delay":
+          - columnheader "Line":
+            - button "Line"
+          - columnheader "Destination":
+            - button "Destination"
+          - columnheader "Position":
+            - button "Position"
+          - columnheader "Delay":
+            - button "Delay"
+      - rowgroup:
+        - row "5C Bus 5C to Husum Torv Estimated On time":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Husum Torv":
+            - link "Bus 5C to Husum Torv":
+              - /url: "?tab=vehicles&trip=bus.5C.21d4082f45.20261031.0815"
+              - text: Husum Torv
+          - cell "Estimated"
+          - cell "On time"
+        - row "5C Bus 5C to Husum Torv Estimated 4 min late":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Husum Torv":
+            - link "Bus 5C to Husum Torv":
+              - /url: "?tab=vehicles&trip=bus.5C.21d4082f45.20261031.0831"
+              - text: Husum Torv
+          - cell "Estimated"
+          - cell "4 min late"
+        - row "5C Bus 5C to Husum Torv Estimated On time":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Husum Torv":
+            - link "Bus 5C to Husum Torv":
+              - /url: "?tab=vehicles&trip=bus.5C.21d4082f45.20261031.0847"
+              - text: Husum Torv
+          - cell "Estimated"
+          - cell "On time"
+        - row "5C Bus 5C to Husum Torv Estimated On time":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Husum Torv":
+            - link "Bus 5C to Husum Torv":
+              - /url: "?tab=vehicles&trip=bus.5C.21d4082f45.20261031.0901"
+              - text: Husum Torv
+          - cell "Estimated"
+          - cell "On time"
+        - row "5C Bus 5C to Sundbyvester Plads Timetable only Delay unknown":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Sundbyvester Plads":
+            - link "Bus 5C to Sundbyvester Plads":
+              - /url: "?tab=vehicles&trip=bus.5C.3b683c7f80.20261031.0905"
+              - text: Sundbyvester Plads
+          - cell "Timetable only"
+          - cell "Delay unknown"
+        - row "5C Bus 5C to Sundbyvester Plads Estimated On time":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Sundbyvester Plads":
+            - link "Bus 5C to Sundbyvester Plads":
+              - /url: "?tab=vehicles&trip=bus.5C.74043bd110.20261031.0826"
+              - text: Sundbyvester Plads
+          - cell "Estimated"
+          - cell "On time"
+        - row "5C Bus 5C to Sundbyvester Plads Estimated 1 min late":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Sundbyvester Plads":
+            - link "Bus 5C to Sundbyvester Plads":
+              - /url: "?tab=vehicles&trip=bus.5C.74043bd110.20261031.0838"
+              - text: Sundbyvester Plads
+          - cell "Estimated"
+          - cell "1 min late"
+        - row "5C Bus 5C to Sundbyvester Plads Estimated 2 min late":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Sundbyvester Plads":
+            - link "Bus 5C to Sundbyvester Plads":
+              - /url: "?tab=vehicles&trip=bus.5C.74043bd110.20261031.0850"
+              - text: Sundbyvester Plads
+          - cell "Estimated"
+          - cell "2 min late"
+        - row "5C Bus 5C to Sundbyvester Plads Estimated On time":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Sundbyvester Plads":
+            - link "Bus 5C to Sundbyvester Plads":
+              - /url: "?tab=vehicles&trip=bus.5C.74043bd110.20261031.0901"
+              - text: Sundbyvester Plads
+          - cell "Estimated"
+          - cell "On time"
+        - row "5C Bus 5C to Herlev Hospital Estimated 1 min late":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Herlev Hospital":
+            - link "Bus 5C to Herlev Hospital":
+              - /url: "?tab=vehicles&trip=bus.5C.94268b9b1c.20261031.0753"
+              - text: Herlev Hospital
+          - cell "Estimated"
+          - cell "1 min late"
+        - row "5C Bus 5C to Herlev Hospital Estimated 6 min late":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Herlev Hospital":
+            - link "Bus 5C to Herlev Hospital":
+              - /url: "?tab=vehicles&trip=bus.5C.94268b9b1c.20261031.0810"
+              - text: Herlev Hospital
+          - cell "Estimated"
+          - cell "6 min late"
+        - row "5C Bus 5C to Herlev Hospital Estimated 1 min late":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Herlev Hospital":
+            - link "Bus 5C to Herlev Hospital":
+              - /url: "?tab=vehicles&trip=bus.5C.94268b9b1c.20261031.0826"
+              - text: Herlev Hospital
+          - cell "Estimated"
+          - cell "1 min late"
+        - row "5C Bus 5C to Herlev Hospital Estimated 1 min late":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Herlev Hospital":
+            - link "Bus 5C to Herlev Hospital":
+              - /url: "?tab=vehicles&trip=bus.5C.94268b9b1c.20261031.0842"
+              - text: Herlev Hospital
+          - cell "Estimated"
+          - cell "1 min late"
+        - row "5C Bus 5C to Herlev Hospital Timetable only Delay unknown":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Herlev Hospital":
+            - link "Bus 5C to Herlev Hospital":
+              - /url: "?tab=vehicles&trip=bus.5C.bfa9380a11.20261031.0906"
+              - text: Herlev Hospital
+          - cell "Timetable only"
+          - cell "Delay unknown"
+        - row "5C Bus 5C to Københavns Lufthavn Estimated 1 min late":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Københavns Lufthavn":
+            - link "Bus 5C to Københavns Lufthavn":
+              - /url: "?tab=vehicles&trip=bus.5C.cae926d4aa.20261031.0755"
+              - text: Københavns Lufthavn
+          - cell "Estimated"
+          - cell "1 min late"
+        - row "5C Bus 5C to Københavns Lufthavn Estimated 5 min late":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Københavns Lufthavn":
+            - link "Bus 5C to Københavns Lufthavn":
+              - /url: "?tab=vehicles&trip=bus.5C.cae926d4aa.20261031.0809"
+              - text: Københavns Lufthavn
+          - cell "Estimated"
+          - cell "5 min late"
+        - row "5C Bus 5C to Københavns Lufthavn Estimated 2 min early":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Københavns Lufthavn":
+            - link "Bus 5C to Københavns Lufthavn":
+              - /url: "?tab=vehicles&trip=bus.5C.cae926d4aa.20261031.0822"
+              - text: Københavns Lufthavn
+          - cell "Estimated"
+          - cell "2 min early"
+        - row "5C Bus 5C to Københavns Lufthavn Estimated 1 min early":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Københavns Lufthavn":
+            - link "Bus 5C to Københavns Lufthavn":
+              - /url: "?tab=vehicles&trip=bus.5C.cae926d4aa.20261031.0834"
+              - text: Københavns Lufthavn
+          - cell "Estimated"
+          - cell "1 min early"
+        - row "5C Bus 5C to Københavns Lufthavn Estimated On time":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Københavns Lufthavn":
+            - link "Bus 5C to Københavns Lufthavn":
+              - /url: "?tab=vehicles&trip=bus.5C.cae926d4aa.20261031.0846"
+              - text: Københavns Lufthavn
+          - cell "Estimated"
+          - cell "On time"
+        - row "5C Bus 5C to Københavns Lufthavn Estimated 1 min late":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Københavns Lufthavn":
+            - link "Bus 5C to Københavns Lufthavn":
+              - /url: "?tab=vehicles&trip=bus.5C.cae926d4aa.20261031.0857"
+              - text: Københavns Lufthavn
+          - cell "Estimated"
+          - cell "1 min late"
+        - row "5C Bus 5C to Husum Torv Timetable only Delay unknown":
+          - rowheader "5C"
+          - rowheader "Bus 5C to Husum Torv":
+            - link "Bus 5C to Husum Torv":
+              - /url: "?tab=vehicles&trip=bus.5C.e3976d01ff.20261031.0858"
+              - text: Husum Torv
+          - cell "Timetable only"
+          - cell "Delay unknown"
+- dialog "5C to Husum Torv":
+  - heading "5C to Husum Torv" [level=2]
+  - text: Bus
+  - button "Follow"
+  - button "Show whole line"
+  - button "Close"
+  - text: Estimated
+  - paragraph: Estimated from passed stops and the timetable, delay 0 min; not GPS
+  - term: Delay
+  - definition: On time
+  - term: Next stop
+  - definition: Unknown
+  - paragraph: At Husum Torv, Sløjfen (Sløjfen)
+  - list "Stops":
+    - listitem:
+      - text: Sundbyvester Plads (Amagerbrogade)
+      - time: 08:15
+      - text: Expected 08:16 1 min late
+    - listitem:
+      - text: Smyrnavej (Amagerbrogade)
+      - time: 08:16
+      - text: Expected 08:17 1 min late
+    - listitem:
+      - text: Tycho Brahes Allé (Amagerbrogade)
+      - time: 08:18
+      - text: Expected 08:19 1 min late
+    - listitem:
+      - text: Øresundsvej (Amagerbrogade)
+      - time: 08:19
+      - text: Expected 08:20 1 min late
+    - listitem:
+      - text: Tingvej (Amagerbrogade)
+      - time: 08:20
+      - text: Expected 08:21 1 min late
+    - listitem:
+      - text: Amagerbro St. (Amagerbrogade)
+      - time: 08:22
+      - text: Expected 08:23 1 min late
+    - listitem:
+      - text: Sønderport (Amager Boulevard)
+      - time: 08:23
+      - text: Expected 08:24 1 min late
+    - listitem:
+      - text: Amagerfælledvej (Amager Boulevard)
+      - time: 08:23
+      - text: Expected 08:24 1 min late
+    - listitem:
+      - text: Ørestads Boulevard (Amager Boulevard)
+      - time: 08:25
+      - text: Expected 08:26 1 min late
+    - listitem:
+      - text: Klaksvigsgade (Langebro)
+      - time: 08:27
+      - text: Expected 08:28 1 min late
+    - listitem:
+      - text: Polititorvet
+      - time: 08:30
+      - text: Expected 08:31 1 min late
+    - listitem:
+      - text: Hovedbanegården, Tivoli (Bernstorffsgade)
+      - time: 08:32
+      - text: Expected 08:33 1 min late
+    - listitem:
+      - text: Rådhuspladsen St. (H.C. Andersens Boulevard)
+      - time: 08:35
+      - text: Expected 08:36 1 min late
+    - listitem:
+      - text: Teglgårdstræde (Nørre Voldgade)
+      - time: 08:37
+      - text: Expected 08:38 1 min late
+    - listitem:
+      - text: Nørreport St. (Nørre Voldgade)
+      - time: 08:39
+      - text: Expected 08:40 1 min late
+    - listitem:
+      - text: Nørre Farimagsgade (Frederiksborggade)
+      - time: 08:40
+      - text: Expected 08:41 1 min late
+    - listitem:
+      - text: Ravnsborggade (Nørrebrogade)
+      - time: 08:42
+      - text: Expected 08:43 1 min late
+    - listitem:
+      - text: Elmegade (Nørrebrogade)
+      - time: 08:43
+      - text: Expected 08:44 1 min late
+    - listitem:
+      - text: Kapelvej (Nørrebrogade)
+      - time: 08:44
+      - text: Expected 08:45 1 min late
+    - listitem:
+      - text: Sjællandsgade (Nørrebrogade)
+      - time: 08:45
+      - text: Expected 08:46 1 min late
+    - listitem:
+      - text: Nørrebros Runddel St. (Nørrebrogade)
+      - time: 08:45
+      - text: Expected 08:46 1 min late
+    - listitem:
+      - text: Stefansgade (Nørrebrogade)
+      - time: 08:47
+      - text: Expected 08:48 1 min late
+    - listitem:
+      - text: Nørrebrohallen (Nørrebrogade)
+      - time: 08:48
+      - text: Expected 08:49 1 min late
+    - listitem:
+      - text: Nørrebro St. (Frederikssundsvej)
+      - time: 08:50
+      - text: Expected 08:51 1 min late
+    - listitem:
+      - text: Glasvej (Frederikssundsvej)
+      - time: 08:52
+      - text: Expected 08:53 1 min late
+    - listitem:
+      - text: Hulgårds Plads (Frederikssundsvej)
+      - time: 08:54
+      - text: Expected 08:55 1 min late
+    - listitem:
+      - text: Bellahøj (Frederikssundsvej)
+      - time: 08:55
+      - text: Expected 08:56 1 min late
+    - listitem:
+      - text: Hyrdevangen (Frederikssundsvej)
+      - time: 08:56
+      - text: Expected 08:57 1 min late
+    - listitem:
+      - text: Brønshøj Torv (Frederikssundsvej)
+      - time: 08:58
+      - text: Expected 08:59 1 min late
+    - listitem:
+      - text: Astrupvej (Frederikssundsvej)
+      - time: 08:59
+      - text: Expected 09:00 1 min late
+    - listitem:
+      - text: Veksøvej (Frederikssundsvej)
+      - time: 09:00
+      - text: Expected 09:01 1 min late
+    - listitem:
+      - text: Kobbelvænget (Frederikssundsvej)
+      - time: 09:01
+      - text: Expected 09:02 1 min late
+    - listitem:
+      - text: Husumvej (Frederikssundsvej)
+      - time: 09:02
+      - text: Expected 09:03 1 min late
+    - listitem:
+      - text: Husum Torv, Sløjfen (Sløjfen)
+      - time: 09:04
+      - text: On time
+  - paragraph:
+    - text: Timetable and Rejseplanen's delays ·
+    - time: updated 09:02:42
+- alert
+- region "Notifications"

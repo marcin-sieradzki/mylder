@@ -1,0 +1,10 @@
+{
+  "journey": "about-three-states",
+  "pass": true,
+  "steps": [
+    "01-map-loaded: map loaded (http://localhost:4202/en)",
+    "02-about-open: about open (http://localhost:4202/en)",
+    "03-about-data-states: about data states (http://localhost:4202/en)",
+    "04-om-mylder-data-states: om mylder data states (http://localhost:4202/da)"
+  ]
+}

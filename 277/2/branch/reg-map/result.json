@@ -1,0 +1,12 @@
+{
+  "journey": "reg-map",
+  "pass": true,
+  "steps": [
+    "01-map-chrome: map chrome (http://localhost:4202/en)",
+    "02-buses-filtered-off: buses filtered off (http://localhost:4202/en?hide=bus)",
+    "03-buses-back: buses back (http://localhost:4202/en)",
+    "04-metro-card-timetable-only: metro card timetable only (http://localhost:4202/en?map=15.00/55.64014/12.58373)",
+    "05-tilted-and-turned: tilted and turned (http://localhost:4202/en?map=11.20/55.68000/12.56500/30.0/30.0)",
+    "06-back-flat: back flat (http://localhost:4202/en?map=11.20/55.68000/12.56500)"
+  ]
+}
