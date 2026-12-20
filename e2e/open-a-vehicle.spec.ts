@@ -10,8 +10,8 @@ interface Trip {
   cancelled?: true
 }
 const minute = savedMinute() as { trips: Trip[] }
-/** Every vehicle of the minute but the cancelled ones, which the map leaves out. */
-const DRAWN = String(minute.trips.filter((trip) => !trip.cancelled).length)
+/** The saved minute's 591 trips, less its 2 cancelled ones, which the map leaves out. */
+const DRAWN = '589'
 /** Bus 68 to Lyngby St., 1 min early, with no other dot within 800 m. */
 const BUS_68 = minute.trips.find((trip) => trip.key === 'bus.68.bb4e5908a5.20261031.0916')!
 

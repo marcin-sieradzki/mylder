@@ -13,8 +13,8 @@ interface Trip {
   cancelled?: true
 }
 const minute = savedMinute() as { trips: Trip[] }
-/** Every vehicle of the minute but the cancelled ones, which the map leaves out. */
-const DRAWN = String(minute.trips.filter((trip) => !trip.cancelled).length)
+/** The saved minute's 591 trips, less its 2 cancelled ones, which the map leaves out. */
+const DRAWN = '589'
 /** An M2 train to the airport, running on Amager, with no other dot within 500 m. */
 const M2 = minute.trips.find((trip) => trip.key === 'metro.M2.2da712d7e5.20261031.0900')!
 const [LAT, LON] = M2.position.map((degrees) => degrees.toFixed(5))

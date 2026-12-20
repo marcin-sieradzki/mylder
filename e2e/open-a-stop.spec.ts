@@ -5,7 +5,6 @@ import {
   CROWDED_START,
   CROWDED_URL,
   expect,
-  savedMinute,
   savedStops,
   serveSavedArrivals,
   serveSavedMinute,
@@ -25,11 +24,8 @@ const TARNBY = stops.find((stop) => stop.name === 'Tårnby St.')!
 const TARNBY_MARKER = '16.00/55.62986/12.60210'
 /** Nørreport St., where four trips stand at 09:22, the S-tog C to Klampenborg first. */
 const NORREPORT = stops.find((stop) => stop.id === '6584')!
-/** Every vehicle of the saved minute but the cancelled ones, which the map leaves out. */
-const DRAWN = String(
-  (savedMinute() as { trips: { cancelled?: true }[] }).trips.filter((trip) => !trip.cancelled)
-    .length,
-)
+/** The saved minute's 591 trips, less its 2 cancelled ones, which the map leaves out. */
+const DRAWN = '589'
 /** Where Nørreport St.'s marker is drawn, close in: on its S-tog platform. */
 const NORREPORT_MARKER = '17.00/55.68345/12.57180'
 /** The S-tog C to Klampenborg, standing at Nørreport until 09:23, 1 min late. */
