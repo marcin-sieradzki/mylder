@@ -8,7 +8,7 @@ The maintained source for verifying what a rider sees in Mylder. Read this index
 - Its table fills as the messages come (timings in [`../SKILL.md`](../SKILL.md), Launch, "SIRI-ET's delays"), so wait a minute after launch before a recipe that needs a delay. Trips with an update are Estimated, the rest and every Metro and Light rail trip Timetable only; none is Live or Ageing. The counts are whatever `/api/snapshot` says at that minute, some 550 trips in the first minutes, and the snapshot's `source` is `{"kind":"timetable"}`. Read trips, stops and positions from `/api/snapshot` at drive time; a stop's id and position are in the recording's timetable (`recordings/siri-et/timetable/`, its `stops.json` and the platforms beside them).
 - English at `/en`, Danish at `/da`; no source banner, and "Planes: recorded adsb.lol data." in a notice of its own.
 - A recipe on the timetable source with no delays runs on a launch of its own with `timetable` as the third argument, at the real time, or `timetable:<folder>` on a saved folder's timetable and moment (`timetable-ending` for the timetable's last week): every vehicle is Timetable only, the snapshot's source is `timetable`, and the counts are whatever the deployed timetable plans at that moment; it shows no source banner and no Paused notice. A recipe on a quiet SIRI-ET feed runs on `updates:siri-et/quiet`; when it goes quiet, and the time of its last message, are in the same section.
-- A recipe that needs Rejseplanen's answers names its recording (`weekday`, `crowded`, `empty`) and runs on a launch of its own with that name as the third argument; those go with the API (spec #263). On `weekday`, the first minute has 17 vehicles, 3 disruption messages, and the source banner reads "Recorded data from 16 June 2026.".
+- A recipe that needs Rejseplanen's answers names its recording (`weekday`, `crowded`, `empty`) and runs on a launch of its own with that name as the third argument; those go with the API (spec #263). On `weekday`, the first minute has 17 vehicles, and the source banner reads "Recorded data from 16 June 2026.".
 
 ## Driving conventions
 
@@ -33,7 +33,7 @@ Each feature file starts with an H1 and one paragraph on what the rider sees, th
 - [Vehicle detail](./vehicle-detail.md): one trip's panel, from a dot or a Vehicles list row, with Follow and Show whole line, and SIRI-ET's delays and skipped stops.
 - [Stop panel](./stop-panel.md): a stop's panel with the trips standing at its platforms, and its departures and arrivals as two tabs, with SIRI-ET's expected times and cancellations.
 - [The overview sheet](./overview-sheet.md): City pulse and the Vehicles list.
-- [Disruptions](./disruptions.md): the messages, Show on map and the highlight chip.
+- [Disruptions](./disruptions.md): Mylder's data cards and SIRI-ET's cancelled trips and skipped stops.
 - [Latest right now](./latest-right-now.md): the Latest now pill in the top bar, naming the trip running latest, the Latest right now panel it opens with the next latest a tap away, the flight to a trip and its spotlight, and its calm, quiet and off states.
 - [Planes](./planes.md): the aircraft, their card and the Planes filter.
 - [Language and About](./language-and-about.md): the language switch, `/da`, and the About dialog.
