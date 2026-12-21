@@ -131,16 +131,6 @@ describe('City pulse on the timetable source', () => {
       }),
     ).toHaveAccessibleDescription('Højest 14 kl. 07:30')
   })
-
-  it('reads as before on any other source', () => {
-    open('en', '', { ...minute6, source: { kind: 'simulated', name: 'weekday' } })
-    expect(
-      within(panel()).queryByRole('region', { name: 'On the move, by mode' }),
-    ).not.toBeInTheDocument()
-    expect(panel()).not.toHaveTextContent('No live positions yet')
-    expect(panel()).not.toHaveTextContent('placed 07:25:00')
-    expect(within(panel()).queryByRole('group', { name: 'Reported this minute' })).toBeNull()
-  })
 })
 
 describe('the Vehicles list on the timetable source', () => {
@@ -190,14 +180,8 @@ describe('Disruptions on the timetable source', () => {
   })
 
   it('shows no data card, however long after the snapshot was built', async () => {
-    // Hours on, with the month spent and the API failing, as no run on this source can make it.
-    const odd: Snapshot = {
-      ...minute6,
-      api: { status: 'error', since: minute6.fetched - 60 * 60_000 },
-      budget: { level: 'spent', calls: 0, resumes: '2026-07-01' },
-      lastSeen: { bus: minute6.fetched - 3 * 60 * 60_000 },
-    }
-    open('en', 'disruptions', odd, 3 * 60 * 60_000)
+    // Hours on, with updates off: no feed to go quiet.
+    open('en', 'disruptions', minute6, 3 * 60 * 60_000)
     expect(await within(panel()).findByText(SENTENCE_EN)).toBeInTheDocument()
     expect(panel()).toHaveTextContent(new RegExp(`^${SENTENCE_EN}$`))
     for (const words of [

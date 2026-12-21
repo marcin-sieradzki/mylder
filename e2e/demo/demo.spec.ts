@@ -18,15 +18,12 @@ test.describe('a first visit to /mylder/ from a browser asking for Danish', () =
   })
 })
 
-test('the map fills with the timetable’s vehicles, and no banner says they are made up', async ({
-  page,
-}) => {
+test('the map fills with the timetable’s vehicles', async ({ page }) => {
   await page.goto('/mylder/en')
   await expect
     .poll(async () => Number(await page.locator('[data-vehicles]').getAttribute('data-vehicles')))
     .toBeGreaterThan(0)
   await expect(page.getByRole('banner').getByText(/^Updated /)).toBeVisible()
-  await expect(page.getByRole('status').filter({ hasText: /^Simulated data/ })).toHaveCount(0)
 })
 
 test('the Latest now pill ranks the trips on the recorded SIRI-ET delays, and a trip it lists is Estimated', async ({

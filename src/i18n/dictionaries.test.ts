@@ -21,8 +21,8 @@ describe('dictionaries', () => {
   })
 
   it('say an Estimated position is not GPS, wherever they explain it', () => {
-    // Mylder has no GPS until Rejseplanen's journeyPos arrives (#254): the Estimated label, its
-    // line in the vehicle panel, its sentence in How sure are we? and in About say so.
+    // Mylder has no GPS (ADR 0020): the Estimated label, its line in the vehicle panel, its
+    // sentence in How sure are we? and in About say so.
     const estimated = (dictionary: typeof en) => [
       dictionary.vehicle.estimated,
       dictionary.trip.estimatedDelay,

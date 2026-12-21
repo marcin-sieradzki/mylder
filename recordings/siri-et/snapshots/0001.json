@@ -4,17 +4,7 @@
   "pollInterval": 60,
   "serviceDay": "2026-10-31",
   "timetableVersion": "2026-11-01-6495dcc6",
-  "positionMode": "none",
-  "api": {
-    "status": "ok",
-    "since": 1793434860000
-  },
-  "budget": {
-    "level": "normal",
-    "calls": 0
-  },
   "store": "ok",
-  "lastSeen": {},
   "source": {
     "kind": "timetable"
   },
@@ -32,8 +22,6 @@
     }
   },
   "status": {
-    "calls": [],
-    "unmatched": 0,
     "modes": {
       "train": 83,
       "bus": 409,

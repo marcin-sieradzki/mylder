@@ -4,17 +4,7 @@
   "pollInterval": 60,
   "serviceDay": "2026-06-16",
   "timetableVersion": "2026-06-02-4f2b8119",
-  "positionMode": "none",
-  "api": {
-    "status": "ok",
-    "since": 1781587200000
-  },
-  "budget": {
-    "level": "normal",
-    "calls": 0
-  },
   "store": "ok",
-  "lastSeen": {},
   "source": {
     "kind": "timetable"
   },
@@ -25,8 +15,6 @@
     "unmatched": {}
   },
   "status": {
-    "calls": [],
-    "unmatched": 0,
     "modes": {
       "bus": 6,
       "metro": 4,

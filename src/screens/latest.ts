@@ -4,7 +4,7 @@
 // the clock, as the map's dots are, so a trip whose delay is no longer known drops out on the
 // second it ages. Delays are in seconds.
 import { feedFresh, type DataState } from '../domain/data-state'
-import { delaysOn, describeSnapshotSource } from '../map/live'
+import { delaysOn } from '../map/live'
 import { statesAt } from '../map/states'
 import { onMap } from '../map/vehicles'
 import type { Mode } from '../timetable/format'
@@ -59,17 +59,14 @@ const byDelay = (a: RankedTrip, b: RankedTrip) =>
   b.delay - a.delay || (a.trip.key < b.trip.key ? -1 : a.trip.key > b.trip.key ? 1 : 0)
 
 /**
- * The pill's outcome for `snapshot` at `now`, on the server's clock; none with the delays off:
- * SIRI-ET's feed off on a source that can send none, the timetable alone. A source that can send
- * delays, Rejseplanen's answers, real, simulated or recorded, or SIRI-ET's feed, with no trip
- * showing one now, is `none`.
+ * The pill's outcome for `snapshot` at `now`, on the server's clock; none with SIRI-ET's delays
+ * off. With the feed on and no trip showing a delay now, it is `none`.
  */
 export function latestOf(snapshot: Snapshot, now: number): Latest | undefined {
-  const feedOn = delaysOn(snapshot)
-  if (!feedOn && !describeSnapshotSource(snapshot).positions) return undefined
+  if (!delaysOn(snapshot)) return undefined
   const { lastMessage } = snapshot.updates
   // A quiet feed names no trip, so the pill never points at an old delay.
-  if (feedOn && !feedFresh(lastMessage, now))
+  if (!feedFresh(lastMessage, now))
     return lastMessage === undefined ? { kind: 'quiet' } : { kind: 'quiet', since: lastMessage }
 
   const states = statesAt(snapshot, now)

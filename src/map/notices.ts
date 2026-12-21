@@ -1,86 +1,38 @@
-// The page notices at a moment (docs/screens.md, "Page notices"; docs/data-states.md, "When the
-// answers stop"): read from the live snapshot, how the browser's own polls are going and the
-// server's clock, as codes and moments; the screen writes the words. Like the data states, the
-// notices tick with the server's clock (./ticking.ts), and change only when one does.
+// The page notices (docs/screens.md, "Page notices"): read from the live snapshot and how the
+// browser's own polls are going, as codes and moments; the screen writes the words. None hangs on
+// the clock, so they are read again only when the live snapshot store changes, and keep the same
+// list until a notice does. Beside them, whether the snapshot may be out of date, which the clock
+// decides (./ticking.ts).
 import 'client-only'
 import { useSyncExternalStore } from 'react'
-import { liveLimit } from '../domain/data-state.ts'
-import { pauseAt } from '../domain/pause.ts'
-import type { BannerWords } from '../domain/source.ts'
 import type { IsoDate } from '../timetable/format.ts'
 import type { Snapshot } from '../tracker/index.ts'
-import {
-  describeSnapshotSource,
-  liveSnapshot,
-  type LiveSnapshot,
-  type SnapshotStore,
-} from './live.ts'
+import { liveSnapshot, type LiveSnapshot, type SnapshotStore } from './live.ts'
 import { tickingStore, type TickingStore } from './ticking.ts'
 
 /** One notice, top to bottom in the order the page shows them. */
 export type PageNotice =
   /**
-   * The browser's own polls fail: since when, on the server's clock, and when the server received
-   * the last position answer the dots move on, if the page has seen one.
+   * The browser's own polls fail: since when, on the server's clock, and when the server built the
+   * last snapshot the dots move on, if the page has seen one.
    */
   | { readonly kind: 'disconnected'; readonly since: number; readonly lastData?: number }
-  /** Paused because the month's calls are spent, until the date live data resumes. */
-  | { readonly kind: 'paused'; readonly reason: 'spent'; readonly resumes?: string }
-  /** Paused because Rejseplanen has failed or answered nothing since its last good answer. */
-  | { readonly kind: 'paused'; readonly reason: 'no-answer'; readonly since: number }
-  /** The poll has stretched to this many seconds to stay within the month's budget. */
-  | { readonly kind: 'budget'; readonly pollInterval: number }
   /** The prepared timetable has under 7 days of service left, or none: its last covered day. */
   | { readonly kind: 'timetable'; readonly last: IsoDate; readonly ended: boolean }
-  /**
-   * That the page's data isn't real, simulated or recorded, by the words of the source's
-   * description; `fetched`, when the banner is dated, is when the snapshot was built,
-   * which names a recording's day.
-   */
-  | { readonly kind: 'source'; readonly words: BannerWords; readonly fetched?: number }
 
 /** The notices, top to bottom. */
 export type PageNotices = readonly PageNotice[]
 
 const NONE: PageNotices = []
 
-/** The source banner its description gives, on simulated or recorded data. */
-function sourceNotice(snapshot: Snapshot): PageNotice | undefined {
-  const { banner } = describeSnapshotSource(snapshot)
-  if (!banner) return undefined
-  const { words, dated } = banner
-  return dated ? { kind: 'source', words, fetched: snapshot.fetched } : { kind: 'source', words }
-}
-
 /** Disconnected, at once, while the browser's own polls fail. */
-function disconnectedNotice({ failingSince, clockOffset = 0, lastAnswer }: LiveSnapshot) {
+function disconnectedNotice({ failingSince, clockOffset = 0, lastFetched }: LiveSnapshot) {
   if (failingSince === undefined) return undefined
   return {
     kind: 'disconnected',
     since: failingSince + clockOffset,
-    ...(lastAnswer === undefined ? {} : { lastData: lastAnswer }),
+    ...(lastFetched === undefined ? {} : { lastData: lastFetched }),
   } satisfies PageNotice
-}
-
-/**
- * Paused: at once when the month is spent, since the server knows; when Rejseplanen fails or
- * answers nothing, once its last good answer is older than the Live limit.
- */
-function pausedNotice(snapshot: Snapshot, now: number): PageNotice | undefined {
-  const pause = pauseAt(snapshot, now, liveLimit(snapshot.pollInterval, snapshot.positionMode))
-  if (!pause) return undefined
-  return pause.reason === 'spent'
-    ? { kind: 'paused', reason: 'spent', ...(pause.resumes ? { resumes: pause.resumes } : {}) }
-    : { kind: 'paused', reason: 'no-answer', since: pause.since }
-}
-
-/**
- * The budget line, while the poll has stretched past a minute, as the screens' budget line
- * (src/screens/budget.ts); a spent month says so in Paused instead.
- */
-function budgetNotice({ budget, pollInterval }: Snapshot) {
-  if (budget.level === 'spent' || pollInterval <= 60) return undefined
-  return { kind: 'budget', pollInterval } satisfies PageNotice
 }
 
 /**
@@ -93,16 +45,12 @@ function timetableNotice({ timetableRunningOut, status }: Snapshot) {
   return { kind: 'timetable', last, ended: daysLeft === 0 } satisfies PageNotice
 }
 
-/** The notices `live` gives at `now`, on the server's clock. */
-export function noticesAt(live: LiveSnapshot, now: number): PageNotices {
+/** The notices `live` gives. */
+export function noticesOf(live: LiveSnapshot): PageNotices {
   const { snapshot } = live
-  const list = [
-    disconnectedNotice(live),
-    snapshot && pausedNotice(snapshot, now),
-    snapshot && budgetNotice(snapshot),
-    snapshot && timetableNotice(snapshot),
-    snapshot && sourceNotice(snapshot),
-  ].filter((notice) => notice !== undefined)
+  const list = [disconnectedNotice(live), snapshot && timetableNotice(snapshot)].filter(
+    (notice) => notice !== undefined,
+  )
   return list.length === 0 ? NONE : list
 }
 
@@ -116,12 +64,30 @@ const sameNotice = (a: PageNotice, b: PageNotice) => {
 const same = (a: PageNotices, b: PageNotices) =>
   a.length === b.length && a.every((notice, i) => sameNotice(notice, b[i]))
 
-/** The page notices now, ticking by the server's clock. */
-export type PageNoticesStore = TickingStore<PageNotices>
+/** The page notices of the live snapshot store's latest state. */
+export interface PageNoticesStore {
+  /** The notices now; the same list until a notice changes. */
+  get(): PageNotices
+  /** Calls back whenever the live snapshot store changes; returns the function that stops it. */
+  subscribe(onChange: () => void): () => void
+}
 
-/** The notices of the snapshots `live` holds. */
-export const pageNoticesStore = (live: SnapshotStore = liveSnapshot): PageNoticesStore =>
-  tickingStore(noticesAt, same, live)
+/** The notices of the snapshots `live` holds, read again only when `live` changes. */
+export function pageNoticesStore(live: SnapshotStore = liveSnapshot): PageNoticesStore {
+  let seen = live.get()
+  let value = noticesOf(seen)
+  return {
+    get() {
+      const state = live.get()
+      if (state === seen) return value
+      seen = state
+      const fresh = noticesOf(state)
+      if (!same(fresh, value)) value = fresh
+      return value
+    },
+    subscribe: (onChange) => live.subscribe(onChange),
+  }
+}
 
 /** The page's one store of notices, from the page's live snapshot. */
 export const pageNotices = pageNoticesStore()
@@ -135,12 +101,12 @@ export const OUT_OF_DATE_GRACE = 10_000
 
 /**
  * Whether the snapshot `live` holds may be out of date at `now` (docs/screens.md, "Source
- * lines"): older than its poll interval, by the server's clock. While the page is Disconnected or
- * Paused its page notice says so instead.
+ * lines"): older than its poll interval, by the server's clock. While the page is Disconnected its
+ * page notice says so instead.
  */
 export function outOfDateAt(live: LiveSnapshot, now: number): boolean {
   const { snapshot, failingSince } = live
-  if (!snapshot || failingSince !== undefined || pausedNotice(snapshot, now)) return false
+  if (!snapshot || failingSince !== undefined) return false
   return now - snapshot.fetched > snapshot.pollInterval * 1000 + OUT_OF_DATE_GRACE
 }
 
@@ -150,18 +116,6 @@ export const outOfDate: TickingStore<boolean> = tickingStore(outOfDateAt, Object
 /** Whether the snapshot may be out of date now, for the Updated line. */
 export function useOutOfDate(store: TickingStore<boolean> = outOfDate): boolean {
   return useSyncExternalStore(store.subscribe, store.get, () => false)
-}
-
-const isPaused = (notices: PageNotices): boolean =>
-  notices.some((notice) => notice.kind === 'paused')
-
-/** Whether the page is Paused now, for the Updated line: it renders again only when that flips. */
-export function usePaused(store: PageNoticesStore = pageNotices): boolean {
-  return useSyncExternalStore(
-    store.subscribe,
-    () => isPaused(store.get()),
-    () => false,
-  )
 }
 
 /** The page notices now, for a component: it renders again when one changes. */

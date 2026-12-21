@@ -1,6 +1,6 @@
 // Where a trip is along its pattern at a moment, from its timed calls, as docs/data-states.md
-// ("Where a trip is drawn") and docs/live-data.md ("The browser") give it. The tracker, the
-// simulated Rejseplanen and the browser all move trips by these rules. Times are milliseconds
+// ("Where a trip is drawn") and docs/live-data.md ("The browser") give it. The tracker and the
+// browser both move trips by these rules. Times are milliseconds
 // since the epoch; a delay is in seconds, as the snapshot carries it; distances are metres along
 // the pattern's path.
 

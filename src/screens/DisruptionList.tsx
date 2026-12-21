@@ -5,13 +5,12 @@ import { DisruptionCard } from '@mylder/perron/patterns'
 import { useId, useMemo, type ReactNode } from 'react'
 import type { DataCard } from '../domain/data-cards'
 import type { ClientDictionary } from '../i18n/dictionary'
-import { intlLocale, type Lang } from '../i18n/lang'
+import { intlLocale } from '../i18n/lang'
 import { useI18n } from '../i18n/useI18n'
 import { useDataCards } from '../map/disruptions'
 import { useSnapshot } from '../map/live'
 import { timezoneOf, useNetwork } from '../map/timetable'
 import { useHiddenModes } from '../map/view'
-import type { Mode } from '../timetable/format'
 import type { Network } from '../timetable/network'
 import { clockTime } from '../timetable/time'
 import type { SnapshotTrip } from '../tracker/index'
@@ -21,28 +20,14 @@ import styles from './DisruptionList.module.css'
 import { OpenTrip } from './OpenTrip'
 import { stopName } from './patternStops'
 import { fill } from './vehicleLabel'
-import { dayOf } from './wording'
 
 type Words = ClientDictionary['disruptions']
 
-/** A data card's sentence, with its time on the timetable's clock or its date in the language. */
-function sentenceOf(card: DataCard, words: Words['dataCards'], lang: Lang, timezone: string) {
-  const at = (moment: number) => clockTime(moment, timezone)
-  switch (card.kind) {
-    case 'paused':
-      return card.resumes === undefined
-        ? words.pausedNoDate
-        : words.paused.replace('{date}', dayOf(card.resumes, lang))
-    case 'no-answer':
-      return words.noAnswer.replace('{time}', at(card.since))
-    case 'mode-quiet':
-      // The snapshot's modes are the timetable's.
-      return words.modeQuiet[card.mode as Mode].replace('{time}', at(card.since))
-    case 'updates-stale':
-      return card.since === undefined
-        ? words.updatesNever
-        : words.updatesStale.replace('{time}', at(card.since))
-  }
+/** A data card's sentence, with its time on the timetable's clock. */
+function sentenceOf(card: DataCard, words: Words['dataCards'], timezone: string) {
+  return card.since === undefined
+    ? words.updatesNever
+    : words.updatesStale.replace('{time}', clockTime(card.since, timezone))
 }
 
 /**
@@ -50,7 +35,7 @@ function sentenceOf(card: DataCard, words: Words['dataCards'], lang: Lang, timez
  * Mylder's: each a data feed card whose title says what is missing and since when.
  */
 function DataCards({ timezone }: { timezone: string }) {
-  const { lang, dictionary } = useI18n()
+  const { dictionary } = useI18n()
   const words = dictionary.disruptions.dataCards
   const cards = useDataCards()
   if (cards.length === 0) return null
@@ -58,10 +43,10 @@ function DataCards({ timezone }: { timezone: string }) {
     <ul aria-label={words.title} className={styles.cards}>
       {cards.map((card) => (
         <DisruptionCard
-          key={card.kind === 'mode-quiet' ? `${card.kind}-${card.mode}` : card.kind}
+          key={card.kind}
           render={<li />}
           severity="data"
-          title={sentenceOf(card, words, lang, timezone)}
+          title={sentenceOf(card, words, timezone)}
         >
           <Text variant="caption" emphasis="secondary" render={<p />}>
             {words.mine}

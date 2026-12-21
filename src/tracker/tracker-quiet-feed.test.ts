@@ -67,7 +67,6 @@ describe('a quiet SIRI-ET feed, replayed from the recording', () => {
   const recorded: Updates = { kind: 'recording', folder: RECORDING }
   const onTimetable = trackerLayer({
     timetable,
-    source: { kind: 'timetable' },
     updates: recorded,
     cpu: stoppedCpu,
   })
@@ -174,7 +173,6 @@ const pausedListener = async ({
 const onListener = (http: Layer.Layer<Http.HttpClient.HttpClient>) =>
   trackerLayer({
     timetable,
-    source: { kind: 'timetable' },
     updates: { kind: 'siri' },
     listener: LISTENER,
     updatesHttp: http,

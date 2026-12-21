@@ -8,11 +8,11 @@
 // Estimated where the board's own realtime for it is newer than anything the map has. Perron's
 // DepartureRow draws them.
 import type { DataState } from '../domain/data-state.ts'
-import { followsExpected, shownAt, updatedState } from '../domain/departure.ts'
+import { followsExpected, shownAt } from '../domain/departure.ts'
 import type { LineBadgeProps } from '@mylder/perron'
 import type { Mode } from '../timetable/format.ts'
 import { clockTime } from '../timetable/time.ts'
-import type { AnswerSource, StopDeparture } from '../tracker/index.ts'
+import type { StopDeparture } from '../tracker/index.ts'
 
 /** The struck timetabled time shows from a minute's difference. */
 const STRIKE_FROM = 60_000
@@ -62,18 +62,12 @@ export function departureTimes(
 
 /**
  * A departure's state now: its trip's on the map (`onMap`), aged by the clock, where the page's
- * snapshot carries it, else the answer's; but a row the board gave realtime keeps it, Estimated
- * where the map has no current realtime for the trip.
+ * snapshot carries it, else the answer's.
  */
-export function departureState(
-  row: Pick<StopDeparture, 'state' | 'expected' | 'cancelled'>,
-  source: AnswerSource,
+export const departureState = (
+  row: Pick<StopDeparture, 'state'>,
   onMap: DataState | undefined,
-): DataState {
-  if (onMap === undefined) return row.state
-  const boardRealtime = source.kind === 'rejseplanen' && row.expected !== undefined
-  return boardRealtime && !row.cancelled ? updatedState(onMap) : onMap
-}
+): DataState => onMap ?? row.state
 
 /** The Perron S-tog and Metro lines a badge has colours for, by the token's last word. */
 const NAMED_LINES = new Set(['m1', 'm2', 'm3', 'm4', 'a', 'b', 'c', 'e', 'f', 'h'])

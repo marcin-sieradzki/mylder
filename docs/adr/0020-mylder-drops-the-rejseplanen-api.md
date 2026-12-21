@@ -19,3 +19,5 @@ This supersedes ADR 0002 (the API is the only realtime source), ADR 0009 (one ca
 - Tests, e2e journeys, the demo and `verify-mylder` run on the timetable source with SIRI-ET's recorded messages. `recordings/` keeps `siri-et`, `timetable-source`, `timetable-ending` and the aircraft answers.
 - The SIRI-ET listener and reader, the run lease and the store (#259), the motion code and the aircraft source are unchanged.
 - Bringing reported positions back takes a new ADR and a new source, such as a Danish SIRI-VM or GTFS-Realtime feed, none of which exists for Copenhagen today; not the API's old code.
+
+**Amended 20 December 2026:** a saved timetable is picked by `MYLDER_TIMETABLE_FROM=<folder>`, not by `MYLDER_SOURCE`, which takes `timetable` or is left empty (the default, the timetable source).

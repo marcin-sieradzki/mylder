@@ -20,10 +20,10 @@ import { Providers } from './Providers'
 
 // The map itself draws with WebGL, which jsdom lacks; the end-to-end test sees its canvas.
 
-/** A saved snapshot: the timetable source's, or a Rejseplanen recording's where one is named. */
-const saved = (name: string, recording = 'timetable-source'): Snapshot =>
+/** A saved snapshot of the timetable source. */
+const saved = (name: string): Snapshot =>
   JSON.parse(
-    readFileSync(join(process.cwd(), 'recordings', recording, 'snapshots', name), 'utf8'),
+    readFileSync(join(process.cwd(), 'recordings', 'timetable-source', 'snapshots', name), 'utf8'),
   ) as Snapshot
 
 /** The aircraft source's snapshot of a call in the weekday recording. */
@@ -97,7 +97,7 @@ describe('the top bar', () => {
     expect(within(screen.getByRole('banner')).getByText('Updated 07:20:00')).toBeInTheDocument()
   })
 
-  it('moves the time on with each snapshot built from an answer, in Danish', () => {
+  it('moves the time on with each snapshot, in Danish', () => {
     land(saved('0001.json'))
     renderScreen('da')
     const banner = screen.getByRole('banner')
@@ -106,16 +106,12 @@ describe('the top bar', () => {
     expect(within(banner).getByText('Opdateret 07:25:00')).toBeInTheDocument()
   })
 
-  it('keeps the last answer time while Rejseplanen gives none or the page is disconnected', () => {
-    land(saved('0001.json', 'weekday'))
+  it('keeps the last snapshot’s time while the page is disconnected', () => {
+    land(saved('0001.json'))
     renderScreen('da')
     const banner = screen.getByRole('banner')
-    // The month's calls ran out a minute later: that snapshot was built from no answer, and the
-    // page is Paused.
-    act(() => liveSnapshot.update({ snapshot: saved('0002.json', 'spent') }))
-    expect(within(banner).getByText('Opdateret 07:20:00, sat på pause')).toBeInTheDocument()
     act(() => liveSnapshot.update({ failingSince: Date.parse('2026-06-16T05:23:00Z') }))
-    expect(within(banner).getByText('Opdateret 07:20:00, sat på pause')).toBeInTheDocument()
+    expect(within(banner).getByText('Opdateret 07:20:00')).toBeInTheDocument()
   })
 
   it('adds "may be out of date" once the snapshot is older than its poll interval, by the server clock', () => {
@@ -332,9 +328,8 @@ describe('the top bar', () => {
     expect(screen.getByRole('dialog', { name: 'Overview' })).toBeInTheDocument()
   })
 
-  it('shows no time before a snapshot built from an answer has landed', () => {
-    act(() => liveSnapshot.update({ snapshot: saved('0001.json', 'spent') }))
+  it('shows no time before a snapshot has landed', () => {
     renderScreen('en')
-    expect(within(screen.getByRole('banner')).getByText('Updated —, paused')).toBeInTheDocument()
+    expect(within(screen.getByRole('banner')).getByText('Updated —')).toBeInTheDocument()
   })
 })

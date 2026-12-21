@@ -50,13 +50,11 @@ const delaysOff = JSON.parse(
   ),
 ) as Snapshot
 
-/**
- * The `empty` recording's first minute: Rejseplanen's answers with every trip Timetable only and
- * none with a delay, SIRI-ET off. Rejseplanen can send delays, so the delays are on.
- */
-const empty = JSON.parse(
-  readFileSync(join(process.cwd(), 'recordings', 'empty', 'snapshots', '0001.json'), 'utf8'),
-) as Snapshot
+/** The SIRI-ET minute with no trip carrying a delay: the feed is on, so the delays are. */
+const noDelay: Snapshot = {
+  ...minute2,
+  trips: minute2.trips.map((trip) => ({ ...trip, delay: undefined })),
+}
 
 /** Whether the page is as narrow as a phone, as each test sets it. */
 let phone = false
@@ -232,16 +230,14 @@ describe('the Latest now pill', () => {
   })
 
   it('shows "—" on a source that sends delays when no trip has one', async () => {
-    vi.stubGlobal('fetch', timetableRoutesOf('empty'))
-    await open('en', empty)
+    await open('en', noDelay)
     expect(await within(banner()).findByText(/^Latest now/)).toHaveTextContent(
       /^Latest now —Delay unknown · the Metro sends no delays$/,
     )
   })
 
   it('shows "—" in Danish on a source that sends delays when no trip has one', async () => {
-    vi.stubGlobal('fetch', timetableRoutesOf('empty'))
-    await open('da', empty)
+    await open('da', noDelay)
     expect(await within(banner()).findByText(/^Mest forsinket nu/)).toHaveTextContent(
       /^Mest forsinket nu —.+ · Metroen sender ingen forsinkelser$/,
     )

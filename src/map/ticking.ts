@@ -1,7 +1,8 @@
-// A value read from a live store at its server's time, such as the data states or the page
-// notices (docs/live-data.md, "What ages where"). It ticks on each whole second of that store's
-// server clock while anything watches it, and only a tick or a landed snapshot moves it on, so a
-// read, such as a render each frame, is cheap and gives what the subscribers last heard.
+// A value read from a live store at its server's time, such as the data states or whether the
+// snapshot may be out of date (docs/live-data.md, "What ages where"). It ticks on each whole
+// second of that store's server clock while anything watches it, and only a tick or a landed
+// snapshot moves it on, so a read, such as a render each frame, is cheap and gives what the
+// subscribers last heard.
 import 'client-only'
 import { serverNow, type LiveState } from './live.ts'
 

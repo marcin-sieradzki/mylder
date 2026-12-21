@@ -1,17 +1,14 @@
 // City pulse's figures (docs/screens.md, "City pulse"), from the snapshot and the states by the
 // clock alone, so the figures and the dots never disagree. Each figure follows the mode filters;
 // a figure the data can't back is none, with the reason it can't be known.
-import { liveLimit, type DataState } from '../domain/data-state'
-import { describeSource, NOT_IN_SIRI_ET } from '../domain/source'
+import type { DataState } from '../domain/data-state'
+import { NOT_IN_SIRI_ET } from '../domain/source'
 import { delaysOn } from '../map/live'
 import type { DataStates } from '../map/states'
 import { onMap } from '../map/vehicles'
 import { MODES, type Mode } from '../timetable/format'
 import type { Snapshot, SnapshotTrip } from '../tracker/index'
-import { carriesDelays, DELAY_KNOWN } from './delays'
-
-/** Why the average delay is "—": too few trips carry one for a mean, or positions are paused. */
-export type DelayUnknown = 'paused' | 'too-few'
+import { DELAY_KNOWN } from './delays'
 
 /** A share of a mode's trips: how many have an update, of how many. */
 export interface Share {
@@ -58,10 +55,9 @@ export interface Pulse {
   readonly inService: number
   /**
    * The mean delay in seconds, when at least `MIN_DELAYS` trips carry one, or why it can't be
-   * known; none when the snapshot carries no delays at all, or on a source with no positions, such
-   * as the timetable, with SIRI-ET's delays off.
+   * known; none with SIRI-ET's delays off.
    */
-  readonly delay?: { readonly mean: number; readonly count: number } | DelayUnknown
+  readonly delay?: { readonly mean: number; readonly count: number } | 'too-few'
   /**
    * With SIRI-ET's delays on, per mode the trips on the map with an update this service day over
    * all its trips on the map, Waiting ones included: the share the run's log line gives, which a
@@ -82,52 +78,28 @@ export const MIN_DELAYS = 20
 
 const NO_FILTER: ReadonlySet<Mode> = new Set()
 
-/**
- * When positions are paused (docs/data-states.md, "Paused"): never on a source that asks
- * Rejseplanen nothing, such as the timetable; at once when the month's calls are spent or no
- * position is asked for, else the moment the latest good answer is older than the Live limit; none
- * while the API answers well.
- */
-export function pausedFrom(snapshot: Snapshot): number | undefined {
-  if (!describeSource(snapshot.source.kind).callsRejseplanen) return undefined
-  if (snapshot.budget.level === 'spent' || snapshot.positionMode === 'none') return -Infinity
-  if (snapshot.api.status === 'ok') return undefined
-  const answered = Math.min(snapshot.api.since, snapshot.fetched)
-  return answered + liveLimit(snapshot.pollInterval, snapshot.positionMode)
-}
-
-/** The figures, with `states` the trips' states by the clock and `paused` whether positions are. */
-export function pulseOf(
-  snapshot: Snapshot,
-  states: DataStates,
-  hidden: ReadonlySet<Mode>,
-  paused: boolean,
-): Pulse {
+/** The figures, with `states` the trips' states by the clock. */
+export function pulseOf(snapshot: Snapshot, states: DataStates, hidden: ReadonlySet<Mode>): Pulse {
   const stateOf = (trip: SnapshotTrip) => states.get(trip.key) ?? trip.state
   const all = snapshot.trips.filter((trip) => onMap(trip, NO_FILTER))
   const shown = all.filter((trip) => onMap(trip, hidden))
   const underway = shown.filter((trip) => !trip.waiting)
   const moving = underway.filter((trip) => stateOf(trip) !== 'no-signal')
-  const noPositions = !describeSource(snapshot.source.kind).positions
 
   const delayKnown = (trip: SnapshotTrip) =>
     trip.mode !== 'metro' && trip.delay !== undefined && DELAY_KNOWN.has(stateOf(trip))
   const delays = shown.filter(delayKnown).map((trip) => trip.delay!)
-  // Whether the answers carry delays is the city's, so a filter or a quiet hour never swaps the
-  // figure for another: under the minimum it says so. With no positions, only SIRI-ET's delays,
-  // when they are on, can bring one.
+  // Only SIRI-ET's delays, when they are on, bring one, so a filter or a quiet hour never swaps
+  // the figure for another: under the minimum it says so.
   const delaysAreOn = delaysOn(snapshot)
-  const hasDelayFigure = noPositions ? delaysAreOn : carriesDelays(snapshot)
-  const delay: Pulse['delay'] = !hasDelayFigure
+  const delay: Pulse['delay'] = !delaysAreOn
     ? undefined
-    : paused
-      ? 'paused'
-      : delays.length < MIN_DELAYS
-        ? 'too-few'
-        : {
-            mean: delays.reduce((sum, each) => sum + each, 0) / delays.length,
-            count: delays.length,
-          }
+    : delays.length < MIN_DELAYS
+      ? 'too-few'
+      : {
+          mean: delays.reduce((sum, each) => sum + each, 0) / delays.length,
+          count: delays.length,
+        }
 
   const shownModes = MODES.filter(
     (mode) => !hidden.has(mode) && all.some((trip) => trip.mode === mode),

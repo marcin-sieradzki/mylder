@@ -1,20 +1,16 @@
 'use client'
 
 import { Dialog, FactList, Kbd, Link, Section, Text, VehicleDotLabel } from '@mylder/perron'
-import { describeSource } from '../domain/source'
 import type { ClientDictionary } from '../i18n/dictionary'
-import { intlLocale } from '../i18n/lang'
 import { useI18n } from '../i18n/useI18n'
 import { useAircraftProvider } from '../map/aircraft'
-import { delaysOn, useSnapshot, useSource } from '../map/live'
+import { delaysOn, useSnapshot } from '../map/live'
 import { timezoneOf, useNetwork } from '../map/timetable'
 import { clockTime } from '../timetable/time'
 import type { Snapshot } from '../tracker/index'
 import { aboutDialog, useAboutOpen } from './about'
-import { budgetLine, intervalOf } from './budget'
 import styles from './AboutDialog.module.css'
 import { compose } from './compose'
-import { sourceWords } from './sourceWords'
 import {
   aircraftCredit,
   CC_BY,
@@ -38,34 +34,6 @@ const STATES = [
   ['no-signal', 'noSignal'],
 ] as const
 
-/** Where the page's vehicles come from, by the source's name and its scenario or recording. */
-function sourceOf({ source }: Snapshot, dictionary: ClientDictionary): string {
-  const { named } = describeSource(source.kind)
-  return sourceWords(dictionary, named).replace('{name}', source.name ?? '')
-}
-
-/**
- * What the page says of its vehicles when they aren't Rejseplanen's live data: on the timetable
- * source that they are the timetable's plan, on a simulation or a recording that they aren't real.
- */
-function sourceNoteOf({ source }: Snapshot, dictionary: ClientDictionary) {
-  const { note } = describeSource(source.kind)
-  return note && sourceWords(dictionary, note)
-}
-
-/**
- * Rejseplanen's own realtime time, as the status gives it; on a source that asks Rejseplanen
- * nothing, such as the timetable, that its realtime isn't connected yet rather than that the time
- * is unknown.
- */
-function apiTimeOf(snapshot: Snapshot, timezone: string, dictionary: ClientDictionary) {
-  if (!describeSource(snapshot.source.kind).callsRejseplanen) {
-    return dictionary.onTimetable.notConnected
-  }
-  const apiTime = snapshot.apiTime ? Date.parse(snapshot.apiTime) : Number.NaN
-  return Number.isNaN(apiTime) ? undefined : clockTime(apiTime, timezone, { seconds: true })
-}
-
 /**
  * SIRI-ET's delays as a source, with the moment their latest message came, when they are on;
  * none when they are off.
@@ -81,46 +49,24 @@ function delaysOf(snapshot: Snapshot, timezone: string, dictionary: ClientDictio
 
 /** The page's status from the snapshot (docs/screens.md, "The About dialog"). */
 function PageStatus({ snapshot }: { snapshot: Snapshot | undefined }) {
-  const { lang, dictionary } = useI18n()
-  const words = dictionary.about
+  const { dictionary } = useI18n()
   const timezone = timezoneOf(useNetwork(snapshot?.timetableVersion))
-  const status = words.status
+  const status = dictionary.about.status
   if (!snapshot) return <FactList items={[{ label: status.source }]} />
-  const { budget } = snapshot
   const delays = delaysOf(snapshot, timezone, dictionary)
-  const notes: string[] = []
-  const sourceNote = sourceNoteOf(snapshot, dictionary)
-  if (sourceNote) notes.push(sourceNote)
-  if (budget.level === 'spent' && budget.resumes) {
-    notes.push(status.paused.replace('{date}', dayOf(budget.resumes, lang)))
-  } else {
-    const line = budgetLine(snapshot, dictionary)
-    if (line) notes.push(line)
-  }
   return (
     <>
-      {notes.map((note) => (
-        <Text key={note} render={<p />}>
-          {note}
-        </Text>
-      ))}
+      <Text render={<p />}>{dictionary.onTimetable.note}</Text>
       <FactList
         items={[
-          { label: status.source, value: sourceOf(snapshot, dictionary) },
-          { label: status.positions, value: status.positionModes[snapshot.positionMode] },
-          { label: status.apiTime, value: apiTimeOf(snapshot, timezone, dictionary) },
+          { label: status.source, value: dictionary.onTimetable.source },
           ...(delays ? [{ label: status.delays, value: delays }] : []),
           {
             label: status.updates,
             value: status.every.replace(
               '{interval}',
-              intervalOf(snapshot.pollInterval, dictionary.interval),
+              dictionary.interval.seconds.replace('{n}', String(snapshot.pollInterval)),
             ),
-          },
-          { label: status.budget, value: status.budgetLevels[budget.level] },
-          {
-            label: status.calls,
-            value: budget.calls.toLocaleString(intlLocale(lang)),
           },
           {
             label: status.store,
@@ -182,11 +128,7 @@ export function AboutDialog() {
   const snapshot = useSnapshot()
   const words = dictionary.about
   const prepared = snapshot?.status.timetable.prepared
-  const source = useSource()
   const delays = delaysOn(snapshot)
-  // Credited to the timetable alone on the timetable source, which asks for no realtime.
-  const transit =
-    source?.credit === 'timetable' ? dictionary.onTimetable.transit : words.credits.transit
   return (
     <Dialog
       title={words.title}
@@ -200,7 +142,7 @@ export function AboutDialog() {
         <Text render={<p />}>{words.nonCommercial}</Text>
         <Section title={words.credits.title}>
           <Text render={<p />}>
-            {compose(transit, {
+            {compose(dictionary.onTimetable.transit, {
               rejseplanen: <Link href={REJSEPLANEN}>Rejseplanen</Link>,
               licence: <Link href={CC_BY}>CC BY 4.0</Link>,
               date: prepared ? dayOf(prepared, lang) : '—',

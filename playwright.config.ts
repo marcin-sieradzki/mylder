@@ -1,30 +1,23 @@
 import { defineConfig, devices } from '@playwright/test'
 import {
-  API_RECORDING,
-  API_URL,
+  AIRCRAFT_RECORDING,
   CROWDED,
   CROWDED_PORT,
   DEFAULT_PORT,
   PORT,
   RECORDING,
-  SIMULATED_PORT,
-  SNAPSHOT_PORT,
   UPDATES,
   UPDATES_PORT,
 } from './e2e/recording'
-import { E2E_PORTS } from './scripts/ports.ts'
 
 // The production build runs on the timetable source, with MYLDER_SOURCE unset as production
 // meets it, and SIRI-ET's updates from their recording, which brings its own timetable and clock,
 // with the weekday recording's aircraft. A second server on the same build runs with updates off
 // too, as a deployment that forgets both would, to prove the default source, the timetable,
-// starts, and a third the same as the first with the aircraft off, for the delays' tests, which
-// start its clock themselves. The rest are API only, tagged `@api-only` in the tests that ask
-// them, and go with the Rejseplanen API (spec #263): the weekday recording of its answers twice,
-// once for the snapshot route's tests alone, which count its calls, and once for the journeys that
-// need its banner; the crowded recording, where more trains stand at
-// one stop than its panel lists before "Show all"; and the simulation, chosen by name. All but the
-// first and the weekday one have the aircraft off, so no test calls adsb.lol.
+// starts; a third the same as the first with the aircraft off, for the delays' tests, which start
+// its clock themselves; and a fourth on the crowded timetable, where more trains stand at one stop
+// than its panel lists before "Show all". All but the first have the aircraft off, so no test
+// calls adsb.lol.
 
 /** The timetable source as production meets it, with SIRI-ET's updates from the recording. */
 const onSiriEt = (port: number) =>
@@ -52,7 +45,7 @@ export default defineConfig({
       port: PORT,
       env: {
         MYLDER_UPDATES: `recording:${RECORDING}`,
-        MYLDER_AIRCRAFT_SOURCE: `recording:${API_RECORDING}`,
+        MYLDER_AIRCRAFT_SOURCE: `recording:${AIRCRAFT_RECORDING}`,
       },
       reuseExistingServer: !process.env.CI,
     },
@@ -71,41 +64,9 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
     },
     {
-      command: `npm start -- --port ${E2E_PORTS.weekday}`,
-      // Ready once its first run is made, so the first journey that opens it meets the recording's
-      // answers, not the first request's run on the timetable alone.
-      url: `${API_URL}/api/snapshot`,
-      env: {
-        MYLDER_SOURCE: `recording:${API_RECORDING}`,
-        MYLDER_AIRCRAFT_SOURCE: `recording:${API_RECORDING}`,
-        MYLDER_UPDATES: 'off',
-      },
-      reuseExistingServer: !process.env.CI,
-    },
-    {
-      command: `npm start -- --port ${SNAPSHOT_PORT}`,
-      port: SNAPSHOT_PORT,
-      env: {
-        MYLDER_SOURCE: `recording:${API_RECORDING}`,
-        MYLDER_AIRCRAFT_SOURCE: 'off',
-        MYLDER_UPDATES: 'off',
-      },
-      reuseExistingServer: !process.env.CI,
-    },
-    {
-      command: `npm start -- --port ${CROWDED_PORT}`,
+      command: `env -u MYLDER_SOURCE -u MYLDER_UPDATES npm start -- --port ${CROWDED_PORT}`,
       port: CROWDED_PORT,
-      env: {
-        MYLDER_SOURCE: `recording:${CROWDED}`,
-        MYLDER_AIRCRAFT_SOURCE: 'off',
-        MYLDER_UPDATES: 'off',
-      },
-      reuseExistingServer: !process.env.CI,
-    },
-    {
-      command: `npm start -- --port ${SIMULATED_PORT}`,
-      port: SIMULATED_PORT,
-      env: { MYLDER_SOURCE: 'simulated', MYLDER_AIRCRAFT_SOURCE: 'off', MYLDER_UPDATES: 'off' },
+      env: { MYLDER_TIMETABLE_FROM: CROWDED, MYLDER_AIRCRAFT_SOURCE: 'off' },
       reuseExistingServer: !process.env.CI,
     },
   ],

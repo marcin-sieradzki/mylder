@@ -3,8 +3,8 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { readNetwork } from './network.ts'
 
-// The weekday recording's timetable: the fixture feed, prepared by the timetable job.
-const dir = join(process.cwd(), 'recordings', 'weekday', 'timetable')
+// The timetable source recording's timetable: the fixture feed, prepared by the timetable job.
+const dir = join(process.cwd(), 'recordings', 'timetable-source', 'timetable')
 const json = (name: string): unknown => JSON.parse(readFileSync(join(dir, name), 'utf8'))
 const manifest = json('manifest.json') as { files: Record<string, string> }
 const files = () => ({

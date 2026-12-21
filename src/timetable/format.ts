@@ -13,7 +13,7 @@ export interface Box {
   readonly east: number
 }
 
-/** The position poll's box (docs/live-data.md): the whole S-tog network, Helsingør, Roskilde. */
+/** The transit box (docs/live-data.md, "The box"): the whole S-tog network, Helsingør, Roskilde. */
 export const COPENHAGEN_BOX: Box = { south: 55.45, west: 12.05, north: 56.05, east: 12.7 }
 
 /** A calendar date as `YYYY-MM-DD`. */
@@ -79,7 +79,7 @@ export interface StopRecord {
 }
 
 export interface PlatformRecord {
-  /** The GTFS stop id without its leading zeros, as the API writes it: `8600626`. */
+  /** The GTFS stop id without its leading zeros, as SIRI-ET writes it: `8600626`. */
   readonly id: string
   /** The index of its Stop in `stops`. */
   readonly stop: number

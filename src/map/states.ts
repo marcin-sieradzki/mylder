@@ -26,13 +26,8 @@ const NONE: DataStates = new Map()
 
 /** Every trip's state in `snapshot` at `now`. */
 export function statesAt(snapshot: Snapshot, now: number): DataStates {
-  const context: DataStateContext = {
-    now,
-    fetched: snapshot.fetched,
-    health: snapshot.api,
-    // With SIRI-ET's feed on, whether it is fresh is judged by the clock here too.
-    ...updatesContext(snapshot.updates),
-  }
+  // Whether SIRI-ET's feed is fresh is judged by the clock here too.
+  const context: DataStateContext = { now, ...updatesContext(snapshot.updates) }
   return new Map(snapshot.trips.map((trip) => [trip.key, dataState(trip, context)]))
 }
 

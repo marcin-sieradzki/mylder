@@ -11,7 +11,6 @@ import { PHONE_QUERY } from '../map/highlight'
 import { liveSnapshot } from '../map/live'
 import { mapView, openPanel } from '../map/view'
 import type {
-  Disruption,
   Snapshot,
   StandingTrip,
   StopArrival,
@@ -21,7 +20,6 @@ import type {
 } from '../tracker/index'
 import { MapScreen } from './MapScreen'
 import { Providers } from './Providers'
-import { BOARD_GRACE } from './StopPanel'
 
 // A stop's departures panel from the stop route's answers saved with the timetable source's run,
 // at the start of its second minute, 07:21:00 in Copenhagen. jsdom has no server: the route
@@ -272,7 +270,7 @@ describe("a stop's departures", () => {
     expect(husum).not.toHaveTextContent('+2')
   })
 
-  it('ages a row’s state with its trip on the map, and keeps the board’s realtime Estimated', async () => {
+  it('ages a row’s state with its trip on the map', async () => {
     // The page's snapshot of the answers' minute, where the bus to Husum has gone quiet.
     const page = JSON.parse(
       readFileSync(
@@ -296,14 +294,8 @@ describe("a stop's departures", () => {
       ),
     }
     act(() => liveSnapshot.update({ snapshot }))
-    const { unmount } = openStop('en', '?stop=27532')
-    expect(row(await panel('Nørreport St.'), 'Husum Torv')).toHaveTextContent('No signal')
-    unmount()
-    answers.set('27532', fromBoard(NORREPORT))
     openStop('en', '?stop=27532')
-    const husum = row(await panel('Nørreport St.'), 'Husum Torv')
-    expect(husum).toHaveTextContent('Estimated')
-    expect(within(husum).getByText('07:38')).toHaveTextContent(/^~07:38$/)
+    expect(row(await panel('Nørreport St.'), 'Husum Torv')).toHaveTextContent('No signal')
   })
 
   it('says so when no departure leaves in the next 30 minutes', async () => {
@@ -324,24 +316,14 @@ describe("a stop's departures", () => {
     )
   })
 
-  it('says its times come from the timetable and the positions of 07:21:00', async () => {
+  it('says its times come from the timetable of 07:21:00', async () => {
     openStop('en', '?stop=27532')
     const stop = await panel('Nørreport St.')
-    expect(stop).toHaveTextContent('From the timetable')
-    expect(stop).toHaveTextContent('Timetable and positions 07:21:00')
-  })
-
-  it('names Rejseplanen and the time of its call when the answer came from the board', async () => {
-    // 07:21:20 in Copenhagen.
-    answers.set('27532', {
-      ...NORREPORT,
-      source: { kind: 'rejseplanen', at: NORREPORT.fetched + 20_000 },
-    })
-    openStop('en', '?stop=27532')
-    const stop = await panel('Nørreport St.')
-    expect(stop).toHaveTextContent('Rejseplanen · departures 07:21:20')
-    expect(stop).not.toHaveTextContent('may be out of date')
-    expect(stop).not.toHaveTextContent('From the timetable')
+    expect(stop).toHaveTextContent(
+      "Countdowns use the timetable alone; live times aren't connected yet.",
+    )
+    expect(stop).toHaveTextContent('Timetable · 07:21:00')
+    expect(stop).not.toHaveTextContent('positions')
   })
 
   it('says the same in Danish', async () => {
@@ -354,8 +336,8 @@ describe("a stop's departures", () => {
     const husum = row(stop, 'Husum Torv')
     expect(husum).toHaveTextContent('Beregnet')
     expect(within(husum).getByText('07:38')).toHaveTextContent(/^~07:38$/)
-    expect(stop).toHaveTextContent('Fra køreplanen')
-    expect(stop).toHaveTextContent('Køreplan og positioner 07:21:00')
+    expect(stop).toHaveTextContent('Nedtællinger bruger kun køreplanen')
+    expect(stop).toHaveTextContent('Køreplan · 07:21:00')
   })
 
   it('says when none leave, in Danish', async () => {
@@ -398,155 +380,6 @@ describe("a stop's departures", () => {
     act(() => (document.activeElement as HTMLElement | null)?.blur())
     fireEvent.keyDown(document.body, { key: 'Escape' })
     expect(window.location.search).toBe('')
-  })
-})
-
-/** `answer` as a board call made `ago` ms before the answers' moment gives it. */
-const fromBoard = (answer: StopDepartures, ago = 0): StopDepartures => ({
-  ...answer,
-  source: { kind: 'rejseplanen', at: answer.fetched - ago },
-})
-
-const HOUR = 3600_000
-
-/** A message as the stop's answer carries it: Rejseplanen's, in Danish, with its validity. */
-const message = (id: string, head: string, from: number, to: number): Disruption => ({
-  fieldsKind: 'service-notice',
-  modes: ['bus'],
-  from,
-  to,
-  message: {
-    id,
-    head,
-    lead: 'Linje 5C kører ikke via Nørreport.',
-    affectedStops: {
-      StopLocation: [{ name: 'Nørreport St.', extId: '27532', lon: 12.5718, lat: 55.6834 }],
-    },
-  },
-})
-const CLOSED = message(
-  'm1',
-  'Nørreport lukket for busser',
-  NORREPORT.fetched - HOUR,
-  NORREPORT.fetched + HOUR,
-)
-const WORKS = message(
-  'm2',
-  'Sporarbejde ved Nørreport',
-  NORREPORT.fetched + 2 * 24 * HOUR,
-  NORREPORT.fetched + 3 * 24 * HOUR,
-)
-
-describe("a stop's departures from its board", () => {
-  it('shows the board’s track on a row that has one', async () => {
-    answers.set('27532', withRow(fromBoard(NORREPORT), E_TO_KOGE, { track: '4' }))
-    openStop('en', '?stop=27532')
-    expect(row(await panel('Nørreport St.'), 'Køge St.')).toHaveTextContent('Track 4')
-  })
-
-  it('shows the stop’s messages as cards, those starting later under Later', async () => {
-    answers.set('27532', { ...fromBoard(NORREPORT), messages: [WORKS, CLOSED] })
-    openStop('en', '?stop=27532')
-    const stop = await panel('Nørreport St.')
-    const cards = within(stop).getByRole('region', { name: 'Messages' })
-    const [closed, works] = within(cards).getAllByRole('listitem')
-    expect(closed).toHaveTextContent('Service notice')
-    expect(closed).toHaveTextContent('Nørreport lukket for busser')
-    expect(closed).toHaveTextContent('Linje 5C kører ikke via Nørreport.')
-    expect(closed).toHaveTextContent('Affects Nørreport St.')
-    expect(cards).toHaveTextContent('From Rejseplanen, in Danish')
-    expect(works).toHaveTextContent('Planned works')
-    expect(works).toHaveTextContent('Sporarbejde ved Nørreport')
-    expect(within(stop).getByRole('heading', { name: 'Later' })).toBeInTheDocument()
-  })
-
-  it('says a board answer well past its minute may be out of date', async () => {
-    // Called at 07:19:30, 90 s before the answers' moment.
-    answers.set('27532', fromBoard(NORREPORT, 90_000))
-    openStop('en', '?stop=27532')
-    expect(await panel('Nørreport St.')).toHaveTextContent(
-      'Rejseplanen · departures 07:19:30, may be out of date',
-    )
-  })
-
-  it('says the same in Danish', async () => {
-    answers.set('27532', {
-      ...withRow(fromBoard(NORREPORT, 90_000), E_TO_KOGE, { track: '4' }),
-      messages: [CLOSED, WORKS],
-    })
-    openStop('da', '?stop=27532')
-    const stop = await panel('Nørreport St.')
-    expect(row(stop, 'Køge St.')).toHaveTextContent('Spor 4')
-    const cards = within(stop).getByRole('region', { name: 'Meddelelser' })
-    expect(within(cards).getAllByRole('listitem')[0]).toHaveTextContent('Driftsmeddelelse')
-    expect(cards).toHaveTextContent('Fra Rejseplanen')
-    expect(cards).not.toHaveTextContent('in Danish')
-    expect(within(stop).getByRole('heading', { name: 'Senere' })).toBeInTheDocument()
-    expect(stop).toHaveTextContent('Rejseplanen · afgange 07:19:30, måske forældet')
-  })
-})
-
-describe('a board’s source line as its minute runs out', () => {
-  // Each board is called at the answers' moment, 07:21:00, and due again a minute later; here the
-  // next answer never lands. How long the panel may take to bring it is `BOARD_GRACE`.
-  const MINUTE = 60_000
-
-  // The panel's second ticks on fake timers, so the clock moves with no wait.
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: NORREPORT.fetched })
-  })
-
-  /** Opens `search` in English and lets the stop's answers land. */
-  async function open(search: string) {
-    openStop('en', search)
-    await act(() => vi.advanceTimersByTimeAsync(0))
-    return screen.getByRole('dialog', { name: 'Nørreport St.' })
-  }
-
-  /**
-   * Moves the server's clock to `after` ms past the answers' moment, then on to the panel's next
-   * second, when it reads the clock again.
-   */
-  async function moveClock(after: number) {
-    vi.setSystemTime(NORREPORT.fetched + after)
-    await act(() => vi.advanceTimersByTimeAsync(1_000))
-  }
-
-  it('keeps a fresh departure board unmarked past its minute while the next is on its way', async () => {
-    answers.set('27532', fromBoard(NORREPORT))
-    const stop = await open('?stop=27532')
-    const koge = row(stop, 'Køge St.')
-    expect(koge).toHaveTextContent('8 min')
-    // The panel's first ask again, at its latest.
-    await moveClock(MINUTE + 4_000)
-    expect(koge).toHaveTextContent('7 min')
-    expect(stop).toHaveTextContent('Rejseplanen · departures 07:21:00')
-    expect(stop).not.toHaveTextContent('may be out of date')
-    // Its second, when the CDN gave the first the old answer.
-    await moveClock(MINUTE + 13_000)
-    expect(stop).not.toHaveTextContent('may be out of date')
-  })
-
-  it('keeps a fresh arrival board unmarked past its minute while the next is on its way', async () => {
-    arrivalAnswers.set('27532', {
-      ...NORREPORT_ARRIVALS,
-      source: { kind: 'rejseplanen', at: NORREPORT_ARRIVALS.fetched },
-    })
-    const arrivals = within(await open('?stop=27532&board=arrivals')).getByRole('tabpanel', {
-      name: 'Arrivals',
-    })
-    expect(within(arrivals).getByRole('list', { name: 'Arrivals' })).toBeInTheDocument()
-    await moveClock(MINUTE + 4_000)
-    expect(arrivals).toHaveTextContent('Rejseplanen · arrivals 07:21:00')
-    expect(arrivals).not.toHaveTextContent('may be out of date')
-  })
-
-  it('says a board whose next answer is overdue may be out of date', async () => {
-    // A failed ask keeps the answer it had, so it ages past the same mark.
-    answers.set('27532', fromBoard(NORREPORT))
-    const stop = await open('?stop=27532')
-    await moveClock(MINUTE + BOARD_GRACE + 1_000)
-    expect(stop).toHaveTextContent('Rejseplanen · departures 07:21:00, may be out of date')
   })
 })
 
@@ -641,7 +474,7 @@ describe("a Metro platform's departures", () => {
 
 const BUS_991 = 'bus.991.7ce514fd98.20260616.0700'
 
-/** An S-tog standing at track `track` of Refshaleøen, as a board would give it, by hand. */
+/** An S-tog standing at Refshaleøen, `n` minutes from the answers' moment, by hand. */
 const standingTrain = (n: number, change: Partial<StandingTrip> = {}): StandingTrip => ({
   trip: `s-tog.A.standing${n}.20260616.0700`,
   line: 'A',
@@ -649,7 +482,6 @@ const standingTrain = (n: number, change: Partial<StandingTrip> = {}): StandingT
   colour: 'perron-color-transit-line-a',
   headsign: `Destination ${n}`,
   platform: '48645',
-  track: String(n),
   scheduled: REFSHALEOEN.fetched + n * 60_000,
   expected: REFSHALEOEN.fetched + n * 60_000,
   departs: REFSHALEOEN.fetched + n * 60_000,
@@ -685,14 +517,6 @@ describe('the trips standing at a stop’s platforms', () => {
     expect(within(departures).getByRole('list', { name: 'Departures' })).toHaveTextContent(
       'Teglholmen',
     )
-  })
-
-  it('gives a standing trip’s track, as its board names it', async () => {
-    answers.set('48645', standingAt([standingTrain(5)]))
-    openStop('en', '?stop=48645')
-    const [train] = within(standingSection(await panel('Refshaleøen'))).getAllByRole('listitem')
-    expect(train).toHaveTextContent('Track 5')
-    expect(train).toHaveTextContent('Estimated')
   })
 
   it('says a trip that ends here ends here, with no time it leaves', async () => {
@@ -812,7 +636,7 @@ describe('the trips standing at a stop’s platforms', () => {
     const [bus] = within(section).getAllByRole('listitem')
     expect(bus).toHaveTextContent('Beregnet')
     fireEvent.click(within(section).getByRole('button', { name: 'Vis alle 6' }))
-    expect(within(section).getAllByRole('listitem')[1]).toHaveTextContent('Spor 1')
+    expect(within(section).getAllByRole('listitem')[1]).toHaveTextContent('Destination 1')
     expect(within(section).getAllByRole('listitem')[5]).toHaveTextContent('Slutter her')
     expect(within(section).getByRole('button', { name: 'Vis færre' })).toBeInTheDocument()
     unmount()
@@ -945,29 +769,11 @@ describe('the Departures and Arrivals tabs', () => {
         'No arrivals in the next 30 minutes for the vehicle types shown.',
       ),
     ).toBeInTheDocument()
-    expect(arrivals).toHaveTextContent('From the timetable')
-    expect(arrivals).toHaveTextContent('Timetable and positions 07:21:00')
-    // The note says where these times come from: no arrival board was asked.
+    expect(arrivals).toHaveTextContent('Timetable · 07:21:00')
     expect(arrivals).toHaveTextContent(
-      'Countdowns use the timetable, moved by the delay the positions show where a trip has one; the rest use the timetable alone, and say so.',
+      "Countdowns use the timetable alone; live times aren't connected yet.",
     )
     expect(arrivals).not.toHaveTextContent('Rejseplanen')
-  })
-
-  it('give an arrival board’s answer the departures’ note, of Rejseplanen’s expected times', async () => {
-    arrivalAnswers.set('27532', {
-      ...NORREPORT_ARRIVALS,
-      source: { kind: 'rejseplanen', at: NORREPORT_ARRIVALS.fetched },
-    })
-    openStop('en', '?stop=27532&board=arrivals')
-    const arrivals = within(await panel('Nørreport St.')).getByRole('tabpanel', {
-      name: 'Arrivals',
-    })
-    expect(
-      await within(arrivals).findByText(
-        "Countdowns use Rejseplanen's expected times where it has them; the rest use the timetable, and say so.",
-      ),
-    ).toBeInTheDocument()
   })
 
   it('keep a cancelled arrival, marked Cancelled with its countdown struck', async () => {
@@ -991,42 +797,12 @@ describe('the Departures and Arrivals tabs', () => {
     expect(within(list).getAllByRole('listitem')).toHaveLength(10)
   })
 
-  it('name Rejseplanen and the time of its call, and give each arrival the board’s track', async () => {
-    // 07:21:20 in Copenhagen.
-    arrivalAnswers.set('27532', {
-      ...withArrival(NORREPORT_ARRIVALS, E_FROM_HOLTE, { track: '4' }),
-      source: { kind: 'rejseplanen', at: NORREPORT_ARRIVALS.fetched + 20_000 },
-    })
-    openStop('en', '?stop=27532&board=arrivals')
-    const arrivals = within(await panel('Nørreport St.')).getByRole('tabpanel', {
-      name: 'Arrivals',
-    })
-    const list = await within(arrivals).findByRole('list', { name: 'Arrivals' })
-    expect(row(list, 'From Holte St.')).toHaveTextContent('Track 4')
-    expect(arrivals).toHaveTextContent('Rejseplanen · arrivals 07:21:20')
-    expect(arrivals).not.toHaveTextContent('From the timetable')
-    expect(arrivals).not.toHaveTextContent('Timetable and positions')
-  })
-
   it('leave out the modes the filters hide', async () => {
     openStop('en', '?stop=27532&board=arrivals&hide=s-tog')
     const stop = await panel('Nørreport St.')
     const list = await within(stop).findByRole('list', { name: 'Arrivals' })
     expect(within(list).getAllByRole('listitem')).toHaveLength(4)
     expect(list).not.toHaveTextContent('Holte St.')
-  })
-
-  it('show each list’s own messages under its own tab', async () => {
-    answers.set('27532', { ...NORREPORT, messages: [WORKS] })
-    arrivalAnswers.set('27532', { ...NORREPORT_ARRIVALS, messages: [CLOSED] })
-    openStop('en', '?stop=27532')
-    const stop = await panel('Nørreport St.')
-    const departures = within(stop).getByRole('tabpanel', { name: 'Departures' })
-    expect(departures).toHaveTextContent('Sporarbejde ved Nørreport')
-    const arrivals = await choose(stop, 'Arrivals')
-    const cards = await within(arrivals).findByRole('region', { name: 'Messages' })
-    expect(cards).toHaveTextContent('Nørreport lukket for busser')
-    expect(cards).not.toHaveTextContent('Sporarbejde ved Nørreport')
   })
 
   it('open an arrival’s trip, in place of the stop', async () => {
@@ -1077,9 +853,9 @@ describe('the Departures and Arrivals tabs', () => {
     expect(first).toHaveTextContent('Fra Holte St.')
     expect(row(rows, 'Fra Herlev Hospital, Sløjfen')).toHaveTextContent('Beregnet')
     expect(within(first).getByRole('button')).toHaveAccessibleName('S-tog E fra Holte St.')
-    expect(arrivals).toHaveTextContent('Køreplan og positioner 07:21:00')
+    expect(arrivals).toHaveTextContent('Køreplan · 07:21:00')
     expect(arrivals).toHaveTextContent(
-      'Nedtællinger bruger køreplanen, rykket med den forsinkelse, positionerne viser, hvor en tur har en; resten bruger køreplanen alene og siger det.',
+      'Nedtællinger bruger kun køreplanen; realtiden er ikke koblet på endnu.',
     )
     act(() => openPanel({ kind: 'stop', id: '8603313' }))
     const bellaCenter = await panel('Bella Center St.')
@@ -1103,8 +879,8 @@ describe('the Departures and Arrivals tabs', () => {
 
 describe('a stop opened by link before the page’s clock settles', () => {
   // This device's clock runs a day ahead of the server's, and no snapshot has landed yet to say
-  // by how much: a row read by it would say "Now", and a board answer "may be out of date".
-  const AHEAD = 24 * HOUR
+  // by how much: a row read by it would say "Now".
+  const AHEAD = 24 * 3600_000
 
   /**
    * Opens `search` on a page as it first paints, its modules loaded afresh so that no snapshot has
@@ -1132,19 +908,13 @@ describe('a stop opened by link before the page’s clock settles', () => {
   const countdowns = (list: HTMLElement) =>
     [...list.querySelectorAll('.pn-DepartureRow-countdown')].map((each) => each.textContent)
 
-  it('shows Departures with no countdown and a fresh source line until it settles', async () => {
-    answers.set('27532', { ...fromBoard(NORREPORT), messages: [CLOSED] })
+  it('shows Departures with no countdown until it settles', async () => {
     const { settle, unmount } = await openFresh('?stop=27532')
     const stop = await panel('Nørreport St.')
     const departures = within(stop).getByRole('list', { name: 'Departures' })
     expect(countdowns(departures)).toEqual(Array(10).fill('—Unknown'))
     expect(within(departures).getByText('07:29')).toHaveTextContent(/^~07:29$/)
-    expect(stop).toHaveTextContent('Rejseplanen · departures 07:21:00')
-    expect(stop).not.toHaveTextContent('may be out of date')
-    // The stop's messages read as at the moment of its answer.
-    expect(within(stop).getByRole('region', { name: 'Messages' })).toHaveTextContent(
-      'Nørreport lukket for busser',
-    )
+    expect(stop).toHaveTextContent('Timetable · 07:21:00')
     settle()
     expect(countdowns(departures)[0]).toBe('~8 min')
     expect(countdowns(departures)).not.toContain('—Unknown')
@@ -1161,17 +931,11 @@ describe('a stop opened by link before the page’s clock settles', () => {
     unmount()
   })
 
-  it('shows Arrivals with no countdown and a fresh source line until it settles', async () => {
-    arrivalAnswers.set('27532', {
-      ...NORREPORT_ARRIVALS,
-      source: { kind: 'rejseplanen', at: NORREPORT_ARRIVALS.fetched },
-    })
+  it('shows Arrivals with no countdown until it settles', async () => {
     const { settle, unmount } = await openFresh('?stop=27532&board=arrivals')
     const stop = await panel('Nørreport St.')
     const arrivals = await within(stop).findByRole('list', { name: 'Arrivals' })
     expect(countdowns(arrivals)).toEqual(Array(10).fill('—Unknown'))
-    expect(stop).toHaveTextContent('Rejseplanen · arrivals 07:21:00')
-    expect(stop).not.toHaveTextContent('may be out of date')
     settle()
     expect(countdowns(arrivals)[0]).toBe('~8 min')
     unmount()
@@ -1195,7 +959,7 @@ describe('the trips standing at a stop’s platforms, on a phone', () => {
     expect(within(section).queryByRole('button', { name: /Show all/ })).not.toBeInTheDocument()
   })
 
-  it('gives each its line, destination, track, time and data state, above the tabs', async () => {
+  it('gives each its line, destination, time and data state, above the tabs', async () => {
     answers.set('48645', standingAt([...REFSHALEOEN.standing, standingTrain(5)]))
     openStop('en', '?stop=48645')
     const stop = await panel('Refshaleøen')
@@ -1207,7 +971,6 @@ describe('the trips standing at a stop’s platforms, on a phone', () => {
     expect(bus).toHaveTextContent('2 min')
     expect(within(bus).getByText('07:23')).toHaveTextContent(/^~07:23$/)
     expect(train).toHaveTextContent('Destination 5')
-    expect(train).toHaveTextContent('Track 5')
     expect(train).toHaveTextContent('Estimated')
     expect(train).toHaveTextContent('07:26')
     expect(section.compareDocumentPosition(tabs(stop))).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
@@ -1253,7 +1016,7 @@ describe('the trips standing at a stop’s platforms, on a phone', () => {
     expect(within(section).getByRole('list', { name: 'Ved perronerne nu' })).toBeInTheDocument()
     const [bus, train] = within(section).getAllByRole('listitem')
     expect(bus).toHaveTextContent('Beregnet')
-    expect(train).toHaveTextContent('Spor 5')
+    expect(train).toHaveTextContent('Destination 5')
     unmount()
     act(() => openPanel(undefined))
     openStop('da', '?stop=27532')

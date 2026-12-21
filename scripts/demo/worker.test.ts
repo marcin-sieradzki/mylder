@@ -24,7 +24,9 @@ describe("the demo's worker", () => {
     expect(modules).toContain('src/demo/routes.ts')
   })
 
-  it('carries no module of the simulated Rejseplanen', () => {
-    expect(modules.filter((id) => id.startsWith('src/tracker/simulation/'))).toEqual([])
+  it('carries none of the server’s switches or the listener, which read its environment', () => {
+    expect(modules).not.toContain('src/tracker/runtime.ts')
+    expect(modules).not.toContain('src/tracker/source.ts')
+    expect(modules.filter((id) => id.startsWith('src/listener/'))).toEqual([])
   })
 })

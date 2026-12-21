@@ -1,24 +1,13 @@
 import { expect, test } from '@playwright/test'
-import {
-  API_ONLY,
-  API_RECORDING,
-  PORT,
-  savedApiSnapshots,
-  SIMULATED_URL,
-  SNAPSHOT_URL,
-} from './recording'
+import { PORT } from './recording'
 
 interface SnapshotLike {
   readonly source: unknown
   readonly fetched: number
   readonly nextDue: number
-  readonly positionMode: string
-  readonly budget: { readonly calls: number }
   readonly updates: { readonly kind: string; readonly fresh: boolean }
   readonly trips: readonly { readonly key: string }[]
 }
-
-const keys = (snapshot: SnapshotLike) => snapshot.trips.map((trip) => trip.key)
 
 test.describe('on the timetable source with SIRI-ET’s updates', () => {
   test.use({ baseURL: `http://localhost:${PORT}` })
@@ -47,37 +36,5 @@ test.describe('on the timetable source with SIRI-ET’s updates', () => {
 
   test('serves no disruption route: no message is asked for', async ({ request }) => {
     expect((await request.get('/api/disruptions')).status()).toBe(404)
-  })
-})
-
-test.describe('API only: the recorded and simulated Rejseplanen', API_ONLY, () => {
-  // In order, on a server of their own that no other test asks: a request that comes while another
-  // holds the first run gets the timetable alone, so the first request must make the run these
-  // tests read, and a stop or vehicle opened there would spend a call the count below doesn't
-  // expect.
-  test.describe.configure({ mode: 'default' })
-  test.use({ baseURL: SNAPSHOT_URL })
-
-  test('the snapshot route serves the recording, one call a run', async ({ request }) => {
-    const response = await request.get('/api/snapshot')
-    expect(response.status()).toBe(200)
-    const snapshot = (await response.json()) as SnapshotLike
-    expect(snapshot.source).toEqual({ kind: 'recording', name: API_RECORDING })
-    expect(snapshot.positionMode).toBe('alternating')
-    // Each run replays the next minute's answer, and the server's clock started at the
-    // recording's moment, so the snapshot is the frozen one for as many runs as it has made: one
-    // call each, with no stop or vehicle opened on this server.
-    const saved = savedApiSnapshots() as SnapshotLike[]
-    const frozen = saved[Math.min(snapshot.budget.calls, saved.length) - 1]
-    expect(snapshot.fetched - frozen.fetched).toBeLessThan(60_000)
-    expect(keys(snapshot)).toEqual(keys(frozen))
-  })
-
-  test('the simulation starts when MYLDER_SOURCE names it', async ({ request }) => {
-    const response = await request.get(`${SIMULATED_URL}/api/snapshot`)
-    expect(response.status()).toBe(200)
-    const snapshot = (await response.json()) as SnapshotLike
-    expect(snapshot.source).toEqual({ kind: 'simulated', name: 'weekday' })
-    expect(Array.isArray(snapshot.trips)).toBe(true)
   })
 })

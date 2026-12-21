@@ -6,8 +6,8 @@ import { useEffect, useRef, type MouseEvent } from 'react'
 import { useI18n } from '../i18n/useI18n'
 import { useAircraftOff } from '../map/aircraft'
 import { useAircraftCount } from '../map/aircraft-states'
-import { useLastAnswer, useSnapshot } from '../map/live'
-import { useOutOfDate, usePaused } from '../map/notices'
+import { useLastFetched, useSnapshot } from '../map/live'
+import { useOutOfDate } from '../map/notices'
 import { vehicleSpotlight } from '../map/spotlight'
 import { timezoneOf, useNetwork } from '../map/timetable'
 import { mapView, useAircraftHidden, useHiddenModes } from '../map/view'
@@ -65,9 +65,8 @@ export function TopBar() {
   const aircraftHidden = useAircraftHidden()
   const aircraftCount = useAircraftCount()
   const aircraftOff = useAircraftOff()
-  // The time the server received the latest position answer; while Paused it holds and says so.
-  const updatedAt = useLastAnswer()
-  const paused = usePaused()
+  // When the server built the latest snapshot the page has seen.
+  const updatedAt = useLastFetched()
   const outOfDate = useOutOfDate()
   const underway = underwayByMode(snapshot)
   const timezone = timezoneOf(network)
@@ -130,9 +129,7 @@ export function TopBar() {
         time={
           updatedAt === undefined ? undefined : clockTime(updatedAt, timezone, { seconds: true })
         }
-        // Mylder says a pause after the time, "Updated 07:20:00, paused", so it gives the whole
-        // phrase in its own words rather than Perron's "Paused ·" before it.
-        updatedLabel={dictionary.topBar[paused ? 'updatedPaused' : 'updated']}
+        updatedLabel={dictionary.topBar.updated}
         // Perron's own phrase, "Updated 07:20:00, may be out of date", in the page's language.
         outOfDate={outOfDate}
         // The group holds the Planes filter beside the modes, so it keeps Perron's own name,

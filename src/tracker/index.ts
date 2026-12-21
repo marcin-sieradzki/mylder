@@ -8,7 +8,6 @@ export type { StandingTrip } from './standing.ts'
 import type { Snapshot } from './snapshot.ts'
 
 export type { Snapshot, SnapshotTrip, NextCall } from './snapshot.ts'
-export type { Disruption } from './disruptions.ts'
 export type {
   AnswerLine,
   AnswerSource,
@@ -20,7 +19,6 @@ export type {
   StopInterval,
   TripCall,
   TripDetail,
-  TripMessage,
 } from './answers.ts'
 
 /** The whole-city snapshot: the stored one while it is fresh, else a new run's. */

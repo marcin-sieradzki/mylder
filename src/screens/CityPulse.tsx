@@ -2,30 +2,21 @@
 
 import { FactList, Meter, Section, Skeleton, Stat, Text } from '@mylder/perron'
 import { DataStateKey, ReportStrip } from '@mylder/perron/patterns'
-import { useEffect, useId, useMemo, useState, type ReactNode } from 'react'
-import { NO_SIGNAL_AFTER } from '../domain/data-state'
+import { useId, useMemo, type ReactNode } from 'react'
+import { UPDATES_FRESH } from '../domain/data-state'
 import { useI18n } from '../i18n/useI18n'
-import { useClockOffset, useLastAnswer, useSnapshot, useSource } from '../map/live'
-import { usePaused as usePageNoticePaused } from '../map/notices'
+import { useLastFetched, useSnapshot } from '../map/live'
 import { useDataStates } from '../map/states'
 import { timezoneOf, useNetwork } from '../map/timetable'
 import { useHiddenModes } from '../map/view'
 import { clockTime } from '../timetable/time'
 import type { Snapshot } from '../tracker/index'
-import { budgetLine } from './budget'
 import styles from './CityPulse.module.css'
 import { DayProfile } from './DayProfile'
 import { grouped } from './numbers'
 import { OPERATORS } from './operators'
 import { PositionsSource } from './PositionsSource'
-import {
-  pausedFrom,
-  pulseOf,
-  type DelayUnknown,
-  type MeterUnknown,
-  type ModeShare,
-  type Share,
-} from './pulse'
+import { pulseOf, type MeterUnknown, type ModeShare, type Share } from './pulse'
 
 /** A share's colour: green at or above 70 %, amber from 40 %, red under; provisional until #12. */
 const colourOf = ({ count, total }: Share) =>
@@ -97,21 +88,6 @@ function PulseLoading() {
 }
 
 /**
- * Whether positions are paused, for a component: at once when the month's calls are spent, and
- * from the moment the latest good answer passes the Live limit, by the server's clock.
- */
-function usePaused(snapshot: Snapshot | undefined, clockOffset: number): boolean {
-  const from = snapshot && pausedFrom(snapshot)
-  const [reached, setReached] = useState<number>()
-  useEffect(() => {
-    if (from === undefined || !Number.isFinite(from)) return
-    const timer = setTimeout(() => setReached(from), Math.max(0, from - clockOffset - Date.now()))
-    return () => clearTimeout(timer)
-  }, [from, clockOffset])
-  return from === -Infinity || (from !== undefined && reached === from)
-}
-
-/**
  * City pulse (docs/screens.md, "City pulse"): the key figures, with SIRI-ET's delays on a meter
  * for each mode's share of trips with an update, and how sure the map is,
  * from the snapshot and the states by the clock alone, so they age with the dots. Each follows the
@@ -124,12 +100,8 @@ export function CityPulse() {
   const snapshot = useSnapshot()
   const states = useDataStates()
   const hidden = useHiddenModes()
-  const clockOffset = useClockOffset()
   const sureId = useId()
-  const paused = usePaused(snapshot, clockOffset)
-  const pulse = snapshot && pulseOf(snapshot, states, hidden, paused)
-  // On a source with no positions, such as the timetable, the figures are the timetable's plan.
-  const placed = useSource()?.positions === false
+  const pulse = snapshot && pulseOf(snapshot, states, hidden)
 
   const minutes = useMemo(
     () =>
@@ -141,7 +113,7 @@ export function CityPulse() {
     [lang],
   )
   const onTimetable = dictionary.timetableOverview
-  const why = (unknown: MeterUnknown | DelayUnknown) => words.unknown[unknown]
+  const why = (unknown: MeterUnknown | 'too-few') => words.unknown[unknown]
   const fill = (template: string, values: Record<string, string | number>) =>
     Object.entries(values).reduce(
       (text, [name, value]) => text.replace(`{${name}}`, String(value)),
@@ -182,14 +154,8 @@ export function CityPulse() {
   // Perron's strip and key always take Live and Ageing; the CSS hides them.
   // perron-stand-in: perron#255
   const counts = { live: 0, ageing: 0, ...pulse.states }
-  const budget = budgetLine(snapshot, dictionary)
   return (
     <div className={styles.pulse}>
-      {budget ? (
-        <Text variant="body-sm" render={<p />} className={styles.line}>
-          {budget}
-        </Text>
-      ) : null}
       <div className={styles.figures}>
         <Figure primary label={words.onTheMove} value={grouped(pulse.moving)}>
           {fill(words.inService, { total: grouped(pulse.inService) })}
@@ -205,19 +171,17 @@ export function CityPulse() {
           </Figure>
         ) : null}
       </div>
-      {placed ? <PlacedSource snapshot={snapshot} /> : null}
+      <PlacedSource snapshot={snapshot} />
       <ReportStrip aria-label={words.now} counts={counts} className={styles.states} />
-      {placed ? (
-        <Section title={onTimetable.byMode}>
-          <FactList
-            items={pulse.movingByMode.map(({ mode, count }) => ({
-              key: mode,
-              label: dictionary.modes[mode],
-              value: grouped(count),
-            }))}
-          />
-        </Section>
-      ) : null}
+      <Section title={onTimetable.byMode}>
+        <FactList
+          items={pulse.movingByMode.map(({ mode, count }) => ({
+            key: mode,
+            label: dictionary.modes[mode],
+            value: grouped(count),
+          }))}
+        />
+      </Section>
       {pulse.updateShares ? meters(words.withDelays, pulse.updateShares) : null}
       <DayProfile />
       <Section title={words.howSure} slotProps={{ title: { id: sureId } }}>
@@ -225,12 +189,10 @@ export function CityPulse() {
           aria-labelledby={sureId}
           className={styles.states}
           counts={counts}
-          liveThreshold={NO_SIGNAL_AFTER}
-          ageingThreshold={NO_SIGNAL_AFTER}
+          liveThreshold={UPDATES_FRESH}
+          ageingThreshold={UPDATES_FRESH}
           estimatedDescriptionLabel={words.states.estimated}
-          timetableOnlyDescriptionLabel={
-            placed ? onTimetable.timetableOnly : words.states.timetableOnly
-          }
+          timetableOnlyDescriptionLabel={onTimetable.timetableOnly}
           noSignalDescriptionLabel={words.states.noSignal}
         />
       </Section>
@@ -239,20 +201,15 @@ export function CityPulse() {
 }
 
 /**
- * The source line under the figures on the timetable source: "Timetable · placed 08:14:05", the
- * moment the snapshot placed the vehicles, as the Vehicles list says it.
+ * The source line under the figures: "Timetable · placed 08:14:05", the moment the snapshot
+ * placed the vehicles, as the Vehicles list says it.
  */
 function PlacedSource({ snapshot }: { snapshot: Snapshot }) {
-  const updatedAt = useLastAnswer()
-  const paused = usePageNoticePaused()
+  const updatedAt = useLastFetched()
   const timezone = timezoneOf(useNetwork(snapshot.timetableVersion))
   if (updatedAt === undefined) return null
   return (
-    <PositionsSource
-      snapshot={snapshot}
-      time={clockTime(updatedAt, timezone, { seconds: true })}
-      paused={paused}
-    />
+    <PositionsSource snapshot={snapshot} time={clockTime(updatedAt, timezone, { seconds: true })} />
   )
 }
 

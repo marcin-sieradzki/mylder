@@ -7,7 +7,7 @@ import { expectedTrip, type ExpectedTrip } from '../domain/expected-trip.ts'
 import type { ClientDictionary } from '../i18n/dictionary.ts'
 import type { Where } from '../map/where.ts'
 import { clockTime } from '../timetable/time.ts'
-import type { SnapshotTrip, TripCall, TripDetail, TripMessage } from '../tracker/index.ts'
+import type { SnapshotTrip, TripDetail } from '../tracker/index.ts'
 import { fill } from './vehicleLabel.ts'
 
 type Words = ClientDictionary['trip']
@@ -36,16 +36,15 @@ export const expectedTripOf = (
   })
 
 /**
- * The trip's delay in seconds, as its panel gives it: Rejseplanen's own at the next call, from the
- * trip's detail; else at its `next` call by the answer's expected calls, as SIRI-ET's delays time
- * each call; else the answer's snapshot's, else the snapshot's now, which may be newer.
+ * The trip's delay in seconds, as its panel gives it: at its `next` call by the answer's expected
+ * calls, as SIRI-ET's delays time each call; else the answer's snapshot's, else the snapshot's
+ * now, which may be newer.
  */
 export const shownDelayOf = (
   detail: TripDetail,
   trip: SnapshotTrip | undefined,
   next?: number,
-): number | undefined =>
-  detail.nextCallDelay ?? expectedTripOf(detail).delayAt(next) ?? detail.delay ?? trip?.delay
+): number | undefined => expectedTripOf(detail).delayAt(next) ?? detail.delay ?? trip?.delay
 
 /** A delay in seconds as whole minutes with their sign, "+3 min", "−1 min" or "0 min". */
 function signedMinutes(delay: number, words: Words): string {
@@ -61,11 +60,6 @@ export interface StateInput {
   readonly state: DataState
   readonly timezone: string
   readonly words: Words
-  /**
-   * Whether the page's source has no positions, as the timetable source has none, so a Timetable
-   * only trip says live positions aren't there yet.
-   */
-  readonly noPositions?: boolean
   /** The index of the trip's next call (`nextCallOf`), whose delay an Estimated trip gives. */
   readonly next?: number
   /** SIRI-ET's feed, from the snapshot (`updatesContext`), whose last message dates No signal. */
@@ -73,11 +67,12 @@ export interface StateInput {
 }
 
 /**
- * The one line that says what the trip's state means, such as "Reported by the vehicle; seen
- * 08:14:05"; none where the snapshot no longer carries the time it would give.
+ * The one line that says what the trip's state means, such as "No signal since 08:14; moving on
+ * the timetable and its last delay."; none where the snapshot no longer carries the time it would
+ * give.
  */
 export function stateSentence(input: StateInput) {
-  const { detail, trip, state, timezone, words, noPositions, next, updates } = input
+  const { detail, trip, state, timezone, words, next, updates } = input
   if (detail.cancelled) return words.cancelled
   if (runsToInterval(detail)) return words.interval
   const at = (moment: number | undefined, seconds = false) =>
@@ -88,7 +83,7 @@ export function stateSentence(input: StateInput) {
       return fill(words.estimatedDelay, { delay: signedMinutes(delay, words) })
     }
     case 'timetable-only':
-      return noPositions ? words.noLivePositions : words.timetableOnly
+      return words.noLivePositions
     case 'no-signal': {
       const time = at(trip && noSignalSince(trip, updates))
       return time === undefined ? undefined : fill(words.noSignal, { time })
@@ -142,48 +137,21 @@ export interface TimelineStop {
 }
 
 /**
- * A call's name with a note for each of `messages` whose stretch of the trip starts or ends
- * there, "Sydhavn St. — Langsom kørsel from here", so the list marks the stops a card covers.
- */
-function notedName(call: TripCall, messages: readonly TripMessage[], words: Words): string {
-  let name = call.name
-  for (const { message, calls } of messages) {
-    if (!calls) continue
-    const note =
-      calls.first === calls.last
-        ? call.index === calls.first && words.rangeAt
-        : (call.index === calls.first && words.rangeFrom) ||
-          (call.index === calls.last && words.rangeTo)
-    if (note) name = fill(note, { stop: name, head: message.head })
-  }
-  return name
-}
-
-/** The messages whose stretch of the trip its stops list marks, and the words it marks them in. */
-export interface TimelineMarks {
-  readonly messages: readonly TripMessage[]
-  readonly words: Words
-}
-
-/**
  * The trip's stops with the times its state allows: none for an interval trip; the timetable's
  * with the delay unknown for No signal; the timetable's alone for Timetable only; else the
  * timetable's with the expected time and the delay where the answer gives one. Each call's time
- * is its departure, the last's its arrival. The first and last stop of each message in `marks`
- * say so after their names.
+ * is its departure, the last's its arrival.
  */
 export function timelineStops(
   detail: TripDetail,
   state: DataState,
   timezone: string,
-  marks?: TimelineMarks,
 ): TimelineStop[] {
   const interval = runsToInterval(detail)
   const last = detail.calls.length - 1
   return detail.calls.map((call, i) => {
     const cancelled = detail.cancelled === true || call.cancelled === true
-    const name = marks ? notedName(call, marks.messages, marks.words) : call.name
-    const base = { name, ...(cancelled ? { cancelled } : {}) }
+    const base = { name: call.name, ...(cancelled ? { cancelled } : {}) }
     if (interval) return base
     const scheduled = i === last ? call.arrival : call.departure
     const expected = i === last ? call.expectedArrival : call.expectedDeparture

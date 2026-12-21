@@ -11,7 +11,7 @@ _Mylder_ is Danish for a teeming crowd, and it echoes _myldretid_, rush hour.
   <img alt="Mylder's map of Copenhagen: every bus, Metro, S-tog, train and light rail vehicle as a dot on its line, with City pulse open in the side sheet" src="docs/images/map-light.png">
 </picture>
 
-> **Status:** every screen of the first public version is built, and runs on the timetable: every vehicle is placed where its timetable says it should be, and the page says so. Delays and cancellations come from Rejseplanen's SIRI-ET feed, through a small listener on Fly.io, and it is live at [mylder.marcinsieradzki.com](https://mylder.marcinsieradzki.com/en). The Rejseplanen API joins once its key arrives ([ADR 0018](docs/adr/0018-mylder-goes-public-on-the-timetable-and-siri-et-and-adds-the-api-with-the-key.md)). See the [roadmap](#roadmap).
+> **Status:** every screen of the first public version is built, and runs on the timetable: every vehicle is placed where its timetable says it should be, and the page says so. Delays and cancellations come from Rejseplanen's SIRI-ET feed, through a small listener on Fly.io, and it is live at [mylder.marcinsieradzki.com](https://mylder.marcinsieradzki.com/en). See the [roadmap](#roadmap).
 
 ## Why
 
@@ -32,13 +32,13 @@ No vehicle reports its position to Mylder, so none is shown as Live or Ageing: t
 ## How it works
 
 ```
-Rejseplanen API ──▶ one Next.js app ──────────CDN──▶ browsers
- (positions,         one call a minute while        poll one snapshot,
-  departures,        someone watches; joins it      animate vehicles
-  disruptions)       to the Labs GTFS timetable     along their paths
+Labs GTFS timetable ──▶ one Next.js app ──────────CDN──▶ browsers
+SIRI-ET ──▶ listener ──▶ (a run a minute while      poll one snapshot,
+ (delays,                 someone watches: places   animate vehicles
+  cancellations)          trips, joins delays)      along their paths
 ```
 
-The free Rejseplanen key allows about one call a minute, so browsers never call the API. The app's server makes that call only while someone is watching, joins the answer to a timetable prepared from Rejseplan Labs GTFS, decides each trip's data state, and serves one snapshot of the whole city through the CDN. Every browser polls that snapshot and moves each vehicle along its path until the next one. Until the key arrives, Mylder runs on the timetable source: it makes no call, places every vehicle where its timetable says it should be, marks each one Timetable only, and says so on every screen ([ADR 0018](docs/adr/0018-mylder-goes-public-on-the-timetable-and-siri-et-and-adds-the-api-with-the-key.md)). A simulated Rejseplanen, which builds the API's answers from the timetable, is there to choose for development and the recordings. One environment variable, `MYLDER_SOURCE`, picks the timetable (the default), the simulation, a recording or the real API ([`docs/testing-seams.md`](docs/testing-seams.md)). The planes overhead come from adsb.lol, which needs no key, on a snapshot of their own that browsers poll every 10 s ([`docs/aircraft.md`](docs/aircraft.md)). The decisions and their reasons are in [`docs/adr/`](docs/adr/); the plumbing in [`docs/live-data.md`](docs/live-data.md), [`docs/timetable.md`](docs/timetable.md) and [`docs/screens.md`](docs/screens.md).
+Browsers never call a transit feed. The app's server runs once a minute, only while someone is watching: it places every trip where a timetable prepared from Rejseplanen Labs GTFS says it should be, joins the delays and cancellations SIRI-ET has sent ([ADR 0019](docs/adr/0019-siri-et-brings-delays-and-cancellations-through-one-always-on-listener.md)), decides each trip's data state, and serves one snapshot of the whole city through the CDN. Every browser polls that snapshot and moves each vehicle along its path until the next one. SIRI-ET's feed is pushed, so one small always-on listener receives it and keeps the latest update of every journey for the app to fetch. Mylder makes no call to the Rejseplanen API ([ADR 0020](docs/adr/0020-mylder-drops-the-rejseplanen-api.md)). Two environment variables pick the data: `MYLDER_TIMETABLE_FROM` starts the timetable source on a saved folder's timetable and clock, and `MYLDER_UPDATES` picks the listener, a SIRI-ET recording or no updates ([`docs/testing-seams.md`](docs/testing-seams.md)). The planes overhead come from adsb.lol, which needs no key, on a snapshot of their own that browsers poll every 10 s ([`docs/aircraft.md`](docs/aircraft.md)). The decisions and their reasons are in [`docs/adr/`](docs/adr/); the plumbing in [`docs/live-data.md`](docs/live-data.md), [`docs/timetable.md`](docs/timetable.md) and [`docs/screens.md`](docs/screens.md).
 
 ## Roadmap
 
@@ -46,8 +46,7 @@ The free Rejseplanen key allows about one call a minute, so browsers never call 
 
 - [x] App shell: Next.js, React 19, TypeScript, Vitest, Playwright, CI
 - [x] The timetable, prepared from the Labs GTFS and refreshed by a scheduled job
-- [x] A simulated Rejseplanen to build and test against until the key arrives
-- [x] The tracker: one call a minute while someone watches, one snapshot of the whole city
+- [x] The tracker: one run a minute while someone watches, one snapshot of the whole city
 - [x] Live map with every vehicle moving along its route (MapLibre GL + deck.gl)
 - [x] Vehicle detail and the stop panel, each with its data state
 - [x] City pulse: vehicles moving now, share reporting per mode, average delay when the data backs it, and the day's planned profile
@@ -85,28 +84,28 @@ npm install
 npm run dev
 ```
 
-It runs on the timetable source, as production does, so no API key is needed: every vehicle is placed where its timetable says it should be, and nothing is invented. To see the simulated Rejseplanen instead, start it with `MYLDER_SOURCE=simulated npm run dev` (or `simulated:<scenario>`, a scenario in `src/tracker/simulation/scenarios.ts`). The interface lives at `/en` and `/da`; `/` sends a visit to the language its browser asks for, English when it asks for neither.
+It runs on the timetable source with no updates, so no token is needed: every vehicle is placed where its timetable says it should be, and nothing is invented. To see recorded SIRI-ET delays and cancellations, start it with `MYLDER_UPDATES=recording:siri-et npm run dev`. The interface lives at `/en` and `/da`; `/` sends a visit to the language its browser asks for, English when it asks for neither.
 
 Before the first e2e run, install a browser with `npx playwright install chromium`.
 
-| Script                  | What it does                                   |
-| ----------------------- | ---------------------------------------------- |
-| `npm run dev`           | Start the Next.js dev server                   |
-| `npm run build`         | Build for production into `.next/`             |
-| `npm start`             | Serve the production build                     |
-| `npm run check`         | Type-check, lint, format check and unit tests  |
-| `npm run typecheck`     | Type-check with `tsc`                          |
-| `npm run test`          | Run unit tests once                            |
-| `npm run test:watch`    | Run unit tests in watch mode                   |
-| `npm run test:coverage` | Run unit tests with coverage                   |
-| `npm run test:e2e`      | Build, serve and run Playwright tests          |
-| `npm run demo`          | Build the GitHub Pages demo into `out/`        |
-| `npm run demo:serve`    | Serve the built demo as GitHub Pages does      |
-| `npm run test:e2e:demo` | Run the demo's Playwright tests on its build   |
-| `npm run recordings`    | Freeze the test recordings from the simulation |
-| `npm run timetable`     | Prepare the timetable from the Labs GTFS       |
-| `npm run lint`          | Lint with oxlint                               |
-| `npm run format`        | Format everything with Prettier                |
+| Script                  | What it does                                  |
+| ----------------------- | --------------------------------------------- |
+| `npm run dev`           | Start the Next.js dev server                  |
+| `npm run build`         | Build for production into `.next/`            |
+| `npm start`             | Serve the production build                    |
+| `npm run check`         | Type-check, lint, format check and unit tests |
+| `npm run typecheck`     | Type-check with `tsc`                         |
+| `npm run test`          | Run unit tests once                           |
+| `npm run test:watch`    | Run unit tests in watch mode                  |
+| `npm run test:coverage` | Run unit tests with coverage                  |
+| `npm run test:e2e`      | Build, serve and run Playwright tests         |
+| `npm run demo`          | Build the GitHub Pages demo into `out/`       |
+| `npm run demo:serve`    | Serve the built demo as GitHub Pages does     |
+| `npm run test:e2e:demo` | Run the demo's Playwright tests on its build  |
+| `npm run recordings`    | Freeze the saved snapshots tests use          |
+| `npm run timetable`     | Prepare the timetable from the Labs GTFS      |
+| `npm run lint`          | Lint with oxlint                              |
+| `npm run format`        | Format everything with Prettier               |
 
 ## Folders
 

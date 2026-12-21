@@ -17,7 +17,7 @@ import { Providers } from './Providers'
 // recordings. The server's clock is set through the offset the poll would have read from the
 // answer's date header, so each notice is seen at a chosen moment of the recording.
 
-const saved = (name: string, recording = 'weekday'): Snapshot =>
+const saved = (name: string, recording: string): Snapshot =>
   JSON.parse(
     readFileSync(join(process.cwd(), 'recordings', recording, 'snapshots', name), 'utf8'),
   ) as Snapshot
@@ -66,15 +66,12 @@ const updatedLine = () => within(screen.getByRole('banner')).getByText(/^(Update
 /** The timetable source's fourth minute, fetched at 07:23:00 in Copenhagen, as production serves it. */
 const live = (): Snapshot => saved('0004.json', 'timetable-source')
 
-/** The weekday's fourth minute, fetched at 07:23:00, as a tracker on Rejseplanen serves it. */
-const reported = (): Snapshot => ({ ...saved('0004.json'), source: { kind: 'rejseplanen' } })
-
 beforeEach(() => {
   window.history.replaceState(null, '', '/en')
   vi.stubGlobal('fetch', timetableRoutes)
 })
 
-/** The weekday recording's first aircraft snapshot, from `provider`. */
+/** The aircraft recording's first snapshot, from `provider`. */
 const aircraft = (provider: AircraftSnapshot['provider']): AircraftSnapshot => ({
   ...(JSON.parse(
     readFileSync(
@@ -89,93 +86,6 @@ afterEach(() => {
   liveSnapshot.update({ snapshot: undefined, failingSince: undefined, clockOffset: 0 })
   liveAircraft.update({ snapshot: undefined })
   vi.unstubAllGlobals()
-})
-
-describe('the source banner', () => {
-  it('says the data is recorded, and from when', () => {
-    land(saved('0004.json'))
-    renderScreen('en')
-    expect(notices()).toEqual(['Recorded data from 16 June 2026.'])
-  })
-
-  it('says it in Danish', () => {
-    land(saved('0004.json'))
-    renderScreen('da')
-    expect(notices()).toEqual(['Optagne data fra 16. juni 2026.'])
-  })
-
-  it('says a simulated page is made up, in both languages', () => {
-    const simulated: Snapshot = {
-      ...saved('0004.json'),
-      source: { kind: 'simulated', name: 'weekday' },
-    }
-    land(simulated)
-    const { unmount } = renderScreen('en')
-    expect(notices()).toEqual([
-      'Simulated data: vehicles and times are made up from the timetable.',
-    ])
-    unmount()
-    renderScreen('da')
-    expect(notices()).toEqual([
-      'Simulerede data: køretøjer og tider er digtet op ud fra køreplanen.',
-    ])
-  })
-
-  it('names the transit as simulated and the planes as live, in both languages', () => {
-    land({ ...saved('0004.json'), source: { kind: 'simulated', name: 'weekday' } })
-    act(() => liveAircraft.update({ snapshot: aircraft('adsb.lol') }))
-    const { unmount } = renderScreen('en')
-    expect(notices()).toEqual([
-      'Simulated data: vehicles and times are made up from the timetable. Planes: live from adsb.lol.',
-    ])
-    unmount()
-    renderScreen('da')
-    expect(notices()).toEqual([
-      'Simulerede data: køretøjer og tider er digtet op ud fra køreplanen. Fly: live fra adsb.lol.',
-    ])
-  })
-
-  it('says the planes are recorded too, in both languages', () => {
-    land(saved('0004.json'))
-    act(() => liveAircraft.update({ snapshot: aircraft('recording') }))
-    const { unmount } = renderScreen('en')
-    expect(notices()).toEqual(['Recorded data from 16 June 2026. Planes: recorded adsb.lol data.'])
-    unmount()
-    renderScreen('da')
-    expect(notices()).toEqual(['Optagne data fra 16. juni 2026. Fly: optagne data fra adsb.lol.'])
-  })
-
-  it('says nothing of the planes before their feed has answered', () => {
-    land({ ...saved('0004.json'), source: { kind: 'simulated', name: 'weekday' } })
-    const { fetched, nextDue, pollInterval } = aircraft('adsb.lol')
-    const unanswered: AircraftSnapshot = {
-      fetched,
-      nextDue,
-      pollInterval,
-      health: { status: 'error', kind: 'timeout', since: fetched },
-      aircraft: [],
-    }
-    act(() => liveAircraft.update({ snapshot: unanswered }))
-    renderScreen('en')
-    expect(notices()).toEqual([
-      'Simulated data: vehicles and times are made up from the timetable.',
-    ])
-  })
-
-  it('says recorded planes are recorded when the transit is Rejseplanen’s, and live ones nothing', () => {
-    land(reported())
-    act(() => liveAircraft.update({ snapshot: aircraft('recording') }))
-    renderScreen('en')
-    expect(notices()).toEqual(['Planes: recorded adsb.lol data.'])
-    act(() => liveAircraft.update({ snapshot: aircraft('adsb.lol') }))
-    expect(notices()).toEqual([])
-  })
-
-  it('is not there when the data is Rejseplanen’s', () => {
-    land(reported())
-    renderScreen('en')
-    expect(notices()).toEqual([])
-  })
 })
 
 describe('the timetable source', () => {
@@ -196,21 +106,33 @@ describe('the timetable source', () => {
   it('says nothing of live planes, and that recorded ones are recorded', () => {
     land(onTimetable(), '2026-06-16T05:25:20Z')
     act(() => liveAircraft.update({ snapshot: aircraft('adsb.lol') }))
-    renderScreen('en')
+    const { unmount } = renderScreen('en')
     expect(notices()).toEqual([])
     act(() => liveAircraft.update({ snapshot: aircraft('recording') }))
     expect(notices()).toEqual(['Planes: recorded adsb.lol data.'])
+    unmount()
+    renderScreen('da')
+    expect(notices()).toEqual(['Fly: optagne data fra adsb.lol.'])
+  })
+
+  it('says nothing of the planes before their feed has answered', () => {
+    land(onTimetable(), '2026-06-16T05:25:20Z')
+    const { fetched, nextDue, pollInterval } = aircraft('recording')
+    const unanswered: AircraftSnapshot = {
+      fetched,
+      nextDue,
+      pollInterval,
+      health: { status: 'error', kind: 'timeout', since: fetched },
+      aircraft: [],
+    }
+    act(() => liveAircraft.update({ snapshot: unanswered }))
+    renderScreen('en')
+    expect(notices()).toEqual([])
   })
 
   it('never shows Paused, however long after the snapshot was built', () => {
-    // Hours after its run, with the month's counter spent and the API's health failing, as no
-    // run on this source can make it: still no call was made, so nothing is paused.
-    const odd: Snapshot = {
-      ...onTimetable(),
-      api: { status: 'error', since: Date.parse('2026-06-16T05:20:00Z'), kind: 'status' },
-      budget: { level: 'spent', calls: 0, resumes: '2026-07-01' },
-    }
-    land(odd, '2026-06-16T09:25:00Z')
+    // Hours after its run: no call is made, so nothing can pause.
+    land(onTimetable(), '2026-06-16T09:25:00Z')
     const { unmount } = renderScreen('en')
     expect(notices()).toEqual([])
     expect(updatedLine()).toHaveTextContent('Updated 07:25:00')
@@ -296,124 +218,11 @@ describe('the Disconnected notice', () => {
     expect(updatedLine()).toHaveTextContent('Opdateret 07:24:00')
   })
 
-  it('names the last answer’s time, as the Updated line does, not the last snapshot’s', () => {
-    land(reported())
-    renderScreen('en')
-    // The next runs failed, so the snapshot of 07:25:00 carries the answer of 07:23:00 on.
-    land(failing(), '2026-06-16T05:25:31Z')
-    failingFrom('2026-06-16T05:26:34Z')
-    expect(notices()).toEqual([
-      'No connection since 07:26. Vehicles move on the last data from 07:23:00.',
-    ])
-    expect(updatedLine()).toHaveTextContent('Updated 07:23:00')
-  })
-
   it('names only the time when no snapshot has landed yet', () => {
     act(() => liveSnapshot.update({ clockOffset: serverClockAt('2026-06-16T05:20:02Z') }))
     failingFrom('2026-06-16T05:20:02Z')
     renderScreen('en')
     expect(notices()).toEqual(['No connection since 07:20.'])
-  })
-})
-
-/**
- * The weekday's sixth minute, with Rejseplanen failing since the fifth's run at 07:24:00: the
- * last answer was the fourth's, at 07:23:00, the last that carried any trip.
- */
-const failing = (
-  status: 'error' | 'empty' = 'error',
-  since = '2026-06-16T05:24:00Z',
-): Snapshot => ({
-  ...saved('0006.json'),
-  source: { kind: 'rejseplanen' },
-  api: { status, since: Date.parse(since), ...(status === 'error' ? { kind: 'status' } : {}) },
-  lastSeen: saved('0004.json').lastSeen,
-})
-
-describe('the Paused notice', () => {
-  it('says at once when the month is spent, naming the day live data resumes', () => {
-    land(reported())
-    renderScreen('en')
-    // The month's calls ran out at the next run: Rejseplanen's quota error.
-    land({ ...saved('0002.json', 'spent'), source: { kind: 'rejseplanen' } })
-    expect(notices()).toEqual(["Live data is paused until 1 July: this month's calls are used up."])
-    expect(updatedLine()).toHaveTextContent('Updated 07:23:00, paused')
-  })
-
-  it('says it in Danish, for a refused key too', () => {
-    land({ ...saved('0001.json', 'refused-key'), source: { kind: 'rejseplanen' } })
-    renderScreen('da')
-    expect(notices()).toEqual([
-      'Live-data er sat på pause indtil 1. juli: denne måneds kald er brugt op.',
-    ])
-    expect(updatedLine()).toHaveTextContent('Opdateret —, sat på pause')
-  })
-
-  it('names the time Rejseplanen stopped answering, once that is past the Live limit', () => {
-    // Alternating modes report every other minute: the Live limit is 4 min, so 07:27:00.
-    land(reported())
-    renderScreen('en')
-    land(failing(), '2026-06-16T05:26:59Z')
-    expect(notices()).toEqual([])
-    expect(updatedLine()).toHaveTextContent('Updated 07:23:00')
-    land(failing(), '2026-06-16T05:27:00Z')
-    expect(notices()).toEqual(["Rejseplanen hasn't answered since 07:23."])
-    expect(updatedLine()).toHaveTextContent('Updated 07:23:00, paused')
-  })
-
-  it('keeps its time while Rejseplanen switches from failing to answering nothing', () => {
-    land(failing(), '2026-06-16T05:27:30Z')
-    renderScreen('en')
-    expect(notices()).toEqual(["Rejseplanen hasn't answered since 07:23."])
-    land(failing('empty', '2026-06-16T05:27:00Z'), '2026-06-16T05:28:00Z')
-    expect(notices()).toEqual(["Rejseplanen hasn't answered since 07:23."])
-  })
-
-  it('times a page opened mid-outage from the last answer the snapshot carries', () => {
-    land(failing(), '2026-06-16T05:27:00Z')
-    renderScreen('en')
-    expect(notices()).toEqual(["Rejseplanen hasn't answered since 07:23."])
-    expect(updatedLine()).toHaveTextContent('Updated 07:23:00, paused')
-  })
-
-  it('says it in Danish, and lifts on the first good answer', () => {
-    land(reported())
-    renderScreen('da')
-    land(failing(), '2026-06-16T05:28:10Z')
-    expect(notices()).toEqual(['Rejseplanen har ikke svaret siden 07:23.'])
-    expect(updatedLine()).toHaveTextContent('Opdateret 07:23:00, sat på pause')
-    land({ ...saved('0009.json'), source: { kind: 'rejseplanen' } }, '2026-06-16T05:28:31Z')
-    expect(notices()).toEqual([])
-    expect(updatedLine()).toHaveTextContent('Opdateret 07:28:00')
-  })
-})
-
-describe('the budget line', () => {
-  /** The weekday's third minute, with the poll stretched to `seconds`. */
-  const stretched = (level: 'stretched' | 'tight', seconds: number): Snapshot => {
-    const snapshot = { ...saved('0003.json'), source: { kind: 'rejseplanen' } } as const
-    return {
-      ...snapshot,
-      pollInterval: seconds,
-      nextDue: snapshot.fetched + seconds * 1000,
-      budget: { ...snapshot.budget, level },
-    }
-  }
-
-  it('says how often the map updates while the poll has stretched', () => {
-    land(stretched('stretched', 90))
-    renderScreen('en')
-    expect(notices()).toEqual(['Updating every 90 s to stay within the data budget.'])
-    land(stretched('tight', 120))
-    expect(notices()).toEqual(['Updating every 2 min to stay within the data budget.'])
-  })
-
-  it('says it in Danish', () => {
-    land(stretched('stretched', 90))
-    renderScreen('da')
-    expect(notices()).toEqual(['Kortet opdateres hvert 90. sekund for at overholde databudgettet.'])
-    land(stretched('tight', 120))
-    expect(notices()).toEqual(['Kortet opdateres hvert 2. minut for at overholde databudgettet.'])
   })
 })
 
@@ -455,29 +264,6 @@ describe('the timetable notice', () => {
     land(runningOut(0), '2026-08-26T22:00:00Z')
     expect(notices()).toEqual([
       'Køreplanen sluttede 26. august. Uden en ny har kortet ingen ture at vise.',
-    ])
-  })
-})
-
-describe('Disconnected and Paused together', () => {
-  it('shows Disconnected, with the last snapshot’s Paused notice kept beneath it', () => {
-    land(reported())
-    land({ ...saved('0002.json', 'spent'), source: { kind: 'rejseplanen' } })
-    renderScreen('en')
-    failingFrom('2026-06-16T05:23:04Z')
-    expect(notices()).toEqual([
-      'No connection since 07:23. Vehicles move on the last data from 07:23:00.',
-      "Live data is paused until 1 July: this month's calls are used up.",
-    ])
-  })
-
-  it('says both in Danish', () => {
-    land(failing(), '2026-06-16T05:28:10Z')
-    renderScreen('da')
-    failingFrom('2026-06-16T05:28:12Z')
-    expect(notices()).toEqual([
-      'Ingen forbindelse siden 07:28. Køretøjerne bevæger sig på de seneste data fra 07:23:00.',
-      'Rejseplanen har ikke svaret siden 07:23.',
     ])
   })
 })

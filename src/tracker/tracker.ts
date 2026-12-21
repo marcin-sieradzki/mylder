@@ -1,18 +1,12 @@
-// The tracker run (docs/live-data.md, "One call a minute"): whoever asks, at most once a poll
-// interval, take the lease for the run or serve the stored snapshot; set the budget level and,
-// unless the month is spent or the source has no API (the timetable source, which makes no call of
-// any kind), call `journeyPos` for the city box in the configured position mode;
-// join the answer to the timetable and the stored
-// history, run the domain rules for every trip on the map, store the snapshot and the history,
-// and return the snapshot. A failed or empty call keeps every trip's history, so trips age by the
-// clock. The stop and trip answers are answers.ts's, from the timetable and the stored snapshot
-// (`stop-board.ts`), whatever the source: they never call Rejseplanen.
+// The tracker run (docs/live-data.md, "A run a minute"): whoever asks, at most once a minute, take
+// the lease for the run or serve the stored snapshot; read SIRI-ET's update table, join it to the
+// timetable and the stored history, run the domain rules for every trip on the map, store the
+// snapshot and the history, and return the snapshot. No call is made for positions or boards: the
+// stop and trip answers are answers.ts's, from the timetable and the stored snapshot
+// (`stop-board.ts`).
 import 'server-only'
-import { Clock, Context, Effect, Layer, Result } from 'effect'
+import { Clock, Context, Effect, Layer } from 'effect'
 import { feedFresh, updatesContext } from '../domain/data-state.ts'
-import { describeSource } from '../domain/source.ts'
-import { COPENHAGEN_BOX } from '../timetable/format.ts'
-import { serviceDayStart } from '../timetable/time.ts'
 import {
   findStop,
   plannedTrip,
@@ -24,36 +18,18 @@ import {
 } from './answers.ts'
 import { MIN_CDN_SECONDS } from './caching.ts'
 import { stopAnswer, stopArrivalsAnswer } from './stop-board.ts'
-import {
-  buildTrips,
-  expectedUnderway,
-  lastSeenByMode,
-  type History,
-  type PositionAnswer,
-} from './build.ts'
-import { monthOf, pacing, type Pacing } from './budget.ts'
-import type { DisruptionList } from './disruptions.ts'
-import { answerOutcome, failureOutcome, healthAfter, type Outcome } from './health.ts'
+import { buildTrips, type History } from './build.ts'
 import { countBy, CpuClock, RUNNING_OUT_DAYS, runLine, STALE_DAYS, timetableAge } from './report.ts'
-import { callsKey, Rejseplanen, type CallError } from './rejseplanen/client.ts'
 import type { Snapshot } from './snapshot.ts'
-import { snapshotSourceOf, type Source } from './source-kind.ts'
 import { Store } from './store.ts'
 import type { Timetable } from './timetable.ts'
 import { joinTable, NO_UPDATES, UpdateFeed } from './updates.ts'
 
-/** Every product that runs on a line (docs/live-data.md): trains, S-tog, buses, ferries, Metro, light rail. */
-export const PRODUCTS = 3839
-
-/** The most journeys one answer may hold. */
-export const MAX_JOURNEYS = 1000
-
-export type PositionMode = Snapshot['positionMode']
+/** How often the tracker runs and the browser polls, in seconds. */
+export const POLL_INTERVAL = 60
 
 export interface TrackerSettings {
-  readonly source: Source
-  readonly positionMode: PositionMode
-  /** What the store's keys are kept under, so each source has its own state. */
+  /** What the store's keys are kept under, so a saved folder's runs never share the deployed one's. */
   readonly keyPrefix: string
 }
 
@@ -64,28 +40,6 @@ export class TrackerConfig extends Context.Service<TrackerConfig, TrackerSetting
 export class TimetableService extends Context.Service<TimetableService, Timetable>()(
   'mylder/tracker/Timetable',
 ) {}
-
-/** A failed call as the status section lists it. */
-const callFailed = (error: CallError): Snapshot['status']['calls'][number] => ({
-  service: error.service,
-  outcome: error.kind,
-  attempts: error.attempts,
-  ms: error.ms ?? 0,
-  ...(error.status === undefined ? {} : { status: error.status }),
-})
-
-/** How a run's calls went, for the snapshot it builds. */
-interface RunOutcome {
-  /** The mode the run asked in, for alternating mode's turns. */
-  readonly mode?: PositionAnswer['mode']
-  readonly answer?: PositionAnswer
-  readonly health: Outcome
-  readonly apiTime?: string
-  readonly calls: Snapshot['status']['calls']
-}
-
-/** A run that made no call and had no answer, with the API's health ok. */
-const NO_CALL: RunOutcome = { health: { status: 'ok' }, calls: [] }
 
 export interface TrackerShape {
   readonly getSnapshot: Effect.Effect<Snapshot>
@@ -99,23 +53,10 @@ export interface TrackerShape {
 
 export class Tracker extends Context.Service<Tracker, TrackerShape>()('mylder/tracker/Tracker') {}
 
-/**
- * The mode an alternating tracker asks in: the other one from the previous run's, so each comes
- * every other run at any poll interval. With no previous run, reports on odd minutes, computed
- * on even.
- */
-export function alternatingMode(previous: Snapshot['answerMode'], now: number) {
-  if (previous) return previous === 'REPORT_ONLY' ? 'CALC_REPORT' : 'REPORT_ONLY'
-  return Math.floor(now / 60_000) % 2 === 1 ? 'REPORT_ONLY' : 'CALC_REPORT'
-}
-
 const SNAPSHOT_SECONDS = 86_400
 
-/** How long a run's lease holds: past any run, which a call's two 8 s attempts bound. */
+/** How long a run's lease holds: past any run. */
 const LEASE_SECONDS = 60
-
-/** How long a quota error is kept: past the end of any month it falls in. */
-const QUOTA_SECONDS = 32 * 86_400
 
 /** The later of two moments, either of which may be missing. */
 const latest = (a: number | undefined, b: number | undefined) =>
@@ -124,21 +65,16 @@ const latest = (a: number | undefined, b: number | undefined) =>
 export const layer: Layer.Layer<
   Tracker,
   never,
-  TrackerConfig | TimetableService | Store | Rejseplanen | CpuClock | UpdateFeed
+  TrackerConfig | TimetableService | Store | CpuClock | UpdateFeed
 > = Layer.effect(
   Tracker,
   Effect.gen(function* () {
     const config = yield* TrackerConfig
     const timetable = yield* TimetableService
     const store = yield* Store
-    const rejseplanen = yield* Rejseplanen
     const cpu = yield* CpuClock
     const feed = yield* UpdateFeed
     const key = (name: string) => `${config.keyPrefix}:${name}`
-    // A source that asks Rejseplanen nothing asks for no position, whatever mode is configured.
-    const calling = describeSource(config.source.kind).callsRejseplanen
-    const positionMode: PositionMode = calling ? config.positionMode : 'none'
-    const { timezone } = timetable.manifest
 
     // The in-memory store keeps the snapshot and history as built; the Redis adapter (#56)
     // decodes them on the way back.
@@ -148,49 +84,12 @@ export const layer: Layer.Layer<
     const storedHistory = store
       .get(key('history'))
       .pipe(Effect.map((value) => value as History | undefined))
-    // The stop answers' list of messages that name a stop: none, since no disruption message is
-    // asked for any more; it goes with the stop answers' messages.
-    const storedDisruptions = Effect.succeed<DisruptionList | undefined>(undefined)
-
-    /** The month's calls so far. */
-    const callsIn = (month: string) =>
-      store
-        .get(callsKey(config.keyPrefix, month))
-        .pipe(Effect.map((calls) => (typeof calls === 'number' ? calls : 0)))
-
-    /** Where a quota error is remembered, so the month stays spent until the 1st. */
-    const quotaKey = (month: string) => key(`quota:${month}`)
-
-    /** The month's pacing from its counter and any quota error this month. */
-    const paceAt = (now: number) =>
-      Effect.gen(function* () {
-        const month = monthOf(now, timezone).key
-        return pacing({
-          calls: yield* callsIn(month),
-          now,
-          timezone,
-          quotaGone: (yield* store.get(quotaKey(month))) === true,
-        })
-      })
-
     /**
-     * Builds a snapshot at a moment from the history and, when a call made one, an answer, and
-     * the history to keep. `cpuFrom` is the CPU clock when the run began.
+     * Builds a snapshot at a moment from the timetable, SIRI-ET's table and the history, and the
+     * history to keep. `cpuFrom` is the CPU clock when the run began.
      */
-    const snapshotAt = (
-      now: number,
-      previous: Snapshot | undefined,
-      before: Pacing,
-      outcome: RunOutcome,
-      cpuFrom: number,
-    ) =>
+    const snapshotAt = (now: number, previous: Snapshot | undefined, cpuFrom: number) =>
       Effect.gen(function* () {
-        const api = healthAfter(previous?.api, outcome.health, now)
-        // The level set before the call holds, unless Rejseplanen has just called the month spent.
-        const pace =
-          outcome.health.status === 'spent' && before.level !== 'spent'
-            ? pacing({ calls: before.calls, now, timezone, quotaGone: true })
-            : before
         // SIRI-ET's table, one read a run, joined to the trips it updates. The feed's last message
         // is the latest any run has read, so a run without the table, such as one whose fetch
         // failed, leaves the feed fresh until no message has come for 5 min (docs/data-states.md,
@@ -198,43 +97,24 @@ export const layer: Layer.Layer<
         const table = yield* feed.table(now)
         const joined = table ? joinTable(timetable, table) : NO_UPDATES
         const lastMessage = latest(table?.lastMessageAt, previous?.updates.lastMessage)
-        const { trips, unmatched, carried, history } = buildTrips({
+        const { trips, history } = buildTrips({
           timetable,
           now,
-          answer: outcome.answer,
           history: yield* storedHistory,
           updates: joined.trips,
-          context: {
-            health: api,
-            ...updatesContext({ kind: feed.updates.kind, lastMessage }),
-          },
+          context: updatesContext({ kind: feed.updates.kind, lastMessage }),
         })
         const serviceDay = timetable.serviceDaysAt(now).at(-1)!
         const age = timetableAge(timetable.manifest, serviceDay)
         const snapshot: Snapshot = {
           fetched: now,
-          nextDue: now + pace.pollInterval * 1000,
-          pollInterval: pace.pollInterval,
+          nextDue: now + POLL_INTERVAL * 1000,
+          pollInterval: POLL_INTERVAL,
           serviceDay,
           timetableVersion: timetable.manifest.version,
           ...(age.daysLeft < RUNNING_OUT_DAYS ? { timetableRunningOut: true as const } : {}),
-          positionMode,
-          ...(positionMode === 'alternating' && outcome.mode ? { answerMode: outcome.mode } : {}),
-          ...(outcome.apiTime ? { apiTime: outcome.apiTime } : {}),
-          api,
-          budget: {
-            level: pace.level,
-            calls: yield* callsIn(pace.month.key),
-            ...(pace.resumes ? { resumes: pace.resumes } : {}),
-          },
           store: 'ok',
-          lastSeen: lastSeenByMode(
-            carried,
-            now,
-            previous?.lastSeen,
-            serviceDayStart(timetable.serviceDaysAt(now)[0], timezone),
-          ),
-          source: snapshotSourceOf(config.source),
+          source: { kind: 'timetable' },
           updates: {
             kind: feed.updates.kind,
             ...(lastMessage === undefined ? {} : { lastMessage }),
@@ -246,8 +126,6 @@ export const layer: Layer.Layer<
             unmatched: joined.unmatched,
           },
           status: {
-            calls: outcome.calls,
-            unmatched,
             modes: countBy(trips, 'mode'),
             states: countBy(trips, 'state'),
             cpuMs: Math.round((yield* cpu) - cpuFrom),
@@ -256,80 +134,6 @@ export const layer: Layer.Layer<
           trips,
         }
         return { snapshot, history }
-      })
-
-    /** The positions call in the run's mode, and how it went. */
-    const askPositions = (now: number, previous: Snapshot | undefined, pace: Pacing) =>
-      Effect.gen(function* (): Effect.fn.Return<RunOutcome> {
-        const mode =
-          positionMode === 'alternating' ? alternatingMode(previous?.answerMode, now) : positionMode
-        if (mode === 'none') return NO_CALL
-        const result = yield* Effect.result(
-          rejseplanen.journeyPos({
-            box: COPENHAGEN_BOX,
-            products: PRODUCTS,
-            positionMode: mode,
-            maxJny: MAX_JOURNEYS,
-          }),
-        )
-        if (Result.isSuccess(result)) {
-          const { answer, attempts, ms } = result.success
-          const journeys = answer.Journey ?? []
-          const health = answerOutcome(journeys.length, expectedUnderway(timetable, now))
-          return {
-            mode,
-            answer: { journeys, mode },
-            health,
-            ...(answer.planRtTs ? { apiTime: answer.planRtTs } : {}),
-            calls: [{ service: 'journeyPos', outcome: health.status, attempts, ms }],
-          }
-        }
-        // A failed run builds from the history alone, so every trip keeps moving on its timeline
-        // and ages by the rules (docs/live-data.md, "What can go wrong").
-        const error = yield* noteFailure(result.failure, pace)
-        return {
-          mode,
-          health: failureOutcome(error),
-          calls: [callFailed(error)],
-        }
-      })
-
-    /**
-     * Logs a failed call, whose message carries no key. A quota error holds until the 1st; a
-     * refused key is tried again at the next run.
-     */
-    const noteFailure = (error: CallError, pace: Pacing, what = 'Tracker run') =>
-      Effect.gen(function* () {
-        yield* Effect.logWarning(`${what}: ${error.message}`)
-        if (error.kind === 'quota') yield* store.set(quotaKey(pace.month.key), true, QUOTA_SECONDS)
-        return error
-      })
-
-    /** One run: the budget, the calls, the build. */
-    const run = (now: number, previous: Snapshot | undefined) =>
-      Effect.gen(function* () {
-        const cpuFrom = yield* cpu
-        const pace = yield* paceAt(now)
-        // The timetable source builds every run from the timetable alone, as a run with no answer,
-        // whatever the budget reads.
-        if (!calling) return yield* snapshotAt(now, previous, pace, NO_CALL, cpuFrom)
-        // A spent month makes no call: the trips move on and age from their history alone, and
-        // the modes take turns again from where they stopped.
-        if (pace.level === 'spent') {
-          return yield* snapshotAt(
-            now,
-            previous,
-            pace,
-            {
-              ...(previous?.answerMode ? { mode: previous.answerMode } : {}),
-              health: { status: 'spent' },
-              calls: [],
-            },
-            cpuFrom,
-          )
-        }
-        const positions = yield* askPositions(now, previous, pace)
-        return yield* snapshotAt(now, previous, pace, positions, cpuFrom)
       })
 
     const getSnapshot = Effect.gen(function* () {
@@ -344,20 +148,14 @@ export const layer: Layer.Layer<
         // Another request holds this run: serve what is stored, or the timetable alone, due
         // again in a few seconds so the CDN asks soon.
         if (previous) return previous
-        const { snapshot } = yield* snapshotAt(
-          now,
-          previous,
-          yield* paceAt(now),
-          NO_CALL,
-          yield* cpu,
-        )
+        const { snapshot } = yield* snapshotAt(now, previous, yield* cpu)
         return { ...snapshot, nextDue: now + MIN_CDN_SECONDS * 1000 }
       }
       // A request slowed between its read and the lease may take it after the lease ran out on
       // a run that already stored its snapshot: then that snapshot is served, not run again.
       const storedSince = yield* stored
       if (storedSince && storedSince.nextDue !== previous?.nextDue) return storedSince
-      const { snapshot, history } = yield* run(now, previous)
+      const { snapshot, history } = yield* snapshotAt(now, previous, yield* cpu)
       yield* store.set(key('snapshot'), snapshot, SNAPSHOT_SECONDS)
       yield* store.set(key('history'), history, SNAPSHOT_SECONDS)
       yield* Effect.logInfo('Tracker run', runLine(snapshot))
@@ -377,8 +175,7 @@ export const layer: Layer.Layer<
         if (!found) return undefined
         const snapshot = yield* getSnapshot
         const history = yield* storedHistory
-        const list = yield* storedDisruptions
-        return yield* stopAnswer({ timetable, snapshot, history, list }, found)
+        return yield* stopAnswer({ timetable, snapshot, history }, found)
       })
 
     const getStopArrivals = (stopId: string) =>
@@ -386,8 +183,7 @@ export const layer: Layer.Layer<
         const found = findStop(timetable, stopId)
         if (!found) return undefined
         const snapshot = yield* getSnapshot
-        const list = yield* storedDisruptions
-        return stopArrivalsAnswer({ timetable, snapshot, list }, found)
+        return stopArrivalsAnswer({ timetable, snapshot }, found)
       })
 
     const getTripDetail = (tripKey: string) =>
@@ -408,10 +204,3 @@ export const layer: Layer.Layer<
     }
   }),
 )
-
-/** The Rejseplanen client's settings for a tracker: its counters live under the tracker's keys. */
-export const clientSettings = (settings: TrackerSettings, timetable: Timetable, key?: string) => ({
-  ...(key ? { key } : {}),
-  counterPrefix: settings.keyPrefix,
-  monthOf: (now: number) => monthOf(now, timetable.manifest.timezone).key,
-})

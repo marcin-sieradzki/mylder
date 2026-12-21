@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { timetableFileResponse, timetableManifestResponse } from './routes.ts'
-import { readSource } from './source.ts'
+import { timetableDirOf } from './runtime.ts'
 
-// The browser's timetable files, served from the tracker's own timetable: here the weekday
-// recording's, as `MYLDER_SOURCE=recording:weekday` sets it.
-const recording = readSource('recording:weekday')
+// The browser's timetable files, served from the tracker's own timetable: here the timetable
+// source recording's, as `MYLDER_TIMETABLE_FROM=timetable-source` sets it.
+const recording = timetableDirOf('timetable-source')
 const VERSION = '2026-06-02-4f2b8119'
 
 afterEach(() => {

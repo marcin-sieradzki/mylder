@@ -5,19 +5,9 @@ import { describe, expect, it } from '@effect/vitest'
 import { Cause, Clock, Effect, Exit, Fiber, Layer } from 'effect'
 import { TestClock } from 'effect/testing'
 import * as Http from '../http'
-import { RECORDED_REJSEPLANEN } from '../rejseplanen/responses'
-import { apiLayer, readSource } from '../source'
-import { fixtureTimetable } from '../testing'
 import { loadTimetable } from '../timetable'
 import { sharedStartingAt, startingAt } from './clock'
-import {
-  aircraftFile,
-  onTimetable,
-  replay,
-  replayAircraft,
-  savedAnswers,
-  withUpdates,
-} from './freeze'
+import { aircraftFile, onTimetable, replayAircraft, savedAnswers, withUpdates } from './freeze'
 import {
   bundledFiles,
   callFile,
@@ -33,9 +23,13 @@ import {
   type Recorded,
   type RecordedApi,
 } from './layer'
-import { ENDING_TIMETABLE, ON_SIRI_ET, ON_TIMETABLE, RECORDINGS, TIMETABLE_PLANS } from './plans'
-
-const timetable = await fixtureTimetable()
+import {
+  AIRCRAFT_RECORDINGS,
+  ENDING_TIMETABLE,
+  ON_SIRI_ET,
+  ON_TIMETABLE,
+  TIMETABLE_PLANS,
+} from './plans'
 
 /** Every file under a folder, by its path. */
 async function filesUnder(dir: string): Promise<string[]> {
@@ -45,12 +39,12 @@ async function filesUnder(dir: string): Promise<string[]> {
     .map((entry) => join(entry.parentPath, entry.name))
 }
 
-/** A call to a service through a client, as its status and body. */
 /** An answer's status and body, as the tests compare them. */
 const statusAndText = ({ status, text }: Http.Answer) => ({ status, text })
 
-const callWith = (client: Http.HttpClient.HttpClient, service: string) =>
-  Http.getText(client, `https://www.rejseplan.dk/api/${service}`, {}).pipe(
+/** A call to one of a made-up API's folders through a client, as its status and body. */
+const callWith = (client: Http.HttpClient.HttpClient, folder: string) =>
+  Http.getText(client, `https://api.example/${folder}`, {}).pipe(
     Effect.map(statusAndText),
     Effect.orDie,
   )
@@ -73,34 +67,6 @@ async function madeRecording<A>(
 }
 
 describe('a frozen recording', () => {
-  it.effect.each(RECORDINGS.map((plan) => [plan.name, plan] as const))(
-    'replays %s through the tracker into the snapshots and route answers it was frozen with',
-    ([, plan]) =>
-      Effect.gen(function* () {
-        const dir = recordingDir(plan.name)
-        const { snapshots } = yield* replay(plan, dir)
-        const saved = (path: (file: string) => string) =>
-          Effect.promise(() =>
-            Promise.all(snapshots.map((_, i) => readJson(join(dir, path(callFile(i)))))),
-          )
-        expect(snapshots).toHaveLength(plan.minutes)
-        expect(JSON.parse(JSON.stringify(snapshots))).toEqual(
-          yield* saved((file) => join('snapshots', file)),
-        )
-        const recorded = yield* Effect.promise(() => loadTimetable(join(dir, 'timetable')))
-        const answers = savedAnswers(plan, recorded, snapshots)
-        expect(answers.size).toBe(
-          (plan.answers?.stops.length ?? 0) +
-            (plan.answers?.arrivals?.length ?? 0) +
-            (plan.answers?.trips?.length ?? 0),
-        )
-        for (const [file, answer] of answers) {
-          const kept = yield* Effect.promise(() => readJson(join(dir, file)))
-          expect(JSON.parse(JSON.stringify(answer))).toEqual(kept)
-        }
-      }),
-  )
-
   it.effect(
     'runs the timetable source’s plan again into the snapshots and route answers saved for it',
     () =>
@@ -138,11 +104,10 @@ describe('a frozen recording', () => {
           expect(JSON.parse(JSON.stringify(answer))).toEqual(kept)
           expect(answer?.source).toEqual({ kind: 'timetable' })
         }
-        // What the screens get: every trip Timetable only, from a source that made no call, and
+        // What the screens get: every trip Timetable only, and
         // by the last minute a bus Waiting at Orientkaj St.
         for (const snapshot of snapshots) {
-          expect(snapshot).toMatchObject({ source: { kind: 'timetable' }, positionMode: 'none' })
-          expect(snapshot.status.calls).toEqual([])
+          expect(snapshot.source).toEqual({ kind: 'timetable' })
           expect(new Set(snapshot.trips.map((trip) => trip.state))).toEqual(
             new Set(['timetable-only']),
           )
@@ -225,23 +190,25 @@ describe('a frozen recording', () => {
     }),
   )
 
-  it.effect('replays its aircraft folder into the aircraft snapshots saved beside it', () =>
-    Effect.gen(function* () {
-      const dir = recordingDir('weekday')
-      const snapshots = yield* replayAircraft(dir)
-      const saved = yield* Effect.promise(() =>
-        Promise.all(snapshots.map((_, i) => readJson(join(dir, aircraftFile(callFile(i)))))),
-      )
-      expect(snapshots.length).toBeGreaterThanOrEqual(12)
-      expect(JSON.parse(JSON.stringify(snapshots))).toEqual(saved)
-      // An evening over Copenhagen from one receiver's reach: a handful of planes at a time,
-      // and every data state somewhere in the three minutes.
-      for (const snapshot of snapshots) expect(snapshot.aircraft.length).toBeGreaterThanOrEqual(5)
-      const states = new Set(
-        snapshots.flatMap(({ aircraft }) => aircraft.map((each) => each.state)),
-      )
-      expect([...states].sort()).toEqual(['ageing', 'estimated', 'live', 'no-signal'])
-    }),
+  it.effect.each(AIRCRAFT_RECORDINGS.map((name) => [name] as const))(
+    'replays %s’s aircraft folder into the aircraft snapshots saved beside it',
+    ([name]) =>
+      Effect.gen(function* () {
+        const dir = recordingDir(name)
+        const snapshots = yield* replayAircraft(dir)
+        const saved = yield* Effect.promise(() =>
+          Promise.all(snapshots.map((_, i) => readJson(join(dir, aircraftFile(callFile(i)))))),
+        )
+        expect(snapshots.length).toBeGreaterThanOrEqual(12)
+        expect(JSON.parse(JSON.stringify(snapshots))).toEqual(saved)
+        // An evening over Copenhagen from one receiver's reach: a handful of planes at a time,
+        // and every data state somewhere in the three minutes.
+        for (const snapshot of snapshots) expect(snapshot.aircraft.length).toBeGreaterThanOrEqual(5)
+        const states = new Set(
+          snapshots.flatMap(({ aircraft }) => aircraft.map((each) => each.state)),
+        )
+        expect([...states].sort()).toEqual(['ageing', 'estimated', 'live', 'no-signal'])
+      }),
   )
 
   it('carries no key in any file', async () => {
@@ -249,19 +216,8 @@ describe('a frozen recording', () => {
     expect(files.length).toBeGreaterThan(0)
     for (const file of files) {
       const text = await readFile(file, 'utf8')
-      expect({ file, key: /accessId=|REJSEPLANEN_KEY/.test(text) }).toEqual({ file, key: false })
+      expect({ file, key: /accessId=|api_key=/.test(text) }).toEqual({ file, key: false })
     }
-  })
-
-  it('shows the hand-made cases', async () => {
-    const first = (name: string) => readJson(join(recordingDir(name), 'journeyPos', '0001.json'))
-    expect(await first('empty')).not.toHaveProperty('Journey')
-    expect(await first('refused-key')).toMatchObject({
-      status: 401,
-      body: { errorCode: 'API_AUTH' },
-    })
-    expect(await first('spent')).toMatchObject({ status: 403, body: { errorCode: 'API_QUOTA' } })
-    expect(((await first('cap')) as { Journey: unknown[] }).Journey).toHaveLength(1000)
   })
 
   it('shows what the aircraft snapshot drops in every weekday aircraft answer', async () => {
@@ -285,159 +241,78 @@ describe('a frozen recording', () => {
 })
 
 describe('the recorded layer', () => {
+  /** A made-up API with two kinds of call, each named by its path's first part. */
+  const twoKinds: RecordedApi = {
+    folders: ['positions', 'details'],
+    folderOf: (url) => ['positions', 'details'].find((folder) => url.pathname === `/${folder}`),
+    unknown: (request) => Http.text(request, 400, 'Unknown'),
+  }
   const answer = (n: number): Recorded => ({ answer: { n } })
 
-  it.effect("answers each service's calls in order, then repeats the last", () =>
+  it.effect("answers each folder's calls in order, then repeats the last", () =>
     Effect.gen(function* () {
       const client = recordedClient(
-        RECORDED_REJSEPLANEN,
+        twoKinds,
         new Map([
-          ['journeyPos', [answer(1), answer(2)]],
-          ['journeyDetail', [answer(9)]],
+          ['positions', [answer(1), answer(2)]],
+          ['details', [answer(9)]],
         ]),
       )
       const bodies = []
-      for (const service of ['journeyPos', 'journeyDetail', 'journeyPos', 'journeyPos']) {
-        bodies.push(JSON.parse((yield* callWith(client, service)).text))
+      for (const folder of ['positions', 'details', 'positions', 'positions']) {
+        bodies.push(JSON.parse((yield* callWith(client, folder)).text))
       }
       expect(bodies).toEqual([{ n: 1 }, { n: 9 }, { n: 2 }, { n: 2 }])
     }),
   )
 
-  it.effect("starts each service's calls again from the first once none are left, looping", () =>
+  it.effect("starts each folder's calls again from the first once none are left, looping", () =>
     Effect.gen(function* () {
       const client = recordedClient(
-        RECORDED_REJSEPLANEN,
+        twoKinds,
         new Map([
-          ['journeyPos', [answer(1), answer(2)]],
-          ['journeyDetail', [answer(9)]],
+          ['positions', [answer(1), answer(2)]],
+          ['details', [answer(9)]],
         ]),
         'loop',
       )
       const bodies = []
-      for (const service of [
-        'journeyPos',
-        'journeyDetail',
-        'journeyPos',
-        'journeyPos',
-        'journeyDetail',
-      ]) {
-        bodies.push(JSON.parse((yield* callWith(client, service)).text))
+      for (const folder of ['positions', 'details', 'positions', 'positions', 'details']) {
+        bodies.push(JSON.parse((yield* callWith(client, folder)).text))
       }
       expect(bodies).toEqual([{ n: 1 }, { n: 9 }, { n: 2 }, { n: 1 }, { n: 9 }])
     }),
   )
 
-  it.effect('answers a failure file with its status and body, and 400 for a service it lacks', () =>
-    Effect.gen(function* () {
-      const client = recordedClient(
-        RECORDED_REJSEPLANEN,
-        new Map([
-          ['journeyPos', [{ status: 503 }]],
-          ['journeyDetail', [{ status: 401, body: { errorCode: 'API_AUTH' } }]],
-        ]),
-      )
-      expect(yield* callWith(client, 'journeyPos')).toEqual({ status: 503, text: '' })
-      const refused = yield* callWith(client, 'journeyDetail')
-      expect(refused.status).toBe(401)
-      expect(JSON.parse(refused.text)).toEqual({ errorCode: 'API_AUTH' })
-      expect((yield* callWith(client, 'multiArrivalBoard')).status).toBe(400)
-    }),
+  it.effect(
+    'answers a failure file with its status and body, and a folder it lacks its own way',
+    () =>
+      Effect.gen(function* () {
+        const client = recordedClient(
+          twoKinds,
+          new Map<string, Recorded[]>([
+            ['positions', [{ status: 503 }]],
+            ['details', [{ status: 401, body: { errorCode: 'API_AUTH' } }]],
+          ]),
+        )
+        expect(yield* callWith(client, 'positions')).toEqual({ status: 503, text: '' })
+        const refused = yield* callWith(client, 'details')
+        expect(refused.status).toBe(401)
+        expect(JSON.parse(refused.text)).toEqual({ errorCode: 'API_AUTH' })
+        expect(yield* callWith(client, 'boards')).toEqual({ status: 400, text: 'Unknown' })
+      }),
   )
-
-  it('answers each stop’s departure board from its own calls, and a stop it has none for as unknown', async () => {
-    // A board is asked for a stop's platforms; its calls are kept by them, so opening one stop
-    // never takes another's answer, whatever order riders open them in.
-    await madeRecording(
-      {
-        'multiDepartureBoard/8600783/0001.json': { n: 1 },
-        'multiDepartureBoard/8600783/0002.json': { n: 2 },
-        'multiDepartureBoard/27532+50461/0001.json': { n: 9 },
-      },
-      async (dir) => {
-        const board = (idList: string) =>
-          Effect.gen(function* () {
-            const client = yield* Http.HttpClient.HttpClient
-            return yield* Http.getText(client, 'https://www.rejseplan.dk/api/multiDepartureBoard', {
-              idList,
-              duration: 30,
-            }).pipe(Effect.map(statusAndText), Effect.orDie)
-          })
-        const answers = await Effect.runPromise(
-          Effect.gen(function* () {
-            const made = []
-            for (const idList of ['27532|50461', '8600783', '8600783', '8600783', '8600626']) {
-              made.push(yield* board(idList))
-            }
-            return made
-          }).pipe(Effect.provide(layer(RECORDED_REJSEPLANEN, dir))),
-        )
-        expect(answers.slice(0, 4).map(({ text }) => JSON.parse(text))).toEqual([
-          { n: 9 },
-          { n: 1 },
-          { n: 2 },
-          { n: 2 },
-        ])
-        expect(answers[4].status).toBe(400)
-        expect(JSON.parse(answers[4].text)).toMatchObject({ errorCode: 'SVC_PARAM' })
-      },
-    )
-  })
-
-  it('answers each stop’s arrival board from its own calls, apart from its departure board', async () => {
-    await madeRecording(
-      {
-        'multiDepartureBoard/8600783/0001.json': { departures: true },
-        'multiArrivalBoard/8600783/0001.json': { arrivals: true },
-      },
-      async (dir) => {
-        const board = (service: string, idList: string) =>
-          Effect.gen(function* () {
-            const client = yield* Http.HttpClient.HttpClient
-            return yield* Http.getText(client, `https://www.rejseplan.dk/api/${service}`, {
-              idList,
-              duration: 30,
-            }).pipe(Effect.map(statusAndText), Effect.orDie)
-          })
-        const [arrivals, departures, elsewhere] = await Effect.runPromise(
-          Effect.all([
-            board('multiArrivalBoard', '8600783'),
-            board('multiDepartureBoard', '8600783'),
-            board('multiArrivalBoard', '27532|50461'),
-          ]).pipe(Effect.provide(layer(RECORDED_REJSEPLANEN, dir))),
-        )
-        expect(JSON.parse(arrivals.text)).toEqual({ arrivals: true })
-        expect(JSON.parse(departures.text)).toEqual({ departures: true })
-        expect(elsewhere.status).toBe(400)
-        expect(JSON.parse(elsewhere.text)).toMatchObject({ errorCode: 'SVC_PARAM' })
-      },
-    )
-  })
 
   it.effect('hangs a timeout file past any client timeout, then answers 504', () =>
     Effect.gen(function* () {
-      const client = recordedClient(
-        RECORDED_REJSEPLANEN,
-        new Map([['journeyPos', [{ timeout: true }]]]),
-      )
-      const fiber = yield* Effect.forkChild(callWith(client, 'journeyPos'))
+      const client = recordedClient(twoKinds, new Map([['positions', [{ timeout: true }]]]))
+      const fiber = yield* Effect.forkChild(callWith(client, 'positions'))
       yield* Effect.yieldNow
       yield* TestClock.adjust('10 seconds')
       expect(fiber.pollUnsafe()).toBeUndefined()
       yield* TestClock.adjust('30 seconds')
       expect((yield* Fiber.join(fiber)).status).toBe(504)
     }),
-  )
-
-  it.effect('is the source for MYLDER_SOURCE=recording:<folder>', () =>
-    Effect.gen(function* () {
-      const client = yield* Http.HttpClient.HttpClient
-      const { text } = yield* callWith(client, 'journeyPos')
-      const saved = yield* Effect.promise(() =>
-        readJson(join(recordingDir('weekday'), 'journeyPos', '0001.json')),
-      )
-      expect(JSON.parse(text)).toEqual(saved)
-    }).pipe(Effect.provide(apiLayer({ source: readSource('recording:weekday'), timetable }))),
   )
 
   it('refuses a file shaped like a failure that isn\u2019t one', () => {
@@ -494,11 +369,11 @@ describe('the recorded layer for another API', () => {
         yield* write('aircraft/0002.json', { status: 503 })
         yield* write('aircraft/0003.json', { ac: [{ hex: 'c' }] })
         // Another API's folder in the same recording is none of this one's.
-        yield* write('journeyPos/0001.json', { Journey: [] })
+        yield* write('positions/0001.json', { positions: [] })
         const answers = yield* Effect.gen(function* () {
           const made = []
           for (let i = 0; i < 4; i++) made.push(yield* call('/v2/point/55.75/12.38/25'))
-          made.push(yield* call('/journeyPos'))
+          made.push(yield* call('/positions'))
           return made
         }).pipe(Effect.provide(layer(radar, dir)))
         expect(answers).toEqual([

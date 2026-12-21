@@ -25,8 +25,6 @@ export interface StandingTrip {
   readonly colour: string
   readonly headsign: string
   readonly platform: string
-  /** The platform's track or stand, as the departure rows' field; no answer sets it now. */
-  readonly track?: string
   /**
    * Its departure here, timetabled, and expected where the snapshot's delay gives one, as a
    * departure row takes them; none for a trip that ends here.

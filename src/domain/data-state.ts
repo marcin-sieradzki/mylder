@@ -8,18 +8,6 @@
  */
 export type DataState = 'estimated' | 'timetable-only' | 'no-signal'
 
-/**
- * Which `journeyPos` mode the tracker calls in: reports only, computed positions mixed with
- * reports, the two on alternate polls, or no position calls at all.
- */
-export type PositionMode = 'REPORT_ONLY' | 'CALC_REPORT' | 'alternating' | 'none'
-
-/** How Rejseplanen last answered, and since when it has answered that way. */
-export interface ApiHealth {
-  readonly status: 'ok' | 'empty' | 'error' | 'spent'
-  readonly since: number
-}
-
 /** What realtime a trip has had this service day: the fields the snapshot carries for it. */
 export interface TripRealtime {
   /**
@@ -31,59 +19,20 @@ export interface TripRealtime {
   readonly hadRealtime: boolean
 }
 
-/** The snapshot's side of the rule: its clock and how the API answered. */
+/** The snapshot's side of the rule: the moment to decide at, and SIRI-ET's feed. */
 export interface DataStateContext {
   /** The moment to decide at. */
   readonly now: number
-  /** When the snapshot was built: the time of its answer, when the health is ok. */
-  readonly fetched: number
-  readonly health: ApiHealth
   /**
-   * SIRI-ET's update feed, when updates are on (spec #146): when the last message the tracker has
-   * read was received, kept through runs without the table, or nothing before any has come.
-   * Whether the feed is fresh, not the snapshot's health, then decides whether an update keeps a
-   * trip Estimated (`updatesContext`).
+   * SIRI-ET's update feed, when updates are on: when the last message the tracker has read was
+   * received, kept through runs without the table, or nothing before any has come. Whether the
+   * feed is fresh decides whether an update keeps a trip Estimated (`updatesContext`).
    */
   readonly updates?: { readonly lastMessage?: number }
 }
 
-/**
- * The Paused notice's limit is this many poll intervals after the latest good position answer, so
- * one missed answer ends nothing and two do.
- */
-export const LIVE_LIMIT_INTERVALS = 2.5
-
-/** The Paused notice's limit never runs past this, however long the interval. */
-export const LIVE_LIMIT_MAX = 4 * 60_000
-
-/** Without SIRI-ET's feed, an update stays current while the snapshot's last good answer is younger than this. */
-export const NO_SIGNAL_AFTER = 5 * 60_000
-
 /** SIRI-ET's update feed is fresh while its last message is younger than this. */
 export const UPDATES_FRESH = 5 * 60_000
-
-/**
- * The time between two answers of one mode, in seconds: the poll interval, or two of them when
- * the modes alternate.
- */
-export function reportInterval(pollInterval: number, positionMode: PositionMode): number {
-  return positionMode === 'alternating' ? 2 * pollInterval : pollInterval
-}
-
-/** How long after the latest good position answer positions count as paused, in milliseconds. */
-export function liveLimit(pollInterval: number, positionMode: PositionMode): number {
-  const interval = reportInterval(pollInterval, positionMode) * 1000
-  return Math.min(LIVE_LIMIT_INTERVALS * interval, LIVE_LIMIT_MAX)
-}
-
-/**
- * When the latest good position answer arrived: the snapshot's own time while the API answers
- * well, else the moment it stopped. A browser whose polls fail keeps an old snapshot, so its
- * answer ages by the clock just as an outage does.
- */
-function lastAnswer({ fetched, health }: DataStateContext): number {
-  return health.status === 'ok' ? fetched : Math.min(health.since, fetched)
-}
 
 /** Whether SIRI-ET's update feed is fresh at `now`: its last message under 5 min old. */
 export function feedFresh(lastMessage: number | undefined, now: number): boolean {
@@ -92,8 +41,7 @@ export function feedFresh(lastMessage: number | undefined, now: number): boolean
 
 /**
  * The feed's part of the context, from the snapshot's `updates` (or the run's, as it builds them):
- * none while updates are off, so position answers judge updates as before; otherwise the last
- * message the tracker has read, if one has come.
+ * none while updates are off; otherwise the last message the tracker has read, if one has come.
  */
 export function updatesContext(feed: {
   readonly kind: string
@@ -104,15 +52,12 @@ export function updatesContext(feed: {
 }
 
 /**
- * Whether an update is still current: with SIRI-ET's feed on, while the feed is fresh, its last
- * message under 5 min old; without it, while a position answer has arrived in
- * the last 5 min. Silence is not judged per trip, since SIRI-ET sends a trip's update only when
- * something changes.
+ * Whether an update is still current: while SIRI-ET's feed is fresh, its last message under 5 min
+ * old. Silence is not judged per trip, since SIRI-ET sends a trip's update only when something
+ * changes.
  */
-function updatesCurrent(context: DataStateContext): boolean {
-  const { now, updates } = context
-  if (!updates) return now - lastAnswer(context) < NO_SIGNAL_AFTER
-  return feedFresh(updates.lastMessage, now)
+function updatesCurrent({ now, updates }: DataStateContext): boolean {
+  return feedFresh(updates?.lastMessage, now)
 }
 
 /**

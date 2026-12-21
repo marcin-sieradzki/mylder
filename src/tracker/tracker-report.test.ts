@@ -2,12 +2,9 @@ import { describe, expect, it } from '@effect/vitest'
 import { Effect, Layer, Logger } from 'effect'
 import { TestClock } from 'effect/testing'
 import { addDays } from '../timetable/dates'
-import * as Http from './http'
-import { errorAnswer } from './rejseplanen/responses'
 import { CpuClock } from './report'
 import { trackerLayer } from './runtime'
 import type { Snapshot } from './snapshot'
-import { readSource } from './source'
 import { fixtureTimetable } from './testing'
 import type { Timetable } from './timetable'
 import { Tracker } from './tracker'
@@ -17,10 +14,8 @@ import { Tracker } from './tracker'
 // prepared on 2 June.
 const MOMENT = Date.UTC(2026, 5, 16, 5, 20, 30)
 const TODAY = '2026-06-16'
-const KEY = 'test-key-4f9c'
 
 const fixture = await fixtureTimetable()
-const simulated = readSource('simulated')
 
 /** A CPU clock that moves 7 ms each time it is read, so a run measures 7 ms. */
 const ticking = () => {
@@ -48,19 +43,9 @@ interface Logged {
 }
 
 /** The tracker, with every log it writes kept in `logged`. */
-const tracker = (
-  logged: Logged[],
-  options: { timetable?: Timetable; http?: Layer.Layer<Http.HttpClient.HttpClient> } = {},
-) =>
+const tracker = (logged: Logged[], options: { timetable?: Timetable } = {}) =>
   Layer.merge(
-    trackerLayer({
-      timetable: options.timetable ?? fixture,
-      source: simulated,
-      positionMode: 'CALC_REPORT',
-      key: KEY,
-      cpu: ticking(),
-      ...(options.http ? { http: options.http } : {}),
-    }),
+    trackerLayer({ timetable: options.timetable ?? fixture, cpu: ticking() }),
     Logger.layer([
       Logger.make(
         ({ logLevel, message, cause }) =>
@@ -90,19 +75,13 @@ describe('a tracker run’s report', () => {
       const lines = runLines(logged)
       expect(lines).toEqual([
         {
-          source: { kind: 'simulated', name: 'weekday' },
-          positionMode: 'CALC_REPORT',
-          budget: { level: s.budget.level, calls: s.budget.calls },
+          source: { kind: 'timetable' },
           store: 'ok',
           ...s.status,
         },
       ])
       const { status } = s
-      expect(status.calls.map(({ service, outcome }) => [service, outcome])).toEqual([
-        ['journeyPos', 'ok'],
-      ])
       expect(status.cpuMs).toBe(7)
-      expect(status.unmatched).toBe(0)
       const count = (counts: Record<string, number>) =>
         Object.values(counts).reduce((sum, each) => sum + each, 0)
       expect(count(status.modes)).toBe(s.trips.length)
@@ -116,28 +95,6 @@ describe('a tracker run’s report', () => {
       })
       expect(s.timetableRunningOut).toBeUndefined()
     }).pipe(Effect.provide(tracker(logged)))
-  })
-
-  it.effect('logs a refused-key run without the key', () => {
-    const logged: Logged[] = []
-    // The refusal echoes the URL it was sent, key and all, as a server might.
-    const refused = Http.layer(
-      Http.client((request, url) =>
-        Effect.succeed(errorAnswer(request, 401, 'API_AUTH', `refused ${url.href}`)),
-      ),
-    )
-    return Effect.gen(function* () {
-      yield* TestClock.setTime(MOMENT)
-      const s = yield* snapshot
-      expect(s.api).toMatchObject({ status: 'spent', kind: 'refused' })
-      const [line] = runLines(logged)
-      expect(line).toMatchObject({
-        calls: [{ service: 'journeyPos', outcome: 'refused', attempts: 1, status: 401 }],
-      })
-      // The refusal's warning and the run line.
-      expect(logged.map(({ level }) => level)).toEqual(['Warn', 'Info'])
-      expect(JSON.stringify(logged)).not.toContain(KEY)
-    }).pipe(Effect.provide(tracker(logged, { http: refused })))
   })
 
   it.effect('marks the snapshot when the timetable has under 7 days left', () => {

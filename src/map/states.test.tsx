@@ -51,7 +51,12 @@ afterEach(() => {
 
 describe("each vehicle's data state, by the clock", () => {
   it('agrees with the tracker at the moment each saved snapshot was fetched', () => {
-    for (const recording of ['siri-et', 'timetable-source', 'timetable-ending']) {
+    for (const recording of [
+      'siri-et',
+      'timetable-source',
+      'timetable-crowded',
+      'timetable-ending',
+    ]) {
       const dir = join(process.cwd(), 'recordings', recording, 'snapshots')
       for (const name of readdirSync(dir)) {
         const snapshot = JSON.parse(readFileSync(join(dir, name), 'utf8')) as Snapshot
@@ -116,37 +121,5 @@ describe('an Estimated trip, by the clock', () => {
     act(() => live.update({ snapshot: saved('siri-et', '0002.json') }))
     expect(screen.getByText('2A: estimated')).toBeInTheDocument()
     expect(screen.getByText('M2: not drawn')).toBeInTheDocument()
-  })
-})
-
-describe("a trip on Rejseplanen's positions, by the clock", () => {
-  // Rejseplanen's position answers: the weekday recording's sixth minute, whose positions name
-  // trips and place none, so no trip is Live or Ageing, then or later.
-  const minute6 = saved('weekday', '0006.json')
-  const keys = { A: 's-tog.A.0bc307e3eb.20260616.0707', M1: 'metro.M1.7f21f99145.20260616.0703' }
-
-  it('agrees with the tracker at the moment each saved API snapshot was fetched', () => {
-    for (const recording of ['weekday', 'cap', 'empty', 'spent', 'refused-key']) {
-      const dir = join(process.cwd(), 'recordings', recording, 'snapshots')
-      for (const name of readdirSync(dir)) {
-        const snapshot = JSON.parse(readFileSync(join(dir, name), 'utf8')) as Snapshot
-        const states = statesAt(snapshot, snapshot.fetched)
-        for (const trip of snapshot.trips) {
-          expect(`${recording}/${name} ${trip.key}: ${states.get(trip.key)}`).toBe(
-            `${recording}/${name} ${trip.key}: ${trip.state}`,
-          )
-        }
-      }
-    }
-  })
-
-  it('keeps a trip its answer carried Timetable only, minute after minute, with no poll', () => {
-    openOn(minute6, keys, 10)
-    expect(screen.getByText('A: timetable-only')).toBeInTheDocument()
-    waitUntil(minute6, 240)
-    expect(screen.getByText('A: timetable-only')).toBeInTheDocument()
-    waitUntil(minute6, 600)
-    expect(screen.getByText('A: timetable-only')).toBeInTheDocument()
-    expect(screen.getByText('M1: timetable-only')).toBeInTheDocument()
   })
 })

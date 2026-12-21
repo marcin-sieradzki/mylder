@@ -78,8 +78,10 @@ export interface PanelDeps {
 const S = 1000
 
 /**
- * An ask with no answer by then has failed: past the route's slowest, which may make the minute's
- * run first (its positions and its disruption list), each up to two attempts of 8 s (`src/tracker/rejseplanen/client.ts`).
+ * An ask with no answer by then has failed: far past the route's slowest, which may make the
+ * minute's run first, reading the timetable from the deployment's files and, with SIRI-ET's
+ * delays, fetching the listener's table once, given up after 3 s (`LISTENER_TIMEOUT` in
+ * `src/tracker/updates.ts`), with room for a cold server and a slow phone network.
  */
 const TIMEOUT = 50 * S
 
