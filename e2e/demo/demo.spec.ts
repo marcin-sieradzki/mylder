@@ -26,7 +26,7 @@ test('the map fills with the timetable’s vehicles', async ({ page }) => {
   await expect(page.getByRole('banner').getByText(/^Updated /)).toBeVisible()
 })
 
-test('the Latest now pill ranks the trips on the recorded SIRI-ET delays, and a trip it lists is Estimated', async ({
+test('the Most delayed pill ranks the trips on the recorded SIRI-ET delays, and a trip it lists is Estimated', async ({
   page,
 }) => {
   await page.goto('/mylder/en')
@@ -34,13 +34,13 @@ test('the Latest now pill ranks the trips on the recorded SIRI-ET delays, and a 
   // message is due at the worker's first snapshot.
   const pill = page
     .getByRole('banner')
-    .getByRole('button', { name: /^Latest now (\S+ \d+ min late|\+\d+ min at most)/ })
+    .getByRole('button', { name: /^Most delayed (\S+ \d+ min late|\+\d+ min at most)/ })
   await pill.click()
   await expect(page).toHaveURL(/[?&]latest=now(&|$)/)
-  const panel = page.getByRole('dialog', { name: 'Latest right now' })
+  const panel = page.getByRole('dialog', { name: 'Most delayed right now' })
   await expect(panel).toContainText('trips with delays')
   await panel
-    .getByRole('region', { name: /^(Latest trips|Next latest)$/ })
+    .getByRole('region', { name: /^(Most delayed trips|Next most delayed)$/ })
     .getByRole('button')
     .first()
     .click()

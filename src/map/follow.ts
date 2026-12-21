@@ -2,7 +2,7 @@
 // dot, moved there as Follow starts and from the animation loop each frame it draws, outside
 // React, so the page renders again only when Follow starts or ends. It ends when the trip reaches
 // its last stop or leaves the map, when the viewer pans, when the trip's panel, or the Latest right
-// now panel it was started from, closes, and when the Latest now pill or a row of that panel
+// now panel it was started from, closes, and when the Most delayed pill or a row of that panel
 // flies the map to a trip (spotlight.ts). A zoom keeps it: the camera zooms on
 // the dot.
 import 'client-only'
@@ -66,7 +66,7 @@ export interface FollowStore {
   /** The followed trip's key; none while nothing is followed. */
   get(): string | undefined
   /**
-   * Follows the trip `key`, whose panel or the Latest right now panel is open, until that panel
+   * Follows the trip `key`, whose panel or the Most delayed right now panel is open, until that panel
    * closes or Follow ends.
    */
   start(key: string): void

@@ -15,7 +15,7 @@ import type { Snapshot, SnapshotTrip } from '../tracker/index'
 import { MapScreen } from './MapScreen'
 import { Providers } from './Providers'
 
-// The Latest now pill in the top bar (docs/screens.md, "Latest now"; spec #237, #238), on the
+// The Most delayed pill in the top bar (docs/screens.md, "Most delayed"; spec #237, #238), on the
 // timetable source with `MYLDER_UPDATES=recording:siri-et`, saved in recordings/siri-et: its second
 // minute, 09:22:00 in Copenhagen on Saturday 31 October 2026, the delays' last message at
 // 09:21:52. The trip furthest behind its timetable is the 950R to Hillerød, 77 min late, last
@@ -114,15 +114,15 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-describe('the Latest now pill', () => {
+describe('the Most delayed pill', () => {
   it('names the trip running latest, its delay and the stop it last passed', async () => {
     await open('en')
-    const pill = within(banner()).getByRole('button', { name: /^Latest now [^+—]/ })
-    expect(pill).toHaveAccessibleName('Latest now 950R 77 min late at Slotspavillonen St.')
+    const pill = within(banner()).getByRole('button', { name: /^Most delayed [^+—]/ })
+    expect(pill).toHaveAccessibleName('Most delayed 950R 77 min late at Slotspavillonen St.')
     expect(pill).toHaveAccessibleDescription(
       '950R to Hillerød, between Slotspavillonen St. and Hillerød St.',
     )
-    expect(within(pill).getByText('Latest now')).toBeInTheDocument()
+    expect(within(pill).getByText('Most delayed')).toBeInTheDocument()
     // A regional train's badge, in the regional trains' colours.
     expect(within(pill).getByText('950R')).toHaveAttribute('data-line', 'regional')
     // Perron's Delay, a late one's "+77 min", its words heard as "77 min late".
@@ -147,13 +147,13 @@ describe('the Latest now pill', () => {
     )
   })
 
-  it('opens the Latest right now panel in the address, on the named trip', async () => {
+  it('opens the Most delayed right now panel in the address, on the named trip', async () => {
     await open('en')
-    fireEvent.click(within(banner()).getByRole('button', { name: /^Latest now [^+—]/ }))
+    fireEvent.click(within(banner()).getByRole('button', { name: /^Most delayed [^+—]/ }))
     expect(new URLSearchParams(window.location.search).get('latest')).toBe('now')
     expect(new URLSearchParams(window.location.search).get('trip')).toBeNull()
-    const panel = await screen.findByRole('dialog', { name: 'Latest right now' })
-    expect(within(panel).getByRole('region', { name: 'The latest trip' })).toHaveTextContent(
+    const panel = await screen.findByRole('dialog', { name: 'Most delayed right now' })
+    expect(within(panel).getByRole('region', { name: 'The most delayed trip' })).toHaveTextContent(
       /^950R\s*to Hillerød/,
     )
   })
@@ -168,8 +168,8 @@ describe('the Latest now pill', () => {
     }
     act(() => liveSnapshot.update({ snapshot: next, clockOffset: 0 }))
     // The 950R now 1 min late, the 144 leads, at the stop its delay has it at.
-    const pill = within(banner()).getByRole('button', { name: /^Latest now [^+—]/ })
-    expect(pill).toHaveAccessibleName('Latest now 144 22 min late at Idræts Allé (Vejlegårdsvej)')
+    const pill = within(banner()).getByRole('button', { name: /^Most delayed [^+—]/ })
+    expect(pill).toHaveAccessibleName('Most delayed 144 22 min late at Idræts Allé (Vejlegårdsvej)')
     expect(pill).toHaveAccessibleDescription(
       '144 to Vallensbæk St., at Idræts Allé (Vejlegårdsvej)',
     )
@@ -180,17 +180,19 @@ describe('the Latest now pill', () => {
 
   it('names no trip when none is 3 min late', async () => {
     await open('en', calm(120))
-    expect(within(banner()).queryByRole('button', { name: /^Latest now [^+—]/ })).toBeNull()
-    expect(within(banner()).getByText('Latest now +2 min at most')).toBeInTheDocument()
+    expect(within(banner()).queryByRole('button', { name: /^Most delayed [^+—]/ })).toBeNull()
+    expect(within(banner()).getByText('Most delayed +2 min at most')).toBeInTheDocument()
   })
 
-  it('opens the Latest right now panel when none is 3 min late, ringing no trip', async () => {
+  it('opens the Most delayed right now panel when none is 3 min late, ringing no trip', async () => {
     await open('en', calm(120))
     const asked: string[] = []
     const stop = vehicleFlight.subscribe((key) => asked.push(key))
-    fireEvent.click(within(banner()).getByRole('button', { name: 'Latest now +2 min at most' }))
+    fireEvent.click(within(banner()).getByRole('button', { name: 'Most delayed +2 min at most' }))
     expect(new URLSearchParams(window.location.search).get('latest')).toBe('now')
-    expect(await screen.findByRole('dialog', { name: 'Latest right now' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('dialog', { name: 'Most delayed right now' }),
+    ).toBeInTheDocument()
     expect(vehicleSpotlight.get()).toBeUndefined()
     expect(asked).toEqual([])
     stop()
@@ -205,7 +207,7 @@ describe('the Latest now pill', () => {
     // Five minutes past the last message, at 09:21:52, the feed is no longer fresh.
     const after = minute2.updates.lastMessage! + 5 * 60_000 - minute2.fetched
     await open('en', minute2, after)
-    expect(within(banner()).queryByRole('button', { name: /^Latest now/ })).toBeNull()
+    expect(within(banner()).queryByRole('button', { name: /^Most delayed/ })).toBeNull()
     expect(within(banner()).queryByText(/Delays from Rejseplanen/)).toBeNull()
   })
 
@@ -217,9 +219,9 @@ describe('the Latest now pill', () => {
 
   it('shows "—" and says the Metro sends no delays when no trip shows one', async () => {
     await open('en', metroOnly)
-    const line = within(banner()).getByText(/^Latest now/)
-    expect(line).toHaveTextContent(/^Latest now —Delay unknown · the Metro sends no delays$/)
-    expect(within(banner()).queryByRole('button', { name: /^Latest now/ })).toBeNull()
+    const line = within(banner()).getByText(/^Most delayed/)
+    expect(line).toHaveTextContent(/^Most delayed —Delay unknown · the Metro sends no delays$/)
+    expect(within(banner()).queryByRole('button', { name: /^Most delayed/ })).toBeNull()
   })
 
   it('shows "—" in Danish', async () => {
@@ -231,8 +233,8 @@ describe('the Latest now pill', () => {
 
   it('shows "—" on a source that sends delays when no trip has one', async () => {
     await open('en', noDelay)
-    expect(await within(banner()).findByText(/^Latest now/)).toHaveTextContent(
-      /^Latest now —Delay unknown · the Metro sends no delays$/,
+    expect(await within(banner()).findByText(/^Most delayed/)).toHaveTextContent(
+      /^Most delayed —Delay unknown · the Metro sends no delays$/,
     )
   })
 
@@ -246,8 +248,8 @@ describe('the Latest now pill', () => {
   it('is absent with the delays off', async () => {
     vi.stubGlobal('fetch', timetableRoutesOf('timetable-source'))
     await open('en', delaysOff)
-    expect(within(banner()).queryByText(/Latest now|Delays from Rejseplanen/)).toBeNull()
-    expect(within(banner()).queryByRole('button', { name: /^Latest now [^+—]/ })).toBeNull()
+    expect(within(banner()).queryByText(/Most delayed|Delays from Rejseplanen/)).toBeNull()
+    expect(within(banner()).queryByRole('button', { name: /^Most delayed [^+—]/ })).toBeNull()
   })
 
   // Whether it sits in the bar or on its row wider than a phone is the bar's layout's to say,
@@ -256,7 +258,7 @@ describe('the Latest now pill', () => {
   it('takes a row of its own under the top bar on a phone', async () => {
     phone = true
     await open('en')
-    const pill = within(banner()).getByRole('button', { name: /^Latest now [^+—]/ })
+    const pill = within(banner()).getByRole('button', { name: /^Most delayed [^+—]/ })
     const about = within(banner()).getByRole('button', { name: 'About Mylder' })
     const bar = about.closest('.pn-TopBar')!
     expect(bar.contains(pill)).toBe(false)
@@ -274,7 +276,7 @@ describe('a press on the pill', () => {
     return { asked, stop }
   }
   const press = () =>
-    fireEvent.click(within(banner()).getByRole('button', { name: /^Latest now [^+—]/ }))
+    fireEvent.click(within(banner()).getByRole('button', { name: /^Most delayed [^+—]/ }))
 
   it('flies the map to the named trip and rings its dot', async () => {
     await open('en')
@@ -296,7 +298,7 @@ describe('a press on the pill', () => {
       ),
     }
     act(() => liveSnapshot.update({ snapshot: next, clockOffset: 0 }))
-    expect(within(banner()).getByRole('button', { name: /^Latest now 144 / })).toBeInTheDocument()
+    expect(within(banner()).getByRole('button', { name: /^Most delayed 144 / })).toBeInTheDocument()
     expect(vehicleSpotlight.get()).toBe(LATEST)
     expect(asked).toEqual([LATEST])
     expect(new URLSearchParams(window.location.search).get('latest')).toBe('now')
@@ -320,7 +322,7 @@ describe('a press on the pill', () => {
   it('takes the ring off when the panel closes', async () => {
     await open('en')
     press()
-    const panel = await screen.findByRole('dialog', { name: 'Latest right now' })
+    const panel = await screen.findByRole('dialog', { name: 'Most delayed right now' })
     fireEvent.click(within(panel).getByRole('button', { name: 'Close' }))
     expect(new URLSearchParams(window.location.search).get('latest')).toBeNull()
     expect(vehicleSpotlight.get()).toBeUndefined()
@@ -337,7 +339,7 @@ describe('a press on the pill', () => {
       const after = next()
       vi.setSystemTime(after.fetched)
       act(() => liveSnapshot.update({ snapshot: after, clockOffset: 0 }))
-      expect(within(banner()).queryByRole('button', { name: /^Latest now [^+—]/ })).toBeNull()
+      expect(within(banner()).queryByRole('button', { name: /^Most delayed [^+—]/ })).toBeNull()
       expect(vehicleSpotlight.get()).toBeUndefined()
       expect(new URLSearchParams(window.location.search).get('latest')).toBe('now')
     })

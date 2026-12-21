@@ -159,43 +159,45 @@ const longStopLatest = (saved: SnapshotLike): SnapshotLike => ({
 /** The box of `locator`, which must be on the page. */
 const boxOf = async (locator: Locator) => (await locator.boundingBox())!
 
-test('the Latest now pill names the trip running latest and opens its panel', async ({ page }) => {
+test('the Most delayed pill names the trip running latest and opens its panel', async ({
+  page,
+}) => {
   // At 09:22 the 950R to Hillerød runs 77 min late; it last passed Slotspavillonen St. and is
   // between it and Hillerød St. by its delay.
   await onSavedMinute(page)
   await page.goto(`${UPDATES_URL}/en`)
   const pill = page.getByRole('banner').getByRole('button', {
-    name: 'Latest now 950R 77 min late at Slotspavillonen St.',
+    name: 'Most delayed 950R 77 min late at Slotspavillonen St.',
   })
   await expect(pill).toHaveAccessibleDescription(
     '950R to Hillerød, between Slotspavillonen St. and Hillerød St.',
   )
-  await expect(pill).toContainText('Latest now')
+  await expect(pill).toContainText('Most delayed')
   await expect(pill).toContainText('at Slotspavillonen St.')
   await pill.click()
   await expect(page).toHaveURL(/[?&]latest=now(&|$)/)
-  const panel = page.getByRole('dialog', { name: 'Latest right now' })
-  const lead = panel.getByRole('region', { name: 'The latest trip' })
+  const panel = page.getByRole('dialog', { name: 'Most delayed right now' })
+  const lead = panel.getByRole('region', { name: 'The most delayed trip' })
   await expect(lead.getByRole('heading', { name: 'to Hillerød' })).toBeVisible()
   await expect(lead).toContainText('950R')
   await expect(lead).toContainText('Between Slotspavillonen St. and Hillerød St.')
   // The next four latest, then what the ranking was drawn from.
-  await expect(panel.getByRole('region', { name: 'Next latest' }).getByRole('button')).toHaveCount(
-    4,
-  )
+  await expect(
+    panel.getByRole('region', { name: 'Next most delayed' }).getByRole('button'),
+  ).toHaveCount(4)
   await expect(panel).toContainText(
     'Of 406 trips with delays from Rejseplanen now. The Metro and light rail send none.',
   )
 })
 
-test("the Latest right now panel's link opens it on the trip running latest, rung", async ({
+test("the Most delayed right now panel's link opens it on the trip running latest, rung", async ({
   page,
 }) => {
   await onSavedMinute(page)
   await page.goto(`${UPDATES_URL}/en?latest=now`)
-  const panel = page.getByRole('dialog', { name: 'Latest right now' })
+  const panel = page.getByRole('dialog', { name: 'Most delayed right now' })
   await expect(
-    panel.getByRole('region', { name: 'The latest trip' }).getByRole('heading', {
+    panel.getByRole('region', { name: 'The most delayed trip' }).getByRole('heading', {
       name: 'to Hillerød',
     }),
   ).toBeVisible()
@@ -269,10 +271,10 @@ for (const [layout, viewport] of [
     await expect(map).not.toHaveAttribute('data-spotlight')
     await page
       .getByRole('banner')
-      .getByRole('button', { name: /^Latest now 950R / })
+      .getByRole('button', { name: /^Most delayed 950R / })
       .click()
     await expect(page).toHaveURL(/[?&]latest=now(&|$)/)
-    const panel = page.getByRole('dialog', { name: 'Latest right now' })
+    const panel = page.getByRole('dialog', { name: 'Most delayed right now' })
     await expect(panel).toBeVisible()
     // The ring is on the named trip's dot, and on no other.
     await expect(map).toHaveAttribute('data-spotlight', 'train.950R.bacca19217.20261031.0733')
@@ -301,12 +303,12 @@ for (const [layout, viewport] of [
     const map = page.locator('[data-vehicles]')
     await page
       .getByRole('banner')
-      .getByRole('button', { name: /^Latest now 950R / })
+      .getByRole('button', { name: /^Most delayed 950R / })
       .click()
-    const latest = page.getByRole('dialog', { name: 'Latest right now' })
+    const latest = page.getByRole('dialog', { name: 'Most delayed right now' })
     await expect(map).toHaveAttribute('data-spotlight', 'train.950R.bacca19217.20261031.0733')
     await latest
-      .getByRole('region', { name: 'Next latest' })
+      .getByRole('region', { name: 'Next most delayed' })
       .getByRole('button', { name: /^144 to Vallensbæk St\., 22 min late, / })
       .click()
     await expect(page).toHaveURL(/[?&]trip=bus\.144\.bc5239a3e3\.20261031\.0815(&|$)/)
@@ -335,14 +337,17 @@ test('when no trip is 3 min late, a press on the pill opens the panel on the lat
     ),
   }))
   await page.goto(`${UPDATES_URL}/en`)
-  await page.getByRole('banner').getByRole('button', { name: 'Latest now +2 min at most' }).click()
+  await page
+    .getByRole('banner')
+    .getByRole('button', { name: 'Most delayed +2 min at most' })
+    .click()
   await expect(page).toHaveURL(/[?&]latest=now(&|$)/)
-  const panel = page.getByRole('dialog', { name: 'Latest right now' })
+  const panel = page.getByRole('dialog', { name: 'Most delayed right now' })
   await expect(panel.getByText('No trip runs 3 min late or more now.')).toBeVisible()
-  await expect(panel.getByRole('region', { name: 'Latest trips' }).getByRole('button')).toHaveCount(
-    5,
-  )
-  await expect(panel.getByRole('region', { name: 'The latest trip' })).toHaveCount(0)
+  await expect(
+    panel.getByRole('region', { name: 'Most delayed trips' }).getByRole('button'),
+  ).toHaveCount(5)
+  await expect(panel.getByRole('region', { name: 'The most delayed trip' })).toHaveCount(0)
   await expect(page.locator('[data-vehicles]')).not.toHaveAttribute('data-spotlight')
 })
 
@@ -383,14 +388,14 @@ test('a snapshot that moves the trip while the camera flies to it still lands it
     })
   })
   await page.goto(`${UPDATES_URL}/en`)
-  const pill = page.getByRole('banner').getByRole('button', { name: /^Latest now 950R / })
+  const pill = page.getByRole('banner').getByRole('button', { name: /^Most delayed 950R / })
   await expect(pill).toBeVisible()
   await held
   await pill.click()
   // The next minute lands while the camera is in the air.
   await page.waitForTimeout(300)
   release()
-  const panel = page.getByRole('dialog', { name: 'Latest right now' })
+  const panel = page.getByRole('dialog', { name: 'Most delayed right now' })
   await expect(panel).toBeVisible()
   await expect(page.locator('[data-vehicles]')).toHaveAttribute('data-spotlight', LATEST)
   await expect.poll(() => asked).toBe(2)
@@ -442,8 +447,8 @@ async function expectPillWhole(pill: Locator, now: string, line: string, kept: n
 
 const PHONE = {
   en: {
-    now: 'Latest now',
-    name: 'Latest now 250S 100 min late ',
+    now: 'Most delayed',
+    name: 'Most delayed 250S 100 min late ',
     at: 'at',
   },
   da: {
@@ -475,7 +480,7 @@ for (const lang of ['en', 'da'] as const) {
       const row = await boxOf(pill.locator('xpath=..'))
       expect(box.y).toBeGreaterThanOrEqual(row.y)
       expect(box.y + box.height).toBeLessThanOrEqual(row.y + row.height)
-      // "Latest now", the badge, the delay, and at least ten characters of the stop's name: on
+      // "Most delayed", the badge, the delay, and at least ten characters of the stop's name: on
       // the pill's line where they fit, else on a second line of its own.
       await expectPillWhole(pill, words.now, '250S', 10)
       // The stop's long name is cut by an ellipsis past what its line holds.
@@ -498,7 +503,7 @@ for (const lang of ['en', 'da'] as const) {
   }
 }
 
-/** Whether the stop's words sit on a line of their own under "Latest now" in the pill. */
+/** Whether the stop's words sit on a line of their own under "Most delayed" in the pill. */
 const whereWrapped = async (pill: Locator, now: string) =>
   (await boxOf(pill.locator('[data-latest-where]'))).y >=
   (await boxOf(pill.getByText(now, { exact: true }))).y +
@@ -532,9 +537,9 @@ const WORDS = {
     filters: 'Filters',
     about: 'About Mylder',
     overview: 'Overview',
-    latest: 'Latest right now',
-    now: 'Latest now',
-    pill: /^Latest now 250S 100 min late /,
+    latest: 'Most delayed right now',
+    now: 'Most delayed',
+    pill: /^Most delayed 250S 100 min late /,
     outOfDate: /^Updated \d\d:\d\d:\d\d, may be out of date$/,
     quiet: 'Delays from Rejseplanen not updated since 09:21',
   },
@@ -708,7 +713,7 @@ for (const lang of ['en', 'da'] as const) {
     await expect(page.locator('[data-vehicles]')).not.toHaveAttribute('data-vehicles', '0')
     await expect(banner.getByText(words.quiet)).toHaveCount(0)
     await expect(
-      banner.getByRole('button', { name: /^(Latest now|Mest forsinket nu)/ }),
+      banner.getByRole('button', { name: /^(Most delayed|Mest forsinket nu)/ }),
     ).toHaveCount(0)
   })
 }

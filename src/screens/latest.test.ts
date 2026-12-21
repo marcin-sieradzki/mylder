@@ -39,7 +39,7 @@ const withTrips = (...trips: SnapshotTrip[]): Snapshot => ({ ...minute2, trips }
 const keysOf = (latest: Latest | undefined) =>
   latest?.kind === 'standout' ? latest.trips.map((ranked) => ranked.trip.key) : undefined
 
-describe('Latest now', () => {
+describe('Most delayed', () => {
   it('names the trip furthest behind its timetable, then the next four', () => {
     const latest = latestOf(minute2, minute2.fetched)
     expect(latest?.kind).toBe('standout')

@@ -17,7 +17,7 @@
     "about": "About Mylder"
   },
   "latest": {
-    "now": "Latest now",
+    "now": "Most delayed",
     "at": "at {stop}",
     "detail": "{line} to {headsign}, {where}",
     "labelAt": "at {stop}",
@@ -29,16 +29,16 @@
     "quietNever": "Delays from Rejseplanen not received yet"
   },
   "latestPanel": {
-    "title": "Latest right now",
-    "loading": "Loading the latest trips…",
-    "picked": "The latest trip",
+    "title": "Most delayed right now",
+    "loading": "Loading the most delayed trips…",
+    "picked": "The most delayed trip",
     "modeOperator": "{mode} · {operator}",
     "waiting": "Waiting at {stop}",
     "timetabled": "Timetabled {time}",
     "expected": "expected {time}",
     "sent": "Delay sent {time}, by Rejseplanen",
-    "next": "Next latest",
-    "latestTrips": "Latest trips",
+    "next": "Next most delayed",
+    "latestTrips": "Most delayed trips",
     "row": "{line} to {headsign}, {minutes} min late, next stop {stop}",
     "rowOnTime": "{line} to {headsign}, on time, next stop {stop}",
     "rowNext": "Next stop: {stop}",

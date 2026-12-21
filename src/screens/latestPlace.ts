@@ -1,7 +1,7 @@
 'use client'
 
-// Where the Latest now pill sits (docs/screens.md, "Latest now"): in the top bar's tools while the
-// bar keeps it on its one row with "Latest now", the badge, the delay and the start of the stop's
+// Where the Most delayed pill sits (docs/screens.md, "Most delayed"): in the top bar's tools while the
+// bar keeps it on its one row with "Most delayed", the badge, the delay and the start of the stop's
 // name in view, else on a row of its own at the start under the bar, the bar's full width its
 // room. Decided from the bar as it is laid out, whatever its chips, their counts, the language or
 // the Updated line say: measured whenever the header, the Updated line or the pill changes size,

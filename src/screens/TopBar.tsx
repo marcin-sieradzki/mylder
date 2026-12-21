@@ -48,7 +48,7 @@ const showAircraft = (_event: Event, shown: boolean) => mapView.update({ aircraf
 
 /**
  * The moving map's top bar (docs/screens.md, "The moving map"): Perron's TopBar with the brand,
- * the Updated line, the mode filters and the Planes filter, the Latest now pill, the language
+ * the Updated line, the mode filters and the Planes filter, the Most delayed pill, the language
  * switch and the About button, in the page's header. Its phone layout follows the window's width
  * in Perron's own CSS, from one render, so the prerendered page paints a phone its own bar first.
  * The pill sits in the tools while the bar keeps it on its one row, the start of its stop's name in

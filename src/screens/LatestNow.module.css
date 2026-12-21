@@ -1,4 +1,4 @@
-/* The Latest now pill. "Latest now", the line badge and the delay stay whole; the stop's name,
+/* The Most delayed pill. "Most delayed", the line badge and the delay stay whole; the stop's name,
    last, is cut short with an ellipsis rather than push the pill past its room: in the top bar's
    tools the room the bar leaves, which the top bar measures and sets as `--latest-room`
    (latestPlace.ts), and on its row under the bar the row's width. */
@@ -15,11 +15,11 @@
   min-inline-size: 0;
 }
 
-/* The pill's label: the words, the line badge and the delay in one row, space.150 apart, never
-   wider than the label. */
+/* The pill's label: the words, the line badge and the delay in one row, space.150 apart, on one
+   baseline so the monospaced delay sits level with the words, never wider than the label. */
 .content {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: var(--perron-space-150);
   min-inline-size: 0;
   max-inline-size: 100%;

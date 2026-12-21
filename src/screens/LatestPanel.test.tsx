@@ -16,7 +16,7 @@ import type { Snapshot, SnapshotTrip } from '../tracker/index'
 import { MapScreen } from './MapScreen'
 import { Providers } from './Providers'
 
-// The Latest right now panel (docs/screens.md, "Latest now"; spec #237, #240), on the timetable
+// The Most delayed right now panel (docs/screens.md, "Most delayed"; spec #237, #240), on the timetable
 // source with `MYLDER_UPDATES=recording:siri-et`, saved in recordings/siri-et: its second minute,
 // 09:22:00 in Copenhagen on Saturday 31 October 2026, the delays' last message at 09:21:52. The
 // latest five, read off the snapshot's trips, their next calls and their patterns' stops in the
@@ -82,7 +82,7 @@ async function open(lang: Lang, snapshot: Snapshot = minute2, query = '') {
 }
 
 /** Presses the pill, as the rider does, and gives the panel it opens. */
-async function press(name: RegExp, title = 'Latest right now') {
+async function press(name: RegExp, title = 'Most delayed right now') {
   fireEvent.click(within(screen.getByRole('banner')).getByRole('button', { name }))
   return screen.findByRole('dialog', { name: title })
 }
@@ -117,11 +117,11 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-describe('the Latest right now panel', () => {
+describe('the Most delayed right now panel', () => {
   it("leads with the latest trip's line, destination, delay, place, next stop, state and sending", async () => {
     await open('en')
-    const panel = await press(/^Latest now [^+—]/)
-    const lead = within(panel).getByRole('region', { name: 'The latest trip' })
+    const panel = await press(/^Most delayed [^+—]/)
+    const lead = within(panel).getByRole('region', { name: 'The most delayed trip' })
     expect(within(lead).getByText('950R')).toHaveAttribute('data-line', 'regional')
     expect(within(lead).getByRole('heading', { name: 'to Hillerød' })).toBeInTheDocument()
     expect(within(lead).getByText('Train · DSB')).toBeInTheDocument()
@@ -174,8 +174,8 @@ describe('the Latest right now panel', () => {
 
   it('lists the next four latest, each with its line, destination, next stop and delay', async () => {
     await open('en')
-    const panel = await press(/^Latest now [^+—]/)
-    const list = within(panel).getByRole('region', { name: 'Next latest' })
+    const panel = await press(/^Most delayed [^+—]/)
+    const list = within(panel).getByRole('region', { name: 'Next most delayed' })
     const rows = within(list).getAllByRole('listitem')
     expect(rows).toHaveLength(4)
     expect(
@@ -197,7 +197,7 @@ describe('the Latest right now panel', () => {
 
   it('says what the ranking was drawn from, and when the delays came', async () => {
     await open('en')
-    const panel = await press(/^Latest now [^+—]/)
+    const panel = await press(/^Most delayed [^+—]/)
     expect(panel.querySelector('.pn-SourceLine')).toHaveTextContent(
       'Of 406 trips with delays from Rejseplanen now. The Metro and light rail send none. Updated 09:21:52',
     )
@@ -205,9 +205,9 @@ describe('the Latest right now panel', () => {
 
   it("flies to a listed trip, rings it and opens its vehicle panel when it's tapped", async () => {
     await open('en')
-    const panel = await press(/^Latest now [^+—]/)
+    const panel = await press(/^Most delayed [^+—]/)
     expect(flown).toEqual([LATEST])
-    const list = within(panel).getByRole('region', { name: 'Next latest' })
+    const list = within(panel).getByRole('region', { name: 'Next most delayed' })
     fireEvent.click(within(list).getByRole('button', { name: /^144 to Vallensbæk St\./ }))
     expect(query().get('trip')).toBe(SECOND)
     expect(query().get('latest')).toBeNull()
@@ -218,8 +218,8 @@ describe('the Latest right now panel', () => {
 
   it('follows the trip it leads with, and shows its whole line, as its vehicle panel does', async () => {
     await open('en')
-    const panel = await press(/^Latest now [^+—]/)
-    const lead = within(panel).getByRole('region', { name: 'The latest trip' })
+    const panel = await press(/^Most delayed [^+—]/)
+    const lead = within(panel).getByRole('region', { name: 'The most delayed trip' })
     const follow = within(lead).getByRole('button', { name: 'Follow' })
     await vi.waitFor(() => expect(follow).toBeEnabled())
     fireEvent.click(follow)
@@ -236,7 +236,7 @@ describe('the Latest right now panel', () => {
 
   it('keeps leading with the trip it picked when the next snapshot names another latest', async () => {
     await open('en')
-    const panel = await press(/^Latest now [^+—]/)
+    const panel = await press(/^Most delayed [^+—]/)
     const next: Snapshot = {
       ...minute2,
       trips: minute2.trips.map((trip): SnapshotTrip =>
@@ -244,11 +244,11 @@ describe('the Latest right now panel', () => {
       ),
     }
     act(() => liveSnapshot.update({ snapshot: next, clockOffset: 0 }))
-    const lead = within(panel).getByRole('region', { name: 'The latest trip' })
+    const lead = within(panel).getByRole('region', { name: 'The most delayed trip' })
     expect(within(lead).getByRole('heading', { name: 'to Hillerød' })).toBeInTheDocument()
     expect(lead.querySelector('.pn-Delay')).toHaveTextContent(/^\+1 min/)
     // The list is the ranking's now, the trip it leads with left out.
-    const list = within(panel).getByRole('region', { name: 'Next latest' })
+    const list = within(panel).getByRole('region', { name: 'Next most delayed' })
     expect(within(list).getAllByRole('button')[0]).toHaveAccessibleName(/^144 to Vallensbæk St\./)
     expect(within(list).getAllByRole('button')).toHaveLength(4)
     expect(vehicleSpotlight.get()).toBe(LATEST)
@@ -257,8 +257,8 @@ describe('the Latest right now panel', () => {
 
   it('opens from its link on the trip running latest then, rung and flown to', async () => {
     await open('en', minute2, '?latest=now')
-    const panel = await screen.findByRole('dialog', { name: 'Latest right now' })
-    const lead = await within(panel).findByRole('region', { name: 'The latest trip' })
+    const panel = await screen.findByRole('dialog', { name: 'Most delayed right now' })
+    const lead = await within(panel).findByRole('region', { name: 'The most delayed trip' })
     expect(within(lead).getByRole('heading', { name: 'to Hillerød' })).toBeInTheDocument()
     expect(vehicleSpotlight.get()).toBe(LATEST)
     expect(flown).toEqual([LATEST])
@@ -267,10 +267,10 @@ describe('the Latest right now panel', () => {
 
   it('lists the latest with none picked, and rings none, when no trip is 3 min late', async () => {
     await open('en', calm(120))
-    const panel = await press(/^Latest now \+2 min at most$/)
-    expect(within(panel).queryByRole('region', { name: 'The latest trip' })).toBeNull()
+    const panel = await press(/^Most delayed \+2 min at most$/)
+    expect(within(panel).queryByRole('region', { name: 'The most delayed trip' })).toBeNull()
     expect(within(panel).getByText('No trip runs 3 min late or more now.')).toBeInTheDocument()
-    const list = within(panel).getByRole('region', { name: 'Latest trips' })
+    const list = within(panel).getByRole('region', { name: 'Most delayed trips' })
     const rows = within(list).getAllByRole('button')
     expect(rows).toHaveLength(5)
     expect(rows[0]).toHaveAccessibleName(/, 2 min late, next stop /)
@@ -299,21 +299,21 @@ describe('the Latest right now panel', () => {
       ),
     }
     await open('en', early)
-    const panel = await press(/^Latest now 0 min at most$/)
+    const panel = await press(/^Most delayed 0 min at most$/)
     expect(within(panel).getByText('Every trip with a delay runs early now.')).toBeInTheDocument()
     expect(within(panel).queryByRole('listitem')).toBeNull()
   })
 
   it('names no trip, and lists none, once the delays stop coming', async () => {
     await open('en')
-    const panel = await press(/^Latest now [^+—]/)
+    const panel = await press(/^Most delayed [^+—]/)
     const quiet = { ...minute2, fetched: minute2.updates.lastMessage! + 5 * 60_000 }
     vi.setSystemTime(quiet.fetched)
     act(() => liveSnapshot.update({ snapshot: quiet, clockOffset: 0 }))
     expect(
       within(panel).getByText('Delays from Rejseplanen not updated since 09:21'),
     ).toBeInTheDocument()
-    expect(within(panel).queryByRole('region', { name: 'The latest trip' })).toBeNull()
+    expect(within(panel).queryByRole('region', { name: 'The most delayed trip' })).toBeNull()
     expect(within(panel).queryByRole('listitem')).toBeNull()
     expect(vehicleSpotlight.get()).toBeUndefined()
   })
@@ -321,7 +321,7 @@ describe('the Latest right now panel', () => {
   it('says no trip shows a delay, from a link, when only the Metro runs', async () => {
     const metroOnly = { ...minute2, trips: minute2.trips.filter((trip) => trip.mode === 'metro') }
     await open('en', metroOnly, '?latest=now')
-    const panel = await screen.findByRole('dialog', { name: 'Latest right now' })
+    const panel = await screen.findByRole('dialog', { name: 'Most delayed right now' })
     expect(within(panel).getByText('No trip on the map shows a delay')).toBeInTheDocument()
     expect(within(panel).getByText('The Metro and light rail send none.')).toBeInTheDocument()
     expect(vehicleSpotlight.get()).toBeUndefined()
@@ -331,7 +331,7 @@ describe('the Latest right now panel', () => {
   it('opens from the bottom on a phone, as every detail panel does', async () => {
     phone = true
     await open('en')
-    const panel = await press(/^Latest now [^+—]/)
+    const panel = await press(/^Most delayed [^+—]/)
     expect(panel.closest('[data-anchor]')).toHaveAttribute('data-anchor', 'bottom')
   })
 })
@@ -346,8 +346,8 @@ describe('before the first snapshot', () => {
         <MapScreen />
       </Providers>,
     )
-    const panel = await screen.findByRole('dialog', { name: 'Latest right now' })
-    expect(within(panel).getByRole('status')).toHaveTextContent('Loading the latest trips…')
+    const panel = await screen.findByRole('dialog', { name: 'Most delayed right now' })
+    expect(within(panel).getByRole('status')).toHaveTextContent('Loading the most delayed trips…')
     const held = panel.querySelectorAll('[aria-busy="true"] .pn-Skeleton')
     // A badge and two lines for each of the four rows the list will hold.
     expect(held).toHaveLength(12)

@@ -4,7 +4,7 @@ import { useLayoutEffect, type RefObject } from 'react'
 
 /**
  * Sets `--map-top` on the page's root: the bottom edge of the map screen's header, in px from the
- * window's top, the top bar however many rows it takes and the Latest now pill's row when it has
+ * window's top, the top bar however many rows it takes and the Most delayed pill's row when it has
  * one. The Overview sheet, the detail panels and the highlight chip start below it
  * (CitySheet.module.css, DetailPanels.module.css, MapHighlight.module.css); they open in portals
  * outside the screen, so it sits on the root, which they inherit it from. Measured before the

@@ -97,7 +97,7 @@ describe('the followed trip', () => {
     expect(heard).toEqual([BUS, undefined, BUS, undefined])
   })
 
-  it('stays followed from the Latest right now panel while the map moves, until it closes', () => {
+  it('stays followed from the Most delayed right now panel while the map moves, until it closes', () => {
     const follow = followStore(mapView)
     openPanel({ kind: 'latest', id: 'now' })
     follow.start(BUS)

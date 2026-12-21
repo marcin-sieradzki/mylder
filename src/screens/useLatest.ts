@@ -1,7 +1,7 @@
 'use client'
 
-// The Latest now outcome for the page (docs/screens.md, "Latest now"), ticking by the server's
-// clock, read by the top bar, which places the pill, by the pill and by the Latest right now panel.
+// The Most delayed outcome for the page (docs/screens.md, "Most delayed"), ticking by the server's
+// clock, read by the top bar, which places the pill, by the pill and by the Most delayed right now panel.
 import { useSyncExternalStore } from 'react'
 import { liveSnapshot, type LiveSnapshot } from '../map/live'
 import { tickingStore } from '../map/ticking'
