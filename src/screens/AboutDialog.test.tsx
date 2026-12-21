@@ -95,7 +95,7 @@ describe('the About dialog', () => {
     for (const sentence of STATE_KEYS.map((key) => en.about.states[key])) {
       expect(dialog).toHaveTextContent(sentence)
     }
-    expect(fact(dialog, 'Source')).toBe("Rejseplanen's timetable, no live positions yet")
+    expect(fact(dialog, 'Source')).toBe("Rejseplanen's timetable")
     expect(fact(dialog, 'Poll')).toBe('Every 60 s')
     expect(within(dialog).getByRole('link', { name: 'its licence' })).toHaveAttribute(
       'href',
@@ -135,7 +135,7 @@ describe('the About dialog', () => {
     for (const sentence of STATE_KEYS.map((key) => da.about.states[key])) {
       expect(dialog).toHaveTextContent(sentence)
     }
-    expect(fact(dialog, 'Kilde')).toBe('Rejseplanens køreplan, endnu ingen livepositioner')
+    expect(fact(dialog, 'Kilde')).toBe('Rejseplanens køreplan')
     expect(fact(dialog, 'Forespørgsel')).toBe('Hvert 60. sekund')
     expect(dialog).toHaveTextContent('lukker køretøjets kort eller panel')
     expect(dialog).toHaveTextContent(
@@ -263,7 +263,7 @@ describe('the About dialog', () => {
     it('names the timetable as the source, says the positions are its plan, and credits it', () => {
       show('en', onTimetable)
       const dialog = openDialog('About Mylder')
-      expect(fact(dialog, 'Source')).toBe("Rejseplanen's timetable, no live positions yet")
+      expect(fact(dialog, 'Source')).toBe("Rejseplanen's timetable")
       expect(dialog).toHaveTextContent(
         "The positions on this page are the timetable's plan, not reports from the vehicles.",
       )
@@ -282,7 +282,7 @@ describe('the About dialog', () => {
     it('says it in Danish', () => {
       show('da', onTimetable)
       const dialog = openDialog('Om Mylder')
-      expect(fact(dialog, 'Kilde')).toBe('Rejseplanens køreplan, endnu ingen livepositioner')
+      expect(fact(dialog, 'Kilde')).toBe('Rejseplanens køreplan')
       expect(dialog).toHaveTextContent(
         'Positionerne på denne side er køreplanens plan, ikke meldinger fra køretøjerne.',
       )

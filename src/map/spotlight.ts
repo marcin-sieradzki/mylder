@@ -1,8 +1,8 @@
-// The spotlight, from the Latest now pill and the Latest right now panel (docs/screens.md, "Latest
+// The spotlight, from the Most delayed pill and the Most delayed right now panel (docs/screens.md, "Latest
 // now"): a ring on the map round one trip's dot, drawn by the overlay (overlay.ts,
 // SpotlightLayer.ts) where the dot is each frame, so the rider finds it among the others, and the
 // flight that brings the camera to it. It rings the trip the rider picked, whose vehicle panel or
-// the Latest right now panel is open, and stays on it while the ranking changes, until that panel
+// the Most delayed right now panel is open, and stays on it while the ranking changes, until that panel
 // closes or another opens in its place. The camera flies once, as the trip is picked, and is the
 // rider's again from then on.
 import 'client-only'
@@ -25,7 +25,7 @@ export interface SpotlightStore {
   /** The ringed trip's key; none while nothing is ringed. */
   get(): string | undefined
   /**
-   * Rings the trip `key`, whose panel or the Latest right now panel is open, until that panel
+   * Rings the trip `key`, whose panel or the Most delayed right now panel is open, until that panel
    * closes or another is rung.
    */
   ring(key: string): void
@@ -70,7 +70,7 @@ export function spotlightStore(view: ViewStore = mapView): SpotlightStore {
 export const vehicleSpotlight = spotlightStore()
 
 /**
- * The ringed trip's key, for a component such as the Latest right now panel, whose picked trip it
+ * The ringed trip's key, for a component such as the Most delayed right now panel, whose picked trip it
  * is: it renders again when the ring moves or goes. The prerendered page rings none.
  */
 export function useSpotlight(store: SpotlightStore = vehicleSpotlight): string | undefined {
@@ -118,7 +118,7 @@ export function flightStore(): FlightStore {
 export const vehicleFlight = flightStore()
 
 /**
- * Picks the trip `key`, as a row of the Latest right now panel does: opens its vehicle panel in
+ * Picks the trip `key`, as a row of the Most delayed right now panel does: opens its vehicle panel in
  * the address, rings its dot and flies the camera to it.
  */
 export function spotlightTrip(key: string): void {
@@ -128,7 +128,7 @@ export function spotlightTrip(key: string): void {
 }
 
 /**
- * Opens the Latest right now panel in the address, as the Latest now pill does: on the trip `key`,
+ * Opens the Most delayed right now panel in the address, as the Most delayed pill does: on the trip `key`,
  * the latest, whose dot it rings and the camera flies to, or with none picked, as when no trip is
  * 3 min late, ringing nothing and ending Follow, whose trip's panel it replaces.
  */

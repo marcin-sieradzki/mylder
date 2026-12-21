@@ -60,8 +60,8 @@ interface StandoutProps extends PillProps {
 }
 
 /**
- * The latest trip, "Latest now [5C] +11 min at Nørrebros Runddel", the stop it is at or last
- * passed, heard with the stops it is between; a press opens the Latest right now panel on it,
+ * The most delayed trip, "Most delayed [5C] +11 min at Nørrebros Runddel", the stop it is at or last
+ * passed, heard with the stops it is between; a press opens the Most delayed right now panel on it,
  * flies the map to its dot and rings it with the spotlight.
  */
 function Standout({ ranked, snapshot, network, words, room, pillRef, touch }: StandoutProps) {
@@ -76,7 +76,7 @@ function Standout({ ranked, snapshot, network, words, room, pillRef, touch }: St
       : fill(words.labelAt, { stop: name(shown) })
   const colour = network.patterns.lines[pattern.line]?.colour ?? ''
   const [before, after] = words.at.split('{stop}')
-  // Named by what it shows, "Latest now 950R 77 min late at Slotspavillonen St." (WCAG 2.5.3), and
+  // Named by what it shows, "Most delayed 950R 77 min late at Slotspavillonen St." (WCAG 2.5.3), and
   // described by what it can't show, the headsign and the next stop.
   const detailId = useId()
   return (
@@ -121,9 +121,9 @@ export interface LatestNowProps extends PillProps {
 }
 
 /**
- * The Latest now pill (docs/screens.md, "Latest now"): the trip furthest behind its timetable right
+ * The Most delayed pill (docs/screens.md, "Most delayed"): the trip furthest behind its timetable right
  * now, or, naming no trip, that none is 3 min late or that no trip on the map sends them. Naming a
- * trip or none 3 min late, a press opens the Latest right now panel (./LatestPanel.tsx). None with
+ * trip or none 3 min late, a press opens the Most delayed right now panel (./LatestPanel.tsx). None with
  * the delays off, while they have stopped coming or not come yet, or before the timetable has
  * loaded.
  * In the top bar's tools, or alone on a row of its own at the start under the bar; the top
@@ -136,7 +136,7 @@ export function LatestNow({ latest, place, room, pillRef }: LatestNowProps) {
   const words = dictionary.latest
   const snapshot = useSnapshot()
   const network = useNetwork(snapshot?.timetableVersion)
-  // Delays that have stopped coming, or not come yet, take no pill in the bar: the Latest right now
+  // Delays that have stopped coming, or not come yet, take no pill in the bar: the Most delayed right now
   // panel says so when a rider opens it from a link.
   if (!latest || latest.kind === 'quiet' || !snapshot || !network) return null
   // The timetable before the snapshot's, still shown while it loads, may lack the trip's pattern.
@@ -186,7 +186,7 @@ function pillOf(
         />
       )
     case 'calm':
-      // Pressed, it opens the Latest right now panel on the latest trips, picking none.
+      // Pressed, it opens the Most delayed right now panel on the latest trips, picking none.
       return (
         <Button
           touch={touch}

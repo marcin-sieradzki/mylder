@@ -11,7 +11,7 @@ import {
 } from './spotlight.ts'
 import { mapView, openPanel } from './view.ts'
 
-// The spotlight, from the Latest now pill (docs/screens.md, "Latest now"): which trip it rings,
+// The spotlight, from the Most delayed pill (docs/screens.md, "Most delayed"): which trip it rings,
 // what takes it off, and where the camera flies to show the trip's dot.
 
 const BUS = 'bus.5C.32331e0e20.20260616.0707'
@@ -62,7 +62,7 @@ describe('the spotlight', () => {
     expect(spotlight.get()).toBeUndefined()
   })
 
-  it('stays on the trip the Latest right now panel picked while that panel is open', () => {
+  it('stays on the trip the Most delayed right now panel picked while that panel is open', () => {
     const spotlight = spotlightStore()
     openPanel({ kind: 'latest', id: 'now' })
     spotlight.ring(BUS)
@@ -72,7 +72,7 @@ describe('the spotlight', () => {
     expect(spotlight.get()).toBeUndefined()
   })
 
-  it("goes when a row of the Latest right now panel opens another trip's panel", () => {
+  it("goes when a row of the Most delayed right now panel opens another trip's panel", () => {
     const spotlight = spotlightStore()
     openPanel({ kind: 'latest', id: 'now' })
     spotlight.ring(BUS)
@@ -303,7 +303,7 @@ describe('the flight to a trip, as snapshots land', () => {
   }
   /**
    * A flight to the bus at `BUS_AT`, its dot where `where` says, and a snapshot to land; the bus
-   * picked, its panel open and its dot rung, as the pill and the Latest right now panel pick it.
+   * picked, its panel open and its dot rung, as the pill and the Most delayed right now panel pick it.
    */
   function flying(follow = followStore(), moving = false) {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
@@ -464,7 +464,7 @@ describe('the flight to a trip, as snapshots land', () => {
     expect(flight.moves).toEqual([{ kind: 'fly' }])
   })
 
-  it('still aims again at the trip the Latest right now panel keeps picked', () => {
+  it('still aims again at the trip the Most delayed right now panel keeps picked', () => {
     const flight = flying()
     openPanel({ kind: 'latest', id: 'now' })
     flight.spotlight.ring(BUS)

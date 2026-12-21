@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { decide, MARGIN, ROW, type Measure, type Placement } from './latestPlace'
 
-// Where the Latest now pill sits (docs/screens.md, "Latest now"): `decide` turns the bar's layout,
+// Where the Most delayed pill sits (docs/screens.md, "Most delayed"): `decide` turns the bar's layout,
 // as the page measures it, into a placement. The browser's layout is the e2e journeys' to prove
 // (e2e/delays.spec.ts); here a layout is a function of the placement, as a browser's is, and the
 // pill must settle on whatever it answers, never moving to and fro on every commit.
@@ -36,7 +36,7 @@ function settle(layout: (placement: Placement) => Measure, steps = 50): Placemen
   return placements
 }
 
-describe('where the Latest now pill sits', () => {
+describe('where the Most delayed pill sits', () => {
   it('moves into the bar whole where the bar has room for all its words', () => {
     expect(settle(steady(450))).toEqual([ROW, { place: 'bar' }])
   })

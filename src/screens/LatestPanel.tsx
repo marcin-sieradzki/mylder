@@ -50,7 +50,7 @@ export interface LatestPanelProps {
 }
 
 /**
- * Latest right now (docs/screens.md, "Latest now"): the panel the Latest now pill opens, kept in
+ * Most delayed right now (docs/screens.md, "Most delayed"): the panel the Most delayed pill opens, kept in
  * the address as `?latest=now`. It leads with the trip it picked, the one the spotlight rings,
  * with Follow and Show whole line as its vehicle panel has them, then lists the next latest, each
  * a tap from its own vehicle panel, the ring and a flight to it, and says what the ranking was
@@ -236,16 +236,18 @@ function Lead({ trip, snapshot, network }: LeadProps) {
     >
       <div className={styles.named}>
         <LineBadge line={line}>{trip.line}</LineBadge>
-        <h3 className={styles.headsign}>
-          <Text variant="heading-sm">{fill(tripWords.to, { headsign: trip.headsign })}</Text>
-        </h3>
+        <div className={styles.title}>
+          <h3 className={styles.headsign}>
+            <Text variant="heading-sm">{fill(tripWords.to, { headsign: trip.headsign })}</Text>
+          </h3>
+          <Text variant="body-sm" emphasis="secondary">
+            {fill(words.modeOperator, {
+              mode: dictionary.modes[trip.mode],
+              operator: OPERATORS[trip.mode],
+            })}
+          </Text>
+        </div>
       </div>
-      <Text variant="body-sm" emphasis="secondary">
-        {fill(words.modeOperator, {
-          mode: dictionary.modes[trip.mode],
-          operator: OPERATORS[trip.mode],
-        })}
-      </Text>
       <div className={styles.where}>
         <Delay minutes={known ? trip.delay! / 60 : null} />
         <Text variant="body-sm">{place}</Text>
@@ -269,12 +271,14 @@ function Lead({ trip, snapshot, network }: LeadProps) {
           },
         ]}
       />
-      <VehicleDotLabel variant={state} line={line} />
-      {sent === undefined ? null : (
-        <Text variant="caption" emphasis="secondary">
-          {fill(words.sent, { time: clockTime(sent, timezone) })}
-        </Text>
-      )}
+      <div className={styles.meta}>
+        <VehicleDotLabel variant={state} line={line} />
+        {sent === undefined ? null : (
+          <Text variant="caption" emphasis="secondary">
+            {fill(words.sent, { time: clockTime(sent, timezone) })}
+          </Text>
+        )}
+      </div>
       <div className={styles.actions}>
         <VehicleActions
           tripKey={trip.key}
@@ -323,7 +327,7 @@ function NextStop({ stop, expected, delay, estimated, timezone, words }: NextSto
             {fill(words.timetabled, { time: at(timetabled) })},{' '}
             {fill(words.expected, { time: at(expected) })}
           </span>
-          <span aria-hidden="true">
+          <span aria-hidden="true" className={styles.times}>
             <s>{at(timetabled)}</s> {mark}
             {at(expected)}
           </span>

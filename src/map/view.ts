@@ -12,12 +12,12 @@ import { MODES, type Mode } from '../timetable/format.ts'
 
 /**
  * What a panel shows: a stop by its id, a trip, a vehicle's detail, by its key, an aircraft's
- * card by its hex, or Latest right now, the latest trips, as `LATEST_NOW`.
+ * card by its hex, or Most delayed right now, the latest trips, as `LATEST_NOW`.
  */
 export type PanelKind = 'stop' | 'trip' | 'aircraft' | 'latest'
 
 /**
- * The Latest right now panel's id: the latest trips as they are now, never one trip, so a link
+ * The Most delayed right now panel's id: the latest trips as they are now, never one trip, so a link
  * opens it on whichever trip runs latest when it loads.
  */
 export const LATEST_NOW = 'now'
@@ -287,7 +287,7 @@ export function usePanel(store: ViewStore = mapView): Panel | undefined {
 
 /**
  * Whether `panel` keeps what one trip's panel started, Follow or the spotlight, on the trip `key`:
- * its own vehicle panel, or the Latest right now panel, which only ever holds the trip it picked.
+ * its own vehicle panel, or the Most delayed right now panel, which only ever holds the trip it picked.
  */
 export const holdsTrip = (panel: Panel | undefined, key: string | undefined): boolean =>
   panel?.kind === 'latest' || (panel?.kind === 'trip' && panel.id === key)

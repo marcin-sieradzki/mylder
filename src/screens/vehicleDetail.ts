@@ -83,7 +83,7 @@ export function stateSentence(input: StateInput) {
       return fill(words.estimatedDelay, { delay: signedMinutes(delay, words) })
     }
     case 'timetable-only':
-      return words.noLivePositions
+      return words.noDelayKnown
     case 'no-signal': {
       const time = at(trip && noSignalSince(trip, updates))
       return time === undefined ? undefined : fill(words.noSignal, { time })

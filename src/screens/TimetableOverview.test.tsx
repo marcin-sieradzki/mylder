@@ -87,7 +87,9 @@ describe('City pulse on the timetable source', () => {
       within(key)
         .getAllByRole('listitem')
         .find((item) => item.textContent?.startsWith('Timetable only')),
-    ).toHaveTextContent('Timetable only 18 No live positions yet; placed from the timetable.')
+    ).toHaveTextContent(
+      'Timetable only 18 Placed from the timetable; no delay is known for this trip.',
+    )
     expect(key).not.toHaveTextContent('No realtime for this trip today')
   })
 
@@ -108,7 +110,7 @@ describe('City pulse on the timetable source', () => {
   })
 
   it('says it all in Danish', async () => {
-    const NO_LIVE_DA = 'Ingen livepositioner endnu; placeret efter køreplanen'
+    const NO_LIVE_DA = 'Placeret efter køreplanen; ingen kendt forsinkelse for denne tur'
     open('da', '')
     expect(figure('I bevægelse')).toHaveTextContent(/^I bevægelse17af 18 i drift$/)
     const byMode = within(panel()).getByRole('region', {

@@ -1,4 +1,4 @@
-/* The page's header: the top bar and, when the bar has no room for it, the Latest now pill's row
+/* The page's header: the top bar and, when the bar has no room for it, the Most delayed pill's row
    under it. Only the two take presses, so the map takes them in the gap between. */
 .header {
   display: flex;

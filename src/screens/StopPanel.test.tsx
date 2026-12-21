@@ -320,7 +320,7 @@ describe("a stop's departures", () => {
     openStop('en', '?stop=27532')
     const stop = await panel('Nørreport St.')
     expect(stop).toHaveTextContent(
-      "Countdowns use the timetable alone; live times aren't connected yet.",
+      'Countdowns use the timetable alone; no delay is known for these trips.',
     )
     expect(stop).toHaveTextContent('Timetable · 07:21:00')
     expect(stop).not.toHaveTextContent('positions')
@@ -771,7 +771,7 @@ describe('the Departures and Arrivals tabs', () => {
     ).toBeInTheDocument()
     expect(arrivals).toHaveTextContent('Timetable · 07:21:00')
     expect(arrivals).toHaveTextContent(
-      "Countdowns use the timetable alone; live times aren't connected yet.",
+      'Countdowns use the timetable alone; no delay is known for these trips.',
     )
     expect(arrivals).not.toHaveTextContent('Rejseplanen')
   })
@@ -855,7 +855,7 @@ describe('the Departures and Arrivals tabs', () => {
     expect(within(first).getByRole('button')).toHaveAccessibleName('S-tog E fra Holte St.')
     expect(arrivals).toHaveTextContent('Køreplan · 07:21:00')
     expect(arrivals).toHaveTextContent(
-      'Nedtællinger bruger kun køreplanen; realtiden er ikke koblet på endnu.',
+      'Nedtællinger bruger kun køreplanen; der kendes ingen forsinkelse for disse ture.',
     )
     act(() => openPanel({ kind: 'stop', id: '8603313' }))
     const bellaCenter = await panel('Bella Center St.')

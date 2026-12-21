@@ -1,5 +1,5 @@
 /* A side panel opens under the page's header rather than over the bar's end, where the language
-   switch and About sit, or over the Latest now pill's row: the header's bottom edge (`--map-top`,
+   switch and About sit, or over the Most delayed pill's row: the header's bottom edge (`--map-top`,
    ./mapTop.ts; the bar on one row until measured), then the panel's own gap. Doubled, to
    outrank the Sheet's own padding whichever stylesheet loads last. */
 .side.side[data-anchor='right'] {

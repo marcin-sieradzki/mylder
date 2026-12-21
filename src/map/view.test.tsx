@@ -151,7 +151,7 @@ describe('the open panel in the address', () => {
     ).toBe('?aircraft=4ab1e3')
   })
 
-  it('reads and writes the Latest right now panel as `latest=now`', () => {
+  it('reads and writes the Most delayed right now panel as `latest=now`', () => {
     expect(viewOf('?latest=now').panel).toEqual({ kind: 'latest', id: 'now' })
     expect(viewOf('?latest=').panel).toBeUndefined()
     expect(

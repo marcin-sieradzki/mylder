@@ -1,4 +1,4 @@
-// Latest now (docs/screens.md, "Latest now"): the trip running furthest behind its timetable right
+// Most delayed (docs/screens.md, "Most delayed"): the trip running furthest behind its timetable right
 // now, anywhere on the map, among the trips whose delay is known, from the snapshot and the clock
 // alone, as City pulse's figures are (./pulse.ts). Each trip's data state is worked out again by
 // the clock, as the map's dots are, so a trip whose delay is no longer known drops out on the
@@ -26,7 +26,7 @@ export interface RankedTrip {
  * - `standout`: the latest trips, the top `TOP` largest first, and `count`, how many trips with a
  *   known delay they were drawn from, early and on-time ones too;
  * - `calm`: no trip `STANDS_OUT` late; the largest delay (0 when every trip runs early or on time),
- *   the trips running late or on time, the top `TOP` largest first, as the Latest right now panel
+ *   the trips running late or on time, the top `TOP` largest first, as the Most delayed right now panel
  *   lists them, early ones never, and the count;
  * - `quiet`: SIRI-ET's feed has sent nothing for 5 min, as the data cards judge it, since its last
  *   message, or with no time when none has come;
