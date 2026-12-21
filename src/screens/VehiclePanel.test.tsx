@@ -202,7 +202,10 @@ describe("a vehicle's detail", () => {
 
   it('says a Timetable only trip has no realtime, and where it waits to leave', async () => {
     openTrip('en', BUS_WAITING, minute6)
-    const trip = await panel(/to Teglholmen/, 'No live positions yet; placed from the timetable.')
+    const trip = await panel(
+      /to Teglholmen/,
+      'Placed from the timetable; no delay is known for this trip.',
+    )
     expect(trip).toHaveTextContent('Waiting at Orientkaj St. (Orientkaj), departs 07:30')
     expect(fact(trip, 'Delay')).toHaveTextContent('—')
     expect(fact(trip, 'Next stop')).toHaveTextContent('Orientkaj St. (Orientkaj)')
@@ -306,7 +309,7 @@ describe("a vehicle's detail in Danish", () => {
     openTrip('da', BUS_WAITING, minute6)
     const trip = await panel(
       /mod Teglholmen/,
-      'Ingen livepositioner endnu; placeret efter køreplanen.',
+      'Placeret efter køreplanen; ingen kendt forsinkelse for denne tur.',
     )
     expect(trip).toHaveTextContent('Venter ved Orientkaj St. (Orientkaj), afgår 07:30')
   })

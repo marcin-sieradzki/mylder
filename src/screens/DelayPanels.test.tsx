@@ -127,7 +127,7 @@ describe("a vehicle's detail with SIRI-ET's delays", () => {
     const trip = await panel(/to Refshaleøen/, "Timetable and Rejseplanen's delays")
     expect(trip).toHaveTextContent("Timetable and Rejseplanen's delays · updated 09:21:43")
     expect(trip).not.toHaveTextContent('placed 09')
-    expect(trip).not.toHaveTextContent('No live positions yet')
+    expect(trip).not.toHaveTextContent('no delay is known for this trip')
   })
 
   it('shows an early trip as early', async () => {
@@ -224,7 +224,7 @@ describe("a stop's departures with SIRI-ET's delays", () => {
       "Countdowns use the timetable, moved by Rejseplanen's delay where a trip has one; the rest use the timetable alone.",
     )
     expect(stop).toHaveTextContent("Timetable and Rejseplanen's delays · updated 09:21:52")
-    expect(stop).not.toHaveTextContent("live times aren't connected yet")
+    expect(stop).not.toHaveTextContent('no delay is known for these trips')
     expect(stop).not.toHaveTextContent('Timetable · 09:22:00')
   })
 

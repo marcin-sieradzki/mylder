@@ -138,7 +138,7 @@ describe('How sure are we?', () => {
     const items = within(key).getAllByRole('listitem')
     expect(items.map((item) => item.textContent)).toEqual([
       'Estimated 402 Worked out from passed stops and the timetable; not GPS.',
-      'Timetable only 191 No live positions yet; placed from the timetable.',
+      'Timetable only 191 Placed from the timetable; no delay is known for this trip.',
       'No signal 0 Had realtime, missing for 5 min; moving on the timetable and its last delay.',
     ])
   })
@@ -165,7 +165,9 @@ describe('How sure are we?', () => {
     renderPulse('da', withDelays)
     const key = screen.getByRole('list', { name: 'Hvor sikre er vi?' })
     // A trip placed from the timetable is "placeret efter køreplanen", as everywhere in Danish.
-    expect(key).toHaveTextContent('Ingen livepositioner endnu; placeret efter køreplanen.')
+    expect(key).toHaveTextContent(
+      'Placeret efter køreplanen; ingen kendt forsinkelse for denne tur.',
+    )
     expect(key).toHaveTextContent('Regnet ud fra passerede stop og køreplanen; ikke GPS.')
     expect(within(key).getAllByRole('listitem')).toHaveLength(3)
     expect(key).not.toHaveTextContent('placeret ud fra')

@@ -106,7 +106,7 @@
     "timetableSource": "Timetable",
     "follow": "Follow",
     "showLine": "Show whole line",
-    "noLivePositions": "No live positions yet; placed from the timetable.",
+    "noDelayKnown": "Placed from the timetable; no delay is known for this trip.",
     "placedAt": "placed {time}",
     "delaysSource": "Timetable and Rejseplanen's delays"
   },
@@ -145,7 +145,7 @@
     "arrivalsFailed": "The arrivals could not be loaded",
     "intervalNote": "Metro: planned times",
     "timetableSource": "Timetable",
-    "timetableNote": "Countdowns use the timetable alone; live times aren't connected yet.",
+    "timetableNote": "Countdowns use the timetable alone; no delay is known for these trips.",
     "delaysSource": "Timetable and Rejseplanen's delays",
     "delaysNote": "Countdowns use the timetable, moved by Rejseplanen's delay where a trip has one; the rest use the timetable alone."
   },
@@ -239,7 +239,7 @@
     "aircraftRecorded": "Planes: recorded adsb.lol data."
   },
   "onTimetable": {
-    "source": "Rejseplanen's timetable, no live positions yet",
+    "source": "Rejseplanen's timetable",
     "note": "The positions on this page are the timetable's plan, not reports from the vehicles.",
     "transit": "Timetable data: {rejseplanen}, under {licence}. Timetable of {date}."
   },
@@ -273,6 +273,6 @@
     "source": "Timetable",
     "placedAt": "placed {time}",
     "byMode": "On the move, by mode",
-    "timetableOnly": "No live positions yet; placed from the timetable."
+    "timetableOnly": "Placed from the timetable; no delay is known for this trip."
   }
 }

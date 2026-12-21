@@ -27,7 +27,7 @@ const READS = {
   en: {
     about: 'About Mylder',
     sourceFact: 'Source',
-    source: "Rejseplanen's timetable, no live positions yet",
+    source: "Rejseplanen's timetable",
     note: "The positions on this page are the timetable's plan, not reports from the vehicles.",
     credit: 'Timetable data: Rejseplanen, under CC BY 4.0.',
     legendNote: "Every vehicle is Timetable only for now: live positions aren't connected yet.",
@@ -35,7 +35,7 @@ const READS = {
   da: {
     about: 'Om Mylder',
     sourceFact: 'Kilde',
-    source: 'Rejseplanens køreplan, endnu ingen livepositioner',
+    source: 'Rejseplanens køreplan',
     note: 'Positionerne på denne side er køreplanens plan, ikke meldinger fra køretøjerne.',
     credit: 'Køreplansdata: Rejseplanen, under CC BY 4.0.',
     legendNote: 'Alle køretøjer er Kun køreplan indtil videre: der er endnu ingen livepositioner.',

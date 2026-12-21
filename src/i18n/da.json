@@ -106,7 +106,7 @@
     "timetableSource": "Køreplan",
     "follow": "Følg",
     "showLine": "Vis hele linjen",
-    "noLivePositions": "Ingen livepositioner endnu; placeret efter køreplanen.",
+    "noDelayKnown": "Placeret efter køreplanen; ingen kendt forsinkelse for denne tur.",
     "placedAt": "placeret {time}",
     "delaysSource": "Køreplan og Rejseplanens forsinkelser"
   },
@@ -145,7 +145,7 @@
     "arrivalsFailed": "Ankomsterne kunne ikke hentes",
     "intervalNote": "Metro: planlagte tider",
     "timetableSource": "Køreplan",
-    "timetableNote": "Nedtællinger bruger kun køreplanen; realtiden er ikke koblet på endnu.",
+    "timetableNote": "Nedtællinger bruger kun køreplanen; der kendes ingen forsinkelse for disse ture.",
     "delaysSource": "Køreplan og Rejseplanens forsinkelser",
     "delaysNote": "Nedtællinger bruger køreplanen, rykket med Rejseplanens forsinkelse, hvor en tur har en; resten bruger køreplanen alene."
   },
@@ -239,7 +239,7 @@
     "aircraftRecorded": "Fly: optagne data fra adsb.lol."
   },
   "onTimetable": {
-    "source": "Rejseplanens køreplan, endnu ingen livepositioner",
+    "source": "Rejseplanens køreplan",
     "note": "Positionerne på denne side er køreplanens plan, ikke meldinger fra køretøjerne.",
     "transit": "Køreplansdata: {rejseplanen}, under {licence}. Køreplan fra {date}."
   },
@@ -273,6 +273,6 @@
     "source": "Køreplan",
     "placedAt": "placeret {time}",
     "byMode": "I bevægelse, efter transportform",
-    "timetableOnly": "Ingen livepositioner endnu; placeret efter køreplanen."
+    "timetableOnly": "Placeret efter køreplanen; ingen kendt forsinkelse for denne tur."
   }
 }

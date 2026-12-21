@@ -122,10 +122,10 @@ describe("a vehicle's detail on the timetable", () => {
     }
   })
 
-  it('says it is placed from the timetable, with no live positions yet', async () => {
+  it('says it is placed from the timetable, with no delay known', async () => {
     open('en', `?trip=${BUS}`)
     const trip = await panel(/to Husum Torv/, 'Timetable · placed 07:21:00')
-    expect(trip).toHaveTextContent('No live positions yet; placed from the timetable.')
+    expect(trip).toHaveTextContent('Placed from the timetable; no delay is known for this trip.')
     expect(trip).not.toHaveTextContent('No realtime for this trip today')
     expect(trip).not.toHaveTextContent('Rejseplanen')
     expect(trip).not.toHaveTextContent('position 07')
@@ -154,7 +154,9 @@ describe("a vehicle's detail on the timetable", () => {
   it('says the same in Danish', async () => {
     open('da', `?trip=${A}`)
     const trip = await panel(/mod Hillerød St\./, 'Køreplan · placeret 07:21:00')
-    expect(trip).toHaveTextContent('Ingen livepositioner endnu; placeret efter køreplanen.')
+    expect(trip).toHaveTextContent(
+      'Placeret efter køreplanen; ingen kendt forsinkelse for denne tur.',
+    )
     expect(fact(trip, 'Forsinkelse')).toHaveTextContent('—')
     const items = within(within(trip).getByRole('list', { name: 'Stop' })).getAllByRole('listitem')
     expect(items[0]).toHaveTextContent('07:07')
@@ -175,7 +177,7 @@ describe("a stop's departures on the timetable", () => {
     expect(husum).toHaveTextContent('—')
     expect(departures).not.toHaveTextContent(/[+−]\d/)
     expect(stop).toHaveTextContent(
-      "Countdowns use the timetable alone; live times aren't connected yet.",
+      'Countdowns use the timetable alone; no delay is known for these trips.',
     )
     expect(stop).not.toHaveTextContent('Rejseplanen')
     expect(stop).not.toHaveTextContent('Timetable and positions')
@@ -209,7 +211,7 @@ describe("a stop's departures on the timetable", () => {
     expect(holte).toHaveTextContent('—')
     const tab = within(stop).getByRole('tabpanel', { name: 'Arrivals' })
     expect(tab).toHaveTextContent(
-      "Countdowns use the timetable alone; live times aren't connected yet.",
+      'Countdowns use the timetable alone; no delay is known for these trips.',
     )
     expect(tab).toHaveTextContent('Timetable · 07:21:00')
     expect(tab).not.toHaveTextContent('positions')
@@ -224,7 +226,7 @@ describe("a stop's departures on the timetable", () => {
     expect(within(husum).getByText('07:36')).toHaveTextContent(/^07:36$/)
     expect(husum).toHaveTextContent('—')
     expect(stop).toHaveTextContent(
-      'Nedtællinger bruger kun køreplanen; realtiden er ikke koblet på endnu.',
+      'Nedtællinger bruger kun køreplanen; der kendes ingen forsinkelse for disse ture.',
     )
     expect(stop).not.toHaveTextContent('Rejseplanen')
     expect(stop).not.toHaveTextContent('Køreplan og positioner')
