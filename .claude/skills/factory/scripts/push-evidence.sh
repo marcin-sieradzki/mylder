@@ -20,6 +20,10 @@ git read-tree origin/evidence
   hash=$(git hash-object -w "$src/${file#./}")
   git update-index --add --cacheinfo "100644,$hash,$pr/$round/${file#./}"
 done
+# Vercel builds every branch it sees; the branch holds no app, so its own vercel.json turns its
+# deployments off, kept on every commit.
+hash=$(printf '{ "git": { "deploymentEnabled": false } }\n' | git hash-object -w --stdin)
+git update-index --add --cacheinfo "100644,$hash,vercel.json"
 commit=$(git commit-tree "$(git write-tree)" -p origin/evidence -m "Evidence for PR #$pr, round $round")
 git push -q origin "$commit:refs/heads/evidence"
 echo "https://github.com/marcin-sieradzki/mylder/tree/evidence/$pr/$round"
