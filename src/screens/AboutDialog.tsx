@@ -54,21 +54,6 @@ function sourceNoteOf({ source }: Snapshot, dictionary: ClientDictionary) {
 }
 
 /**
- * The disruption list's last check, as the status says it; on a source that brings no messages,
- * such as the timetable, that the messages aren't connected yet.
- */
-function disruptionsOf(snapshot: Snapshot, timezone: string, dictionary: ClientDictionary): string {
-  const words = dictionary.about.status
-  if (!describeSource(snapshot.source.kind).messages) return dictionary.onTimetable.notConnected
-  const list = snapshot.disruptions
-  if (!list) return words.notChecked
-  if (list.ok) return words.checked.replace('{time}', clockTime(list.checked, timezone))
-  // A failed check gives the time of the last good one, as the Disruptions footer does.
-  if (list.fetched === null) return words.firstCheckFailed
-  return words.checkFailed.replace('{time}', clockTime(list.fetched, timezone))
-}
-
-/**
  * Rejseplanen's own realtime time, as the status gives it; on a source that asks Rejseplanen
  * nothing, such as the timetable, that its realtime isn't connected yet rather than that the time
  * is unknown.
@@ -141,7 +126,6 @@ function PageStatus({ snapshot }: { snapshot: Snapshot | undefined }) {
             label: status.store,
             value: snapshot.store === 'ok' ? status.storeOk : status.storeUnavailable,
           },
-          { label: status.disruptions, value: disruptionsOf(snapshot, timezone, dictionary) },
         ]}
       />
     </>

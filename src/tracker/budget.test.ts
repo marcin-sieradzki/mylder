@@ -22,7 +22,6 @@ describe('pacing', () => {
     expect(pacing({ calls: line(0.5) - 500, now: at(0.5), timezone: zone })).toMatchObject({
       level: 'normal',
       pollInterval: 60,
-      disruptionsEvery: 15,
     })
   })
 
@@ -30,15 +29,13 @@ describe('pacing', () => {
     expect(pacing({ calls: line(0.5) + 1, now: at(0.5), timezone: zone })).toMatchObject({
       level: 'stretched',
       pollInterval: 90,
-      disruptionsEvery: 15,
     })
   })
 
-  it('tightens to 120 s and disruptions every 30 min over 1,500 ahead', () => {
+  it('tightens to 120 s over 1,500 ahead', () => {
     expect(pacing({ calls: line(0.5) + 1_501, now: at(0.5), timezone: zone })).toMatchObject({
       level: 'tight',
       pollInterval: 120,
-      disruptionsEvery: 30,
     })
   })
 
@@ -51,13 +48,12 @@ describe('pacing', () => {
     expect(pacing({ calls: 0, now: october.end, timezone: zone }).level).toBe('normal')
   })
 
-  it('keeps a month watched round the clock at 60 s normal, with a disruption call every 15 min', () => {
+  it('keeps a month watched round the clock at 60 s normal', () => {
     let calls = 0
     const levels = new Set<string>()
     for (let now = october.start; now < october.end; now += 60_000) {
       levels.add(pacing({ calls, now, timezone: zone }).level)
-      const minute = (now - october.start) / 60_000
-      calls += 1 + (minute % 15 === 0 ? 1 : 0)
+      calls += 1
     }
     expect([...levels]).toEqual(['normal'])
     expect(calls).toBeLessThan(MONTHLY_CALLS)

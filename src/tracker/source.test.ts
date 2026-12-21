@@ -35,7 +35,12 @@ describe('the timetable source’s API layer', () => {
     const logged: { level: string; message: string }[] = []
     return Effect.gen(function* () {
       const client = yield* Http.HttpClient.HttpClient
-      for (const service of ['journeyPos', 'himsearch', 'multiDepartureBoard', 'journeyDetail']) {
+      for (const service of [
+        'journeyPos',
+        'multiDepartureBoard',
+        'multiArrivalBoard',
+        'journeyDetail',
+      ]) {
         const exit = yield* Effect.exit(
           Http.getText(client, `https://www.rejseplan.dk/api/${service}`, { format: 'json' }),
         )

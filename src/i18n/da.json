@@ -226,12 +226,7 @@
       "storeUnavailable": "Utilgængeligt: intet køretøj kan være Intet signal, før det er tilbage.",
       "delays": "Forsinkelser",
       "delaysUpdated": "Rejseplanens SIRI-ET, opdateret {time}",
-      "delaysNotYet": "Rejseplanens SIRI-ET, ingen opdatering endnu",
-      "disruptions": "Driftsforstyrrelser",
-      "checked": "Tjekket {time}",
-      "checkFailed": "Sidst tjekket {time}; det seneste tjek mislykkedes.",
-      "firstCheckFailed": "Det seneste tjek mislykkedes",
-      "notChecked": "Ikke tjekket endnu"
+      "delaysNotYet": "Rejseplanens SIRI-ET, ingen opdatering endnu"
     },
     "keys": {
       "title": "Taster",
@@ -313,20 +308,16 @@
     "clear": "Ryd"
   },
   "disruptions": {
-    "active": "Aktuelle nu",
-    "later": "Senere",
-    "more": "Mere",
-    "showOnMap": "Vis på kortet",
-    "inDanish": "Fra Rejseplanen, på dansk",
-    "runningNormally": "Kører normalt, tjekket {time}",
-    "loading": "Henter meddelelser fra Rejseplanen …",
-    "checked": "Meddelelser fra Rejseplanen, tjekket {time}.",
-    "notChecked": "Meddelelser fra Rejseplanen, endnu ikke tjekket.",
-    "every": "Tjekkes hvert {minutes}. minut, mens kortet er åbent.",
-    "lastChecked": "Sidst tjekket {time}; det seneste tjek mislykkedes.",
-    "failed": "Meddelelser fra Rejseplanen: det seneste tjek mislykkedes.",
-    "outOfDate": "Kan være forældet.",
-    "incomplete": "Rejseplanen sender højst 100 meddelelser, så listen kan være ufuldstændig.",
+    "loading": "Henter aflysninger …",
+    "trips": "Aflyste ture",
+    "calls": "Ture der springer stop over",
+    "tripDue": "Skulle have været ved {stop} kl. {time}",
+    "skips": "Stopper ikke ved {stops}",
+    "tripLabel": "{title}, aflyst",
+    "callsLabel": "{title}, stopper ikke ved {stops}",
+    "none": "Ingen ture eller stop er aflyst lige nu.",
+    "off": "Aflysninger kommer med Rejseplanens forsinkelser, som er slået fra på dette kort.",
+    "source": "Rejseplanens aflysninger · opdateret {time}",
     "dataCards": {
       "title": "Fra Mylder",
       "mine": "Fra Mylder, om Mylders egne data",
@@ -340,8 +331,6 @@
         "train": "Ingen togpositioner siden {time}",
         "light-rail": "Ingen letbanepositioner siden {time}"
       },
-      "messagesStale": "Driftsmeddelelser ikke opdateret siden {time}",
-      "messagesNever": "Driftsmeddelelser endnu ikke hentet",
       "updatesStale": "Forsinkelser fra Rejseplanen ikke opdateret siden {time}",
       "updatesNever": "Forsinkelser fra Rejseplanen endnu ikke modtaget"
     }
@@ -350,7 +339,6 @@
     "source": "Køreplan",
     "placedAt": "placeret {time}",
     "byMode": "I bevægelse, efter transportform",
-    "timetableOnly": "Ingen livepositioner endnu; placeret efter køreplanen.",
-    "disruptions": "Driftsmeddelelser kommer med Rejseplanens liveforbindelse, som ikke er koblet på endnu."
+    "timetableOnly": "Ingen livepositioner endnu; placeret efter køreplanen."
   }
 }

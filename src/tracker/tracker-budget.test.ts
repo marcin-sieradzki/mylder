@@ -111,8 +111,8 @@ describe('the tracker’s budget', () => {
       // Midnight on 1 July in Copenhagen: a new month's counter, and calls again.
       yield* TestClock.setTime(Date.UTC(2026, 5, 30, 22, 0, 30))
       const first = yield* snapshot
-      // Its positions and disruptions.
-      expect(first.budget).toEqual({ level: 'normal', calls: 2 })
+      // Its positions.
+      expect(first.budget).toEqual({ level: 'normal', calls: 1 })
       expect(first.api.status).toBe('ok')
     }).pipe(Effect.provide(tracker())),
   )
@@ -122,7 +122,7 @@ describe('the tracker’s budget', () => {
       yield* TestClock.setTime(MOMENT)
       const refused = yield* snapshot
       expect(refused.api).toEqual({ status: 'spent', since: MOMENT, kind: 'quota' })
-      // A 4xx is not tried again, and the disruption call isn't made, so the month has one call.
+      // A 4xx is not tried again, so the month has one call.
       expect(refused.budget).toEqual({ level: 'spent', calls: 1, resumes: '2026-07-01' })
       const after = yield* minuteLater
       expect(after.budget.calls).toBe(1)
@@ -159,17 +159,14 @@ describe('the tracker’s budget', () => {
       yield* TestClock.setTime(MOMENT)
       store = yield* Store
       const fiber = yield* Effect.forkChild(snapshot)
-      // The positions call and the disruptions call each time out at 8 s.
-      yield* TestClock.adjust('16 seconds')
+      // The positions call times out at 8 s.
+      yield* TestClock.adjust('8 seconds')
       const s = yield* Fiber.join(fiber)
       expect(countWhenSent).toBe(1)
       expect(s.api).toEqual({ status: 'error', since: MOMENT, kind: 'timeout' })
-      expect(s.budget.calls).toBe(2)
-      // Each failed call reports how long it ran.
-      expect(s.status.calls.map(({ outcome, ms }) => [outcome, ms])).toEqual([
-        ['timeout', 8_000],
-        ['timeout', 8_000],
-      ])
+      expect(s.budget.calls).toBe(1)
+      // The failed call reports how long it ran.
+      expect(s.status.calls.map(({ outcome, ms }) => [outcome, ms])).toEqual([['timeout', 8_000]])
     }).pipe(Effect.provide(tracker(hanging)))
   })
 

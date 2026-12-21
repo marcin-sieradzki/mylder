@@ -44,6 +44,10 @@ test.describe('on the timetable source with SIRI-ET’s updates', () => {
     expect((await request.get('/api/stops/0')).status()).toBe(404)
     expect((await request.get('/api/trips/bus.5C.none.20261031.0700')).status()).toBe(404)
   })
+
+  test('serves no disruption route: no message is asked for', async ({ request }) => {
+    expect((await request.get('/api/disruptions')).status()).toBe(404)
+  })
 })
 
 test.describe('API only: the recorded and simulated Rejseplanen', API_ONLY, () => {
@@ -62,26 +66,11 @@ test.describe('API only: the recorded and simulated Rejseplanen', API_ONLY, () =
     expect(snapshot.positionMode).toBe('alternating')
     // Each run replays the next minute's answer, and the server's clock started at the
     // recording's moment, so the snapshot is the frozen one for as many runs as it has made: one
-    // call each, and the first run's disruption list, with no stop or vehicle opened on this
-    // server.
+    // call each, with no stop or vehicle opened on this server.
     const saved = savedApiSnapshots() as SnapshotLike[]
-    const frozen = saved[Math.min(snapshot.budget.calls - 1, saved.length) - 1]
+    const frozen = saved[Math.min(snapshot.budget.calls, saved.length) - 1]
     expect(snapshot.fetched - frozen.fetched).toBeLessThan(60_000)
     expect(keys(snapshot)).toEqual(keys(frozen))
-  })
-
-  test('the disruption route serves the recorded messages, cached for the CDN', async ({
-    request,
-  }) => {
-    const response = await request.get('/api/disruptions')
-    expect(response.status()).toBe(200)
-    expect(response.headers()['vercel-cdn-cache-control']).toMatch(/max-age=\d+/)
-    const list = (await response.json()) as {
-      ok: boolean
-      messages: { fieldsKind: string; message: { head: string } }[]
-    }
-    expect(list.ok).toBe(true)
-    expect(list.messages.length).toBeGreaterThan(0)
   })
 
   test('the simulation starts when MYLDER_SOURCE names it', async ({ request }) => {

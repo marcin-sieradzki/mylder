@@ -8,7 +8,6 @@ Rejseplanen API 2.0 is the only realtime source. Browsers never call it; they po
 
 - **Positions** come from `journeyPos`: one call for one box around Copenhagen, about once a minute, answering with every trip Rejseplanen has a position for. The request's mode decides what a position is. In `REPORT_ONLY`, every position is a **report**, sent by the vehicle. In `CALC_REPORT`, a position is a report where the vehicle sent one and a **computed position** otherwise, and the answer does not say which is which. So a position from a `CALC_REPORT` answer is treated as computed, always.
 - **Delays and cancellations** come from Rejseplanen's SIRI-ET feed (spec #146, ADR 0019), with `MYLDER_UPDATES` on: the listener's update table, read once a run and joined to the trips. A journey's expected times, cancelled calls or cancellation are an update for its trip, received when its latest message was. SIRI-ET carries no positions and no Metro, so a trip is Estimated or Timetable only.
-- **Disruptions** come from `himsearch` every 15 minutes. They name stops and products, not trips, so they never change a trip's data state.
 
 An update's **age** is counted from the time it was received: the answer that carried it, or the SIRI-ET message. Ages run on by the clock between answers, on the server and in the browser alike, so the browser counts from the snapshot's own time rather than trusting its clock.
 
@@ -85,7 +84,7 @@ Rejseplanen lists the Metro as single trips with clock times, in departure board
 - **In vehicle detail:** a Metro train's calls are listed without times, with the interval instead. Follow works as for any dot.
 - **In City pulse:** Metro trips count among the vehicles on the map, as Timetable only. They are left out of the average delay, which covers Estimated trips. In the With delays meters, the Metro's says "No realtime from the Metro; placed from the timetable" rather than a percentage.
 
-If the first calls with the key return Metro positions, or Metro departures with a prognosis, Metro trips get the normal states and departures, and Metro leaves the interval-line rule. The Metro's disruption messages from `himsearch` show as for any product.
+If the first calls with the key return Metro positions, or Metro departures with a prognosis, Metro trips get the normal states and departures, and Metro leaves the interval-line rule.
 
 ## Aircraft
 

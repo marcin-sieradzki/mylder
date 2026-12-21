@@ -3,9 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { readNetwork } from '../timetable/network.ts'
 import { CANVAS, stubProjection, type StubCamera } from '../test/projection.ts'
-import type { Disruptions } from '../tracker/index.ts'
 import {
-  disruptionHighlight,
   fitPadding,
   fitPlace,
   groundLens,
@@ -16,8 +14,7 @@ import {
 } from './highlight.ts'
 
 // The map's highlight (docs/screens.md, "The highlight chip"): what is highlighted, from Show
-// whole line or a disruption's Show on map, where the camera fits it, and the store the canvas
-// and the chip read. On the timetable source's saved timetable.
+// whole line, where the camera fits it, and the store the canvas and the chip read. On the timetable source's saved timetable.
 const recording = join(process.cwd(), 'recordings', 'timetable-source')
 const read = (path: string): unknown => JSON.parse(readFileSync(join(recording, path), 'utf8'))
 const manifest = read('timetable/manifest.json') as { files: Record<string, string> }
@@ -34,7 +31,7 @@ const patternOf = (line: string, headsign: string) =>
 
 /** A stretch of two lines and a stop, drawn by hand, around Nørreport. */
 const stretch: Highlight = {
-  label: { kind: 'text', text: 'Signalfejl ved Nørreport' },
+  label: { kind: 'line', line: 'A' },
   lines: [
     {
       mode: 's-tog',
@@ -75,71 +72,6 @@ describe("a trip's whole line", () => {
       point: [expect.closeTo(55.6873, 3), expect.closeTo(12.4914, 3)],
       colour: 'perron-color-transit-line-m1',
     })
-  })
-})
-
-/**
- * The weekday recording's disruption messages, as the disruption route served them: Rejseplanen's
- * himsearch messages, which only that recording has.
- */
-const [busDiversion, signalFault] = (
-  JSON.parse(
-    readFileSync(
-      join(process.cwd(), 'recordings', 'weekday', 'answers', 'disruptions', '0001.json'),
-      'utf8',
-    ),
-  ) as Disruptions
-).messages
-const SEVERITY = 'perron-color-transit-severity-notice'
-
-describe("a disruption's stretch and stops", () => {
-  it('rings each stop it affects, in its severity colour, each with its id for a tap to open', () => {
-    const highlight = disruptionHighlight(network, signalFault!, 'notice')
-    expect(highlight.label).toEqual({
-      kind: 'text',
-      text: 'Færre S-tog mellem København H og Hellerup',
-    })
-    expect(highlight.stops.map(({ id, colour }) => [id, colour])).toEqual([
-      ['8600626', SEVERITY],
-      ['8600655', SEVERITY],
-    ])
-  })
-
-  it('draws the stretch between its two ends along every pattern that runs through both', () => {
-    const { lines } = disruptionHighlight(network, signalFault!, 'notice')
-    expect(lines.length).toBeGreaterThan(0)
-    for (const line of lines) {
-      expect(line).toMatchObject({ mode: 's-tog', colour: SEVERITY })
-      const [first, last] = [line.points[0]!, line.points.at(-1)!]
-      // From København H to Hellerup St., one way or the other.
-      const ends = [first, last].map(([lat]) => Math.round(lat * 100) / 100).sort()
-      expect(ends).toEqual([55.67, 55.73])
-    }
-    // Each stretch once, whichever way its patterns run along it.
-    const drawn = lines.map((line) => JSON.stringify(line.points))
-    const reversed = lines.map((line) => JSON.stringify(line.points.toReversed()))
-    expect(new Set([...drawn, ...reversed]).size).toBe(2 * drawn.length)
-  })
-
-  it('draws no stretch between two platforms of one stop, and rings that stop once', () => {
-    const highlight = disruptionHighlight(network, busDiversion!, 'notice')
-    expect(highlight.lines).toEqual([])
-    expect(highlight.stops.map(({ id }) => id)).toEqual(['807'])
-  })
-
-  it('leaves out the stops the timetable does not know', () => {
-    const outside = {
-      ...signalFault!,
-      message: {
-        ...signalFault!.message,
-        affectedStops: {
-          StopLocation: [{ name: 'Aarhus H', extId: '8600053', lon: 10.2, lat: 56.15 }],
-        },
-        validFromStop: undefined,
-        validToStop: undefined,
-      },
-    }
-    expect(disruptionHighlight(network, outside, 'notice')).toMatchObject({ lines: [], stops: [] })
   })
 })
 
@@ -262,9 +194,9 @@ describe('the fit, however the map is tilted and turned', () => {
 
     it(`centres a lone stop in the room at the closest zoom, ${angleName}`, () => {
       const stop: Highlight = {
-        label: { kind: 'text', text: 'Linje 5C kører en anden rute ved Langebro' },
+        label: { kind: 'line', line: '5C' },
         lines: [],
-        stops: [{ point: [55.6626, 12.5606], colour: 'perron-color-transit-severity-diversion' }],
+        stops: [{ point: [55.6626, 12.5606], colour: 'perron-color-transit-line-a' }],
       }
       const place = fitPlace(stop, CANVAS, padding, lens(angle))!
       expect(place.zoom).toBe(15)

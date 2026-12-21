@@ -119,7 +119,7 @@ export const Stop = Schema.Struct({
 
 export const Stops = Schema.Struct({ Stop: Schema.Array(Stop) })
 
-/** A disruption message, from `himsearch` or embedded in a journey. */
+/** A disruption message, embedded in a board's row or a journey. */
 export interface Message {
   readonly id: string
   readonly act?: boolean
@@ -299,12 +299,6 @@ export const JourneyDetailAnswer = Schema.Struct({
   ...envelope,
 })
 
-/** The `himsearch` answer: the disruption messages, at most 100. */
-export const HimSearchAnswer = Schema.Struct({
-  Message: optional(Schema.Array(Message)),
-  ...envelope,
-})
-
 /**
  * An error answer. A refused key's `API_AUTH` is reported by a client; `API_QUOTA` for a spent
  * month is a guess. Both shapes are best guesses until the first real error answers, and so is
@@ -327,7 +321,6 @@ export const SERVICES = [
   'multiDepartureBoard',
   'multiArrivalBoard',
   'journeyDetail',
-  'himsearch',
 ] as const
 
 export type Service = (typeof SERVICES)[number]
@@ -344,7 +337,6 @@ export const ANSWERS = {
   multiDepartureBoard: DepartureBoardAnswer,
   multiArrivalBoard: ArrivalBoardAnswer,
   journeyDetail: JourneyDetailAnswer,
-  himsearch: HimSearchAnswer,
 } as const satisfies Record<Service, Schema.Top>
 
 export type JourneyPosAnswer = typeof JourneyPosAnswer.Type
@@ -354,7 +346,6 @@ export type Departure = typeof Departure.Type
 export type ArrivalBoardAnswer = typeof ArrivalBoardAnswer.Type
 export type Arrival = typeof Arrival.Type
 export type JourneyDetailAnswer = typeof JourneyDetailAnswer.Type
-export type HimSearchAnswer = typeof HimSearchAnswer.Type
 export type ErrorAnswer = typeof ErrorAnswer.Type
 export type Stop = typeof Stop.Type
 export type Product = typeof Product.Type

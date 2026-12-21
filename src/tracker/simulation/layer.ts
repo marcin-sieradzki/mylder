@@ -9,7 +9,6 @@ import * as Http from '../http.ts'
 import {
   ArrivalBoardAnswer,
   DepartureBoardAnswer,
-  HimSearchAnswer,
   JourneyDetailAnswer,
   JourneyPosAnswer,
   QUOTA_SPENT,
@@ -21,7 +20,6 @@ import type { Timetable } from '../timetable.ts'
 import { arrivalBoard, departureBoard, readDepartureBoardRequest } from './departures.ts'
 import { journeyPos, readJourneyPosRequest } from './journey-pos.ts'
 import { envelope } from './journeys.ts'
-import { messagesAt } from './messages.ts'
 import { scenarioNamed, type FailureKind, type Scenario } from './scenarios.ts'
 import { journeyDetail } from './trip-detail.ts'
 import { worldAt, type SimulationSettings } from './world.ts'
@@ -71,7 +69,6 @@ export function simulatedClient(options: SimulationOptions): Http.HttpClient.Htt
     multiDepartureBoard: Schema.encodeSync(DepartureBoardAnswer),
     multiArrivalBoard: Schema.encodeSync(ArrivalBoardAnswer),
     journeyDetail: Schema.encodeSync(JourneyDetailAnswer),
-    himsearch: Schema.encodeSync(HimSearchAnswer),
   }
   return Http.client((request, url) =>
     Effect.gen(function* () {
@@ -106,14 +103,6 @@ export function simulatedClient(options: SimulationOptions): Http.HttpClient.Htt
           return detail
             ? Http.json(request, 200, encode.journeyDetail(detail))
             : svcParam(request, 'Unknown journey reference')
-        }
-        case 'himsearch': {
-          const messages = empty ? [] : messagesAt(settings, now)
-          const answer =
-            messages.length > 0
-              ? { Message: messages, ...envelope(now, timezone) }
-              : envelope(now, timezone)
-          return Http.json(request, 200, encode.himsearch(answer))
         }
         default:
           return svcParam(request, `Rejseplanen has no service ${url.pathname}`)

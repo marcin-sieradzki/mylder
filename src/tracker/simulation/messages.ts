@@ -1,5 +1,5 @@
 // The simulated disruption messages: the scenario's, placed on the calendar around the moment,
-// for `himsearch` and for the trips they touch in `journeyDetail`.
+// for the trips they touch in `journeyDetail`.
 import 'server-only'
 import { addDays, weekday } from '../../timetable/dates.ts'
 import type { IsoDate } from '../../timetable/format.ts'
@@ -70,14 +70,6 @@ function toMessage(
       validToStop: stops.at(-1),
     }),
   }
-}
-
-/** Every message active now or later, the active ones marked `act`, in order of their start. */
-export function messagesAt(settings: SimulationSettings, now: number): Message[] {
-  return placed(settings, now)
-    .filter(({ to }) => to > now)
-    .sort((a, b) => a.from - b.from)
-    .map((each) => toMessage(settings, each, now))
 }
 
 /**

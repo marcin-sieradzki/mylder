@@ -9,7 +9,6 @@ const healthy: DataCardFacts = {
   api: { status: 'ok', since: NOW - 60 * MINUTE },
   budget: { level: 'normal' },
   lastSeen: { bus: NOW - MINUTE, 's-tog': NOW - MINUTE },
-  disruptions: { fetched: NOW - 5 * MINUTE, ok: true },
   trips: [{ mode: 'bus' }, { mode: 's-tog' }, { mode: 'metro' }],
   source: { kind: 'rejseplanen' },
 }
@@ -71,38 +70,6 @@ describe('Mylder’s own data cards', () => {
     expect(dataCards(night, NOW)).toEqual([])
   })
 
-  it('says the messages are not updated when the last check failed and the list is 15 min old', () => {
-    const stale = (minutes: number) => ({
-      ...healthy,
-      disruptions: { fetched: NOW - minutes * MINUTE, ok: false },
-    })
-    expect(dataCards(stale(15), NOW)).toEqual([])
-    expect(dataCards(stale(16), NOW)).toEqual([
-      { kind: 'messages-stale', since: NOW - 16 * MINUTE },
-    ])
-  })
-
-  it('says the messages are not updated when the list is an hour old with no check failed', () => {
-    // A spent month makes no calls, so the last good list stays.
-    const spent = {
-      ...healthy,
-      api: { status: 'spent' as const, since: NOW - 3 * 60 * MINUTE },
-      budget: { level: 'spent' as const, resumes: '2026-11-01' },
-      disruptions: { fetched: NOW - 3 * 60 * MINUTE, ok: true },
-    }
-    expect(dataCards(spent, NOW)).toEqual([
-      { kind: 'paused', resumes: '2026-11-01' },
-      { kind: 'messages-stale', since: NOW - 3 * 60 * MINUTE },
-    ])
-    const hour = { ...healthy, disruptions: { fetched: NOW - 60 * MINUTE, ok: true } }
-    expect(dataCards(hour, NOW)).toEqual([])
-  })
-
-  it('says the messages are not updated, with no time, when no fetch has worked', () => {
-    const never = { ...healthy, disruptions: { fetched: null, ok: false } }
-    expect(dataCards(never, NOW)).toEqual([{ kind: 'messages-stale' }])
-  })
-
   it('holds the mode cards while Rejseplanen fails, before its own card shows', () => {
     const failing = {
       ...healthy,
@@ -117,12 +84,10 @@ describe('Mylder’s own data cards', () => {
     const everything = {
       ...healthy,
       lastSeen: { bus: NOW - 20 * MINUTE, 's-tog': NOW - 10 * MINUTE },
-      disruptions: { fetched: NOW - 40 * MINUTE, ok: false },
     }
     expect(dataCards(everything, NOW).map((card) => card.kind)).toEqual([
       'mode-quiet',
       'mode-quiet',
-      'messages-stale',
     ])
     expect(dataCards(everything, NOW).slice(0, 2)).toEqual([
       { kind: 'mode-quiet', mode: 's-tog', since: NOW - 10 * MINUTE },
@@ -134,7 +99,7 @@ describe('Mylder’s own data cards', () => {
 describe('Mylder’s own data cards on the timetable source', () => {
   /**
    * A snapshot on the timetable source, as the tracker builds it (recordings/timetable-source):
-   * no call made, so the API is ok, no position seen and no disruption list, with trips Waiting
+   * no call made, so the API is ok and no position seen, with trips Waiting
    * and underway.
    */
   const built = NOW
@@ -142,7 +107,6 @@ describe('Mylder’s own data cards on the timetable source', () => {
     api: { status: 'ok', since: built - 5 * MINUTE },
     budget: { level: 'normal' },
     lastSeen: {},
-    disruptions: null,
     trips: [{ mode: 'bus' }, { mode: 's-tog' }, { mode: 'metro' }, { mode: 'bus', waiting: true }],
     source: { kind: 'timetable' },
   }
@@ -155,8 +119,6 @@ describe('Mylder’s own data cards on the timetable source', () => {
     ['with the month spent', { ...onTimetable, budget: { level: 'spent', resumes: '2026-07-01' } }],
     ['with the API failing', { ...onTimetable, api: { status: 'error', since: built - HOUR } }],
     ['with a mode gone quiet', { ...onTimetable, lastSeen: { bus: built - 3 * HOUR } }],
-    ['with messages never fetched', { ...onTimetable, disruptions: { fetched: null, ok: false } }],
-    ['with old messages', { ...onTimetable, disruptions: { fetched: built - 3 * HOUR, ok: true } }],
   ] satisfies [string, DataCardFacts][])('shows none %s', (_, facts) => {
     for (const later of [0, 5 * MINUTE, 3 * HOUR, 30 * HOUR]) {
       expect(dataCards(facts, built + later)).toEqual([])
@@ -171,7 +133,6 @@ describe('Mylder’s card for a quiet SIRI-ET feed', () => {
     api: { status: 'ok', since: NOW - 60 * MINUTE },
     budget: { level: 'normal' },
     lastSeen: {},
-    disruptions: null,
     trips: [{ mode: 'bus' }, { mode: 'metro' }],
     source: { kind: 'timetable' },
   }
@@ -215,14 +176,12 @@ describe('Mylder’s card for a quiet SIRI-ET feed', () => {
     const everything: DataCardFacts = {
       ...healthy,
       lastSeen: { bus: NOW - 20 * MINUTE, 's-tog': NOW - 10 * MINUTE },
-      disruptions: { fetched: NOW - 40 * MINUTE, ok: false },
       updates: { kind: 'siri', lastMessage: NOW - 7 * MINUTE },
     }
     expect(dataCards(everything, NOW).map((card) => card.kind)).toEqual([
       'updates-stale',
       'mode-quiet',
       'mode-quiet',
-      'messages-stale',
     ])
   })
 })

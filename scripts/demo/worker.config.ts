@@ -14,7 +14,6 @@ export default defineConfig({
       'server-only': here('../../node_modules/server-only/empty.js'),
       'node:fs/promises': here('../../src/demo/shims/fs.ts'),
       'node:path': here('../../src/demo/shims/path.ts'),
-      'node:crypto': here('../../src/demo/shims/crypto.ts'),
     },
   },
   build: {

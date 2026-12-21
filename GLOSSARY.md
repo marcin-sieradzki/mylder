@@ -197,7 +197,7 @@ The free key's 50,000 calls a month, and the pacing that stretched the poll as i
 A `departureBoard`, `multiDepartureBoard`, `multiArrivalBoard` or `journeyDetail` call made when a viewer opened a stop or a vehicle. Stop and trip panels answer from the timetable and SIRI-ET instead.
 
 **Disruption message**:
-One of Rejseplanen's `himsearch` messages about the network. The Disruptions screen lists SIRI-ET's cancellations instead.
+One of Rejseplanen's messages about the network. Mylder asks for none: the Disruptions screen lists SIRI-ET's cancellations instead.
 
 **Paused**:
 The page condition for no answers from Rejseplanen, or a spent budget.

@@ -159,12 +159,6 @@ describe("the demo's routes", () => {
     expect((await route(`/api/stops/${id}/departures`)).status).toBe(404)
   })
 
-  it('answer the disruption list', async () => {
-    const response = await route('/api/disruptions')
-    expect(response.status).toBe(200)
-    expect((await response.json()) as object).toHaveProperty('messages')
-  })
-
   it("answer an opened trip's calls, and 404 for a trip the timetable doesn't know", async () => {
     const { trips } = await snapshotOf()
     const trip = await route(`/api/trips/${encodeURIComponent(trips[0].key)}`)

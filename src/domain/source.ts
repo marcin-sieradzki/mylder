@@ -1,10 +1,10 @@
 // What a rider is told about the source the page runs on (docs/testing-seams.md, "The switch"):
-// whether it asks Rejseplanen, whether it has positions, whether it brings disruption messages,
-// and the words that name and credit it, as keys into the dictionary. The domain's rules, the
-// screens and the tracker's run read this description, never the kind itself: only
-// src/tracker/source.ts tells its sources apart, to build each one. A new source changes this one
-// place. Beside it, `NOT_IN_SIRI_ET`: the modes SIRI-ET's delays never reach, whatever the source,
-// which the tracker's join leaves alone and City pulse's shares with an update read as "—".
+// whether it asks Rejseplanen, whether it has positions, and the words that name and credit it, as
+// keys into the dictionary. The domain's rules, the screens and the tracker's run read this
+// description, never the kind itself: only src/tracker/source.ts tells its sources apart, to build
+// each one. A new source changes this one place. Beside it, `NOT_IN_SIRI_ET`: the modes SIRI-ET's
+// delays never reach, whatever the source, which the tracker's join leaves alone and City pulse's
+// shares with an update read as "—".
 
 /** Every source the snapshot can name. */
 export const SOURCE_KINDS = ['timetable', 'simulated', 'recording', 'rejseplanen'] as const
@@ -39,8 +39,6 @@ export interface SourceDescription {
    * timetable by design, so the screens say live positions aren't connected yet.
    */
   readonly positions: boolean
-  /** Whether it brings Rejseplanen's disruption messages; without them Disruptions says so. */
-  readonly messages: boolean
   /**
    * The banner that says the page's data isn't real, and whether it names the day the snapshot
    * was built; none for real data, Rejseplanen's own or the timetable's, whose About and panels
@@ -65,7 +63,6 @@ export type SourceDescriptions<K extends string> = { readonly [Kind in K]: Sourc
 const ANSWERING = {
   callsRejseplanen: true,
   positions: true,
-  messages: true,
   credit: 'rejseplanen',
 } as const
 
@@ -77,7 +74,6 @@ export const SOURCE_DESCRIPTIONS: SourceDescriptions<SourceKind> = {
   timetable: {
     callsRejseplanen: false,
     positions: false,
-    messages: false,
     named: 'onTimetable.source',
     note: 'onTimetable.note',
     credit: 'timetable',

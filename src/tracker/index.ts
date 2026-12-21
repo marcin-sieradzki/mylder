@@ -3,13 +3,12 @@
 // and the tracker can move to an always-on service later without a rewrite (ADR 0011).
 import 'server-only'
 import { runTracker as run } from './runtime.ts'
-import type { Disruptions } from './disruptions.ts'
 import type { StopArrivals, StopDepartures, TripDetail } from './answers.ts'
 export type { StandingTrip } from './standing.ts'
 import type { Snapshot } from './snapshot.ts'
 
 export type { Snapshot, SnapshotTrip, NextCall } from './snapshot.ts'
-export type { Disruption, Disruptions } from './disruptions.ts'
+export type { Disruption } from './disruptions.ts'
 export type {
   AnswerLine,
   AnswerSource,
@@ -38,6 +37,3 @@ export const getStopArrivals = (stopId: string): Promise<StopArrivals | undefine
 /** A trip's calls by its key, or undefined for a trip not running today. */
 export const getTripDetail = (tripKey: string): Promise<TripDetail | undefined> =>
   run((tracker) => tracker.getTripDetail(tripKey))
-
-/** The disruption list. */
-export const getDisruptions = (): Promise<Disruptions> => run((tracker) => tracker.getDisruptions)

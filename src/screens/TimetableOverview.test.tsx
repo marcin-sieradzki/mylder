@@ -16,16 +16,10 @@ import { Providers } from './Providers'
 // "Disruptions"): the tracker's run with no calls, saved in recordings/timetable-source, its sixth
 // minute, built at 07:25:00 in Copenhagen. Its 18 trips are all Timetable only: 7 buses, one of
 // them Waiting at its first stop, 6 S-trains, 4 Metro trains and 1 regional train, on the fixture
-// timetable. Nothing in the Overview names Rejseplanen's positions or its messages.
+// timetable. Nothing in the Overview names Rejseplanen's positions, and SIRI-ET's delays are off.
 const folder = join(process.cwd(), 'recordings', 'timetable-source')
 const read = (path: string): unknown => JSON.parse(readFileSync(join(folder, path), 'utf8'))
 const minute6 = read('snapshots/0006.json') as Snapshot
-
-/** The disruption route's answer saved then, which holds no message, and the timetable's routes. */
-const routes = async (input: RequestInfo | URL): Promise<Response> =>
-  String(input).startsWith('/api/disruptions')
-    ? Response.json(read('answers/disruptions/0006.json'))
-    : timetableRoutes(input)
 
 /** Opens the page in `lang` on the tab `tab` names, `after` ms after the snapshot was built. */
 function open(lang: Lang, tab: string, snapshot: Snapshot = minute6, after = 20_000) {
@@ -47,7 +41,7 @@ const countOf = (list: HTMLElement, mode: string) =>
 
 beforeEach(() => {
   // jsdom has no server: the routes answer from the recording's files.
-  vi.stubGlobal('fetch', routes)
+  vi.stubGlobal('fetch', timetableRoutes)
 })
 
 afterEach(() => {
@@ -179,14 +173,13 @@ describe('the Vehicles list on the timetable source', () => {
 })
 
 describe('Disruptions on the timetable source', () => {
-  const SENTENCE_EN =
-    "Disruption messages come with Rejseplanen's live connection, which isn't connected yet."
+  const SENTENCE_EN = "Cancellations come with Rejseplanen's delays, which are off on this map."
   const SENTENCE_DA =
-    'Driftsmeddelelser kommer med Rejseplanens liveforbindelse, som ikke er koblet på endnu.'
+    'Aflysninger kommer med Rejseplanens forsinkelser, som er slået fra på dette kort.'
 
-  it('says the messages come with the live connection, in place of the list and its checks', async () => {
+  it('says the cancellations come with the delays, which are off, and lists nothing', async () => {
     open('en', 'disruptions')
-    await act(async () => {})
+    expect(await within(panel()).findByText(SENTENCE_EN)).toBeInTheDocument()
     expect(panel()).toHaveTextContent(new RegExp(`^${SENTENCE_EN}$`))
     expect(within(panel()).queryByRole('list')).not.toBeInTheDocument()
     expect(
@@ -205,13 +198,12 @@ describe('Disruptions on the timetable source', () => {
       lastSeen: { bus: minute6.fetched - 3 * 60 * 60_000 },
     }
     open('en', 'disruptions', odd, 3 * 60 * 60_000)
-    await act(async () => {})
+    expect(await within(panel()).findByText(SENTENCE_EN)).toBeInTheDocument()
     expect(panel()).toHaveTextContent(new RegExp(`^${SENTENCE_EN}$`))
     for (const words of [
       'From Mylder',
       'No answer from Rejseplanen',
       'No bus positions since',
-      'Disruption messages not fetched yet',
       'Live data paused',
     ]) {
       expect(panel()).not.toHaveTextContent(words)
@@ -220,7 +212,6 @@ describe('Disruptions on the timetable source', () => {
 
   it('says it in Danish', async () => {
     open('da', 'disruptions')
-    await act(async () => {})
-    expect(panel()).toHaveTextContent(new RegExp(`^${SENTENCE_DA}$`))
+    expect(await within(panel()).findByText(SENTENCE_DA)).toBeInTheDocument()
   })
 })

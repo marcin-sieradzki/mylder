@@ -540,11 +540,9 @@ describe('a highlight on the basemap', () => {
 
   it("carries each ringed stop's id, so a tap on a ring opens its departures", () => {
     const ringed: Highlight = {
-      label: { kind: 'text', text: 'Signalfejl' },
+      label: { kind: 'line', line: 'A' },
       lines: [],
-      stops: [
-        { id: '8600626', point: [55.6731, 12.5656], colour: 'perron-color-transit-severity-delay' },
-      ],
+      stops: [{ id: '8600626', point: [55.6731, 12.5656], colour: 'perron-color-transit-line-a' }],
     }
     const [stop] = features(styleNow(ringed), 'mylder-highlight-stops')
     expect(stop.properties).toMatchObject({ id: '8600626' })

@@ -5,7 +5,6 @@ import {
   ArrivalBoardAnswer,
   DepartureBoardAnswer,
   ErrorAnswer,
-  HimSearchAnswer,
   JourneyDetailAnswer,
   JourneyPosAnswer,
   QUOTA_SPENT,
@@ -25,7 +24,6 @@ describe('the answer schemas', () => {
     ['departure-board', DepartureBoardAnswer],
     ['arrival-board', ArrivalBoardAnswer],
     ['journey-detail', JourneyDetailAnswer],
-    ['him-search', HimSearchAnswer],
     ['error-refused-key', ErrorAnswer],
     ['error-quota', ErrorAnswer],
   ])('decode the %s fixture', (name, schema) => {
@@ -42,11 +40,6 @@ describe('the answer schemas', () => {
 
   it('read an answer with no journeys as one without the list', () => {
     expect(decode(JourneyPosAnswer, 'journey-pos-empty').Journey).toBeUndefined()
-  })
-
-  it('decode a note that holds notes', () => {
-    const [message] = decode(HimSearchAnswer, 'him-search').Message ?? []
-    expect(message.Note?.[0].Note?.[0].value).toBe('Via Knippelsbro')
   })
 
   it('keep a cancelled departure and a Metro departure without a prognosis', () => {
@@ -90,7 +83,6 @@ describe('the answer schemas', () => {
     ['departure-board', DepartureBoardAnswer, (a) => delete a.Departure[0].time, /time/],
     ['arrival-board', ArrivalBoardAnswer, (a) => delete a.Arrival[0].stopExtId, /stopExtId/],
     ['journey-detail', JourneyDetailAnswer, (a) => delete a.Stops, /Stops/],
-    ['him-search', HimSearchAnswer, (a) => delete a.Message[1].head, /head/],
     ['error-refused-key', ErrorAnswer, (a) => delete a.errorCode, /errorCode/],
   ])(
     'reject the %s fixture with a required field removed, naming it',

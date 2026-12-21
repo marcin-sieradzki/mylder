@@ -226,12 +226,7 @@
       "storeUnavailable": "Unavailable: no vehicle can be No signal until it returns.",
       "delays": "Delays",
       "delaysUpdated": "Rejseplanen's SIRI-ET, updated {time}",
-      "delaysNotYet": "Rejseplanen's SIRI-ET, no update yet",
-      "disruptions": "Disruptions",
-      "checked": "Checked {time}",
-      "checkFailed": "Last checked {time}; the latest check failed.",
-      "firstCheckFailed": "The latest check failed",
-      "notChecked": "Not checked yet"
+      "delaysNotYet": "Rejseplanen's SIRI-ET, no update yet"
     },
     "keys": {
       "title": "Keys",
@@ -313,20 +308,16 @@
     "clear": "Clear"
   },
   "disruptions": {
-    "active": "Active now",
-    "later": "Later",
-    "more": "More",
-    "showOnMap": "Show on map",
-    "inDanish": "From Rejseplanen, in Danish",
-    "runningNormally": "Running normally, checked {time}",
-    "loading": "Loading messages from Rejseplanen…",
-    "checked": "Messages from Rejseplanen, checked {time}.",
-    "notChecked": "Messages from Rejseplanen, not checked yet.",
-    "every": "Checked every {minutes} min while the map is open.",
-    "lastChecked": "Last checked {time}; the latest check failed.",
-    "failed": "Messages from Rejseplanen: the latest check failed.",
-    "outOfDate": "May be out of date.",
-    "incomplete": "Rejseplanen sends at most 100 messages, so the list may be incomplete.",
+    "loading": "Loading cancellations…",
+    "trips": "Cancelled trips",
+    "calls": "Trips skipping stops",
+    "tripDue": "Was due at {stop} at {time}",
+    "skips": "Doesn't stop at {stops}",
+    "tripLabel": "{title}, cancelled",
+    "callsLabel": "{title}, doesn't stop at {stops}",
+    "none": "No trip or stop is cancelled now.",
+    "off": "Cancellations come with Rejseplanen's delays, which are off on this map.",
+    "source": "Rejseplanen's cancellations · updated {time}",
     "dataCards": {
       "title": "From Mylder",
       "mine": "From Mylder, about its own data",
@@ -340,8 +331,6 @@
         "train": "No train positions since {time}",
         "light-rail": "No light rail positions since {time}"
       },
-      "messagesStale": "Disruption messages not updated since {time}",
-      "messagesNever": "Disruption messages not fetched yet",
       "updatesStale": "Delays from Rejseplanen not updated since {time}",
       "updatesNever": "Delays from Rejseplanen not received yet"
     }
@@ -350,7 +339,6 @@
     "source": "Timetable",
     "placedAt": "placed {time}",
     "byMode": "On the move, by mode",
-    "timetableOnly": "No live positions yet; placed from the timetable.",
-    "disruptions": "Disruption messages come with Rejseplanen's live connection, which isn't connected yet."
+    "timetableOnly": "No live positions yet; placed from the timetable."
   }
 }

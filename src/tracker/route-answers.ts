@@ -40,7 +40,6 @@ export function trackerAnswers(run: RunTracker) {
     stop: (stopId: string) => answer('stop', (tracker) => tracker.getStopDepartures(stopId)),
     arrivals: (stopId: string) => answer('arrivals', (tracker) => tracker.getStopArrivals(stopId)),
     trip: (tripKey: string) => answer('trip', (tracker) => tracker.getTripDetail(tripKey)),
-    disruptions: () => answer('disruptions', (tracker) => tracker.getDisruptions),
   }
 }
 

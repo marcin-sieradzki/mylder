@@ -22,7 +22,7 @@ import { E2E_PORTS } from './scripts/ports.ts'
 // start its clock themselves. The rest are API only, tagged `@api-only` in the tests that ask
 // them, and go with the Rejseplanen API (spec #263): the weekday recording of its answers twice,
 // once for the snapshot route's tests alone, which count its calls, and once for the journeys that
-// need its disruption messages or its banner; the crowded recording, where more trains stand at
+// need its banner; the crowded recording, where more trains stand at
 // one stop than its panel lists before "Show all"; and the simulation, chosen by name. All but the
 // first and the weekday one have the aircraft off, so no test calls adsb.lol.
 
@@ -73,7 +73,7 @@ export default defineConfig({
     {
       command: `npm start -- --port ${E2E_PORTS.weekday}`,
       // Ready once its first run is made, so the first journey that opens it meets the recording's
-      // disruption messages, not the first request's run on the timetable alone.
+      // answers, not the first request's run on the timetable alone.
       url: `${API_URL}/api/snapshot`,
       env: {
         MYLDER_SOURCE: `recording:${API_RECORDING}`,

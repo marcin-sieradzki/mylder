@@ -1,191 +1,29 @@
 'use client'
 
-import { useTouchTargets } from './usePhone'
-import {
-  Accordion,
-  AccordionItem,
-  Button,
-  NormalService,
-  Section,
-  Tag,
-  Text,
-  type SeverityLabelSeverity,
-} from '@mylder/perron'
-import { DisruptionCard, type DisruptionCardProps } from '@mylder/perron/patterns'
-import { useId } from 'react'
+import { LineBadge, Section, Text } from '@mylder/perron'
+import { DisruptionCard } from '@mylder/perron/patterns'
+import { useId, useMemo, type ReactNode } from 'react'
 import type { DataCard } from '../domain/data-cards'
-import { checkedEvery, type DisruptionKind } from '../domain/disruption'
 import type { ClientDictionary } from '../i18n/dictionary'
 import { intlLocale, type Lang } from '../i18n/lang'
 import { useI18n } from '../i18n/useI18n'
-import {
-  disruptionList,
-  useDataCards,
-  useListedDisruptions,
-  type DisruptionListStore,
-  type ListedDisruptions,
-} from '../map/disruptions'
-import { disruptionHighlight, disruptionStops, mapHighlight } from '../map/highlight'
-import { useSnapshot, useSource } from '../map/live'
+import { useDataCards } from '../map/disruptions'
+import { useSnapshot } from '../map/live'
 import { timezoneOf, useNetwork } from '../map/timetable'
+import { useHiddenModes } from '../map/view'
 import type { Mode } from '../timetable/format'
 import type { Network } from '../timetable/network'
 import { clockTime } from '../timetable/time'
-import { dayOf } from './wording'
-import type { Disruption, Snapshot } from '../tracker/index'
+import type { SnapshotTrip } from '../tracker/index'
+import { cancellationsOf, type SkippedCalls } from './cancellations'
+import { badgeLine } from './departureRow'
 import styles from './DisruptionList.module.css'
+import { OpenTrip } from './OpenTrip'
+import { stopName } from './patternStops'
+import { fill } from './vehicleLabel'
+import { dayOf } from './wording'
 
 type Words = ClientDictionary['disruptions']
-
-/** Each kind as its SeverityLabel's severity. */
-const SEVERITY: Record<DisruptionKind, SeverityLabelSeverity> = {
-  delays: 'delay',
-  diversion: 'diversion',
-  'planned-works': 'planned',
-  'data-feed': 'data',
-  'service-notice': 'notice',
-}
-
-/** How the screen writes moments: in its language, on the timetable's clock, against now. */
-interface Clock {
-  readonly lang: Lang
-  readonly timezone: string
-  readonly now: number
-}
-
-const formats = new Map<string, Intl.DateTimeFormat>()
-
-/** A moment as `options` write it in the clock's language and zone, its format made once. */
-function formatted(moment: number, { lang, timezone }: Clock, options: Intl.DateTimeFormatOptions) {
-  const key = `${lang} ${timezone} ${JSON.stringify(options)}`
-  let format = formats.get(key)
-  if (!format) {
-    format = new Intl.DateTimeFormat(intlLocale(lang), { timeZone: timezone, ...options })
-    formats.set(key, format)
-  }
-  return format.format(moment)
-}
-
-const DAY: Intl.DateTimeFormatOptions = { year: 'numeric', month: '2-digit', day: '2-digit' }
-const MONTH: Intl.DateTimeFormatOptions = { year: 'numeric', month: '2-digit' }
-const DATE: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long' }
-const DAY_OF_MONTH: Intl.DateTimeFormatOptions = { day: 'numeric' }
-
-/** A `<time>` for a moment, as `text`. */
-const timeElement = (moment: number, text: string) => (
-  <time dateTime={new Date(moment).toISOString()}>{text}</time>
-)
-
-/**
- * A message's time, as its card says it: "05:00 to 23:30" within one day, with its date when that
- * day is not today; "15 to 18 June" across days; one end alone, "From 08:03" or "Until 18 June".
- * An end at midnight closes the day before it.
- */
-function timeOfMessage({ from, to }: Disruption, clock: Clock): DisruptionCardProps['time'] {
-  const today = formatted(clock.now, clock, DAY)
-  const hours = (moment: number) => clockTime(moment, clock.timezone)
-  const date = (moment: number) => formatted(moment, clock, DATE)
-  /** One end alone: its clock time today, else its date. */
-  const alone = (moment: number, day: number) =>
-    timeElement(moment, formatted(day, clock, DAY) === today ? hours(moment) : date(day))
-  if (from === undefined || to === undefined) {
-    return {
-      ...(from === undefined ? {} : { from: alone(from, from) }),
-      ...(to === undefined ? {} : { to: alone(to, to - 1) }),
-    }
-  }
-  const lastDay = to - 1
-  if (formatted(from, clock, DAY) === formatted(lastDay, clock, DAY)) {
-    const onDay = formatted(from, clock, DAY) === today ? '' : `${date(from)} `
-    return { from: timeElement(from, `${onDay}${hours(from)}`), to: timeElement(to, hours(to)) }
-  }
-  const sameMonth = formatted(from, clock, MONTH) === formatted(lastDay, clock, MONTH)
-  return {
-    from: timeElement(from, formatted(from, clock, sameMonth ? DAY_OF_MONTH : DATE)),
-    to: timeElement(to, date(lastDay)),
-  }
-}
-
-/** The stops a card names: the stretch between its two ends, else every stop it affects. */
-function stopsOf({ message }: Disruption): DisruptionCardProps['stops'] {
-  const { validFromStop: from, validToStop: to } = message
-  if (from && to && from.name !== to.name) return { from: from.name, to: to.name }
-  const named = message.affectedStops?.StopLocation.map(({ name }) => name) ?? []
-  return [...new Set(named)]
-}
-
-interface MessageCardProps {
-  readonly disruption: Disruption
-  readonly kind: DisruptionKind
-  readonly clock: Clock
-  /** The timetable's network, which Show on map draws on; none until it has loaded. */
-  readonly network: Network | undefined
-}
-
-/**
- * One of Rejseplanen's messages as a card, in Rejseplanen's own words, which are Danish: its
- * heading, its lead, and its full text behind "More" when it says more.
- */
-function MessageCard({ disruption, kind, clock, network }: MessageCardProps) {
-  const touch = useTouchTargets()
-  const { dictionary } = useI18n()
-  const words = dictionary.disruptions
-  const { head, lead, text } = disruption.message
-  const sentence = lead ?? text
-  const more = lead !== undefined && text !== undefined && text.length > lead.length
-  const severity = SEVERITY[kind]
-  const { affectedStops, validFromStop, validToStop } = disruption.message
-  // A message that names no stops has no Show on map; one naming none the timetable knows has
-  // nothing to show.
-  const namesStops = Boolean(affectedStops?.StopLocation.length || validFromStop || validToStop)
-  const showOnMap = namesStops ? (
-    <Button
-      touch={touch}
-      variant="outline"
-      size="small"
-      disabled={!network || disruptionStops(network, disruption).length === 0}
-      onClick={() => {
-        if (network) mapHighlight.show(disruptionHighlight(network, disruption, severity))
-      }}
-    >
-      {words.showOnMap}
-    </Button>
-  ) : undefined
-  return (
-    <DisruptionCard
-      render={<li />}
-      severity={severity}
-      title={head}
-      stops={stopsOf(disruption)}
-      time={timeOfMessage(disruption, clock)}
-      action={showOnMap}
-      slotProps={{ title: { lang: 'da' } }}
-    >
-      {sentence === undefined ? null : <p lang="da">{sentence}</p>}
-      {more ? (
-        <Accordion className={styles.more}>
-          <AccordionItem title={words.more}>
-            <p lang="da">{text}</p>
-          </AccordionItem>
-        </Accordion>
-      ) : null}
-      {clock.lang === 'da' ? null : (
-        <Text variant="caption" emphasis="secondary" render={<p />}>
-          {words.inDanish}
-        </Text>
-      )}
-      {disruption.modes.length > 0 ? (
-        <ul aria-label={dictionary.topBar.modes} className={styles.modes}>
-          {disruption.modes.map((mode) => (
-            <Tag key={mode} render={<li />}>
-              {dictionary.modes[mode]}
-            </Tag>
-          ))}
-        </ul>
-      ) : null}
-    </DisruptionCard>
-  )
-}
 
 /** A data card's sentence, with its time on the timetable's clock or its date in the language. */
 function sentenceOf(card: DataCard, words: Words['dataCards'], lang: Lang, timezone: string) {
@@ -200,10 +38,6 @@ function sentenceOf(card: DataCard, words: Words['dataCards'], lang: Lang, timez
     case 'mode-quiet':
       // The snapshot's modes are the timetable's.
       return words.modeQuiet[card.mode as Mode].replace('{time}', at(card.since))
-    case 'messages-stale':
-      return card.since === undefined
-        ? words.messagesNever
-        : words.messagesStale.replace('{time}', at(card.since))
     case 'updates-stale':
       return card.since === undefined
         ? words.updatesNever
@@ -238,120 +72,151 @@ function DataCards({ timezone }: { timezone: string }) {
   )
 }
 
-/**
- * The footer's lines (docs/screens.md, "Footer"): when the list was last checked, the time of its
- * last good answer, how often it is checked, and whether it may be out of date or incomplete.
- */
-function footerOf(
-  { list, reading }: ListedDisruptions,
-  level: Snapshot['budget']['level'] | undefined,
-  timezone: string,
-  words: Words,
-): string[] {
-  const lastGood = list.fetched === null ? undefined : clockTime(list.fetched, timezone)
-  const every = checkedEvery(level ?? 'normal')
-  const lines: string[] = []
-  if (list.checked === null) lines.push(words.notChecked)
-  else if (lastGood === undefined) lines.push(words.failed)
-  else if (reading.lastCheckFailed) lines.push(words.lastChecked.replace('{time}', lastGood))
-  else lines.push(words.checked.replace('{time}', lastGood))
-  if (reading.outOfDate) lines.push(words.outOfDate)
-  if (every !== undefined) lines.push(words.every.replace('{minutes}', String(every)))
-  if (reading.mayBeIncomplete) lines.push(words.incomplete)
-  return lines
+interface RowProps {
+  readonly trip: SnapshotTrip
+  readonly network: Network
+  /** The line under the destination, and the button's name, which says what the row says. */
+  readonly detail: string
+  readonly label: string
 }
 
 /**
- * The Disruptions tab (docs/screens.md, "Disruptions"): Mylder's own data cards, Rejseplanen's
- * messages active now, then those starting within the week under "Later", "Running normally"
- * once when nothing is active, and a footer that says when the list was checked. On a source that
- * brings no messages, such as the timetable, one sentence in their place: the messages come with
- * the live connection, under the one data card such a source can have, a quiet SIRI-ET feed's.
+ * A cancellation's row: its line badge and its destination over what is cancelled, a tap away from
+ * its trip.
  */
-export function DisruptionList({ store = disruptionList }: { store?: DisruptionListStore }) {
+function Row({ trip, network, detail, label }: RowProps) {
+  const pattern = network.patterns.patterns[trip.pattern]
+  const colour = (pattern && network.patterns.lines[pattern.line]?.colour) ?? ''
+  return (
+    <li className={styles.row}>
+      <OpenTrip
+        departure={{ trip: trip.key, mode: trip.mode, line: trip.line, headsign: trip.headsign }}
+        label={label}
+      />
+      <LineBadge line={badgeLine(colour, trip.mode)}>{trip.line}</LineBadge>
+      <span className={styles.rowWords}>
+        <Text variant="body-sm" render={<span />}>
+          {trip.headsign}
+        </Text>
+        <Text variant="caption" emphasis="secondary" render={<span />}>
+          {detail}
+        </Text>
+      </span>
+    </li>
+  )
+}
+
+interface ListProps {
+  readonly title: string
+  readonly children: ReactNode
+}
+
+/** A titled list of rows, named by its heading. */
+function Rows({ title, children }: ListProps) {
+  const heading = useId()
+  return (
+    <Section title={title} slotProps={{ title: { id: heading } }} className={styles.section}>
+      <ul aria-labelledby={heading} className={styles.rows}>
+        {children}
+      </ul>
+    </Section>
+  )
+}
+
+/**
+ * The Disruptions tab (docs/screens.md, "Disruptions"): Mylder's own data cards, then SIRI-ET's
+ * cancellations from the snapshot, after the filters: the trips cancelled whole, then the trips
+ * that skip stops ahead of them, each row opening its trip, and a source line with when SIRI-ET's
+ * last message came. With the delays off, which bring the cancellations, one sentence says so.
+ */
+export function DisruptionList() {
   const { lang, dictionary } = useI18n()
   const words = dictionary.disruptions
-  const listed = useListedDisruptions(store)
   const snapshot = useSnapshot()
   const network = useNetwork(snapshot?.timetableVersion)
   const timezone = timezoneOf(network)
-  const laterHeading = useId()
-  const messages = useSource()?.messages !== false
+  const hidden = useHiddenModes()
+  const cancellations = useMemo(
+    () => (snapshot ? cancellationsOf(snapshot.trips, hidden) : undefined),
+    [snapshot, hidden],
+  )
+  const stops = useMemo(
+    () => new Intl.ListFormat(intlLocale(lang), { type: 'conjunction' }),
+    [lang],
+  )
 
-  if (!messages) {
+  const sentence = (text: string) => (
+    <Text variant="body-sm" emphasis="secondary" render={<p />} className={styles.sentence}>
+      {text}
+    </Text>
+  )
+
+  if (!snapshot || !network || !cancellations) {
     return (
       <div className={styles.list}>
         <DataCards timezone={timezone} />
-        <Text variant="body-sm" emphasis="secondary" render={<p />} className={styles.loading}>
-          {dictionary.timetableOverview.disruptions}
-        </Text>
+        {sentence(words.loading)}
       </div>
     )
   }
 
-  if (!listed) {
-    return (
-      <div className={styles.list}>
-        <DataCards timezone={timezone} />
-        <Text variant="body-sm" emphasis="secondary" render={<p />} className={styles.loading}>
-          {words.loading}
-        </Text>
-      </div>
-    )
+  const { updates } = snapshot
+  const titleOf = (trip: SnapshotTrip) =>
+    fill(dictionary.vehicle.title, {
+      mode: dictionary.modes[trip.mode],
+      line: trip.line,
+      headsign: trip.headsign,
+    })
+  const skipped = ({ trip, skipped: calls }: SkippedCalls) =>
+    stops.format(calls.map((index) => stopName(network, trip.pattern, index)))
+  const due = (trip: SnapshotTrip) => {
+    const next = trip.next[0]
+    return next
+      ? fill(words.tripDue, {
+          stop: stopName(network, trip.pattern, next.index),
+          time: clockTime(next.time, timezone),
+        })
+      : ''
   }
+  const none = cancellations.trips.length + cancellations.calls.length === 0
 
-  const { list, reading, now } = listed
-  const clock: Clock = { lang, timezone, now }
   return (
     <div className={styles.list}>
       <DataCards timezone={timezone} />
-      {reading.runningNormally && list.checked !== null ? (
-        <NormalService
-          runningNormallyLabel={words.runningNormally.replace(
-            '{time}',
-            clockTime(list.checked, timezone),
-          )}
-        />
-      ) : null}
-      {reading.active.length > 0 ? (
-        <ul aria-label={words.active} className={styles.cards}>
-          {reading.active.map(({ disruption, kind }) => (
-            <MessageCard
-              key={disruption.message.id}
-              disruption={disruption}
-              kind={kind}
-              clock={clock}
+      {updates.kind === 'off' ? sentence(words.off) : none ? sentence(words.none) : null}
+      {cancellations.trips.length > 0 ? (
+        <Rows title={words.trips}>
+          {cancellations.trips.map((trip) => (
+            <Row
+              key={trip.key}
+              trip={trip}
               network={network}
+              detail={due(trip)}
+              label={fill(words.tripLabel, { title: titleOf(trip) })}
             />
           ))}
-        </ul>
+        </Rows>
       ) : null}
-      {reading.later.length > 0 ? (
-        <Section
-          title={words.later}
-          slotProps={{ title: { id: laterHeading } }}
-          className={styles.later}
-        >
-          <ul aria-labelledby={laterHeading} className={styles.cards}>
-            {reading.later.map(({ disruption, kind }) => (
-              <MessageCard
-                key={disruption.message.id}
-                disruption={disruption}
-                kind={kind}
-                clock={clock}
-                network={network}
-              />
-            ))}
-          </ul>
-        </Section>
+      {cancellations.calls.length > 0 ? (
+        <Rows title={words.calls}>
+          {cancellations.calls.map((each) => (
+            <Row
+              key={each.trip.key}
+              trip={each.trip}
+              network={network}
+              detail={fill(words.skips, { stops: skipped(each) })}
+              label={fill(words.callsLabel, { title: titleOf(each.trip), stops: skipped(each) })}
+            />
+          ))}
+        </Rows>
       ) : null}
-      <div className={styles.footer}>
-        {footerOf(listed, snapshot?.budget.level, timezone, words).map((line) => (
-          <Text key={line} variant="caption" emphasis="secondary" render={<p />}>
-            {line}
+      {updates.kind !== 'off' && updates.lastMessage !== undefined ? (
+        <div className={styles.footer}>
+          <Text variant="caption" emphasis="secondary" render={<p />}>
+            {fill(words.source, { time: clockTime(updates.lastMessage, timezone) })}
           </Text>
-        ))}
-      </div>
+        </div>
+      ) : null}
     </div>
   )
 }

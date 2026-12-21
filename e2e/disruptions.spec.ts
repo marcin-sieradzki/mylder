@@ -1,123 +1,56 @@
-import type { Page } from '@playwright/test'
-import { API_ONLY, API_START, API_URL, expect, test } from './recording'
+import { expect, serveSavedMinute, test } from './recording'
 
-// The Disruptions tab on the weekday recording: its `himsearch` answer's three messages, at
-// 07:20 on Tuesday 16 June 2026, and Show on map, which fits the camera to a message's stretch
-// and stops, flat or at the tilt and heading the rider left the map at.
-//
-// API only: the messages are Rejseplanen's, from `himsearch`, which goes with the API (spec #263);
-// the timetable source with SIRI-ET has none. These journeys run on the weekday recording of the
-// API's answers, and go with the disruption messages.
+// The Disruptions tab on the SIRI-ET recording's saved minute of 09:22 (docs/screens.md,
+// "Disruptions"): its cancellations, read from the snapshot, two 102A buses cancelled and 13 trips
+// skipping stops ahead, the A train to Køge St. seven of them, the rest buses.
 
-test.use({ baseURL: API_URL, recordingStart: API_START })
+/** The A train's row, whose seven Danish stop names are the longest line the tab writes. */
+const A_SKIPS =
+  'Greve St., Karlslunde St., Solrød Strand St., Jersie St., Køge Nord St., Ølby St. og Køge St.'
 
-test(
-  "the Disruptions tab lists the recording's messages, active first",
-  API_ONLY,
-  async ({ page }) => {
-    await page.goto('/en?tab=disruptions')
-    const sheet = page.getByRole('dialog', { name: 'Overview' })
-    const active = sheet.getByRole('list', { name: 'Active now' })
-    await expect(active.getByText('Færre S-tog mellem København H og Hellerup')).toBeVisible()
-    await expect(active.getByText('Linje 5C kører en anden rute ved Langebro')).toBeVisible()
-    await expect(
-      sheet
-        .getByRole('list', { name: 'Later' })
-        .getByText('Ingen S-tog mellem Hellerup og Holte i weekenden'),
-    ).toBeVisible()
-    await expect(sheet.getByText('Messages from Rejseplanen, checked 07:20.')).toBeVisible()
-  },
-)
-
-test('in Danish, on a phone', API_ONLY, async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/da?tab=disruptions')
-  const sheet = page.getByRole('dialog', { name: 'Overblik' })
-  const active = sheet.getByRole('list', { name: 'Aktuelle nu' })
-  await expect(active.getByText('Færre S-tog mellem København H og Hellerup')).toBeAttached()
-  await expect(sheet.getByRole('tab', { name: /^Driftsforstyrrelser/ })).toHaveText(
-    'Driftsforstyrrelser 3',
-  )
-  await expect(sheet.getByText('Fra Rejseplanen, på dansk')).toHaveCount(0)
+test('the Disruptions tab lists the cancelled trips, then the trips skipping stops', async ({
+  page,
+}) => {
+  await serveSavedMinute(page)
+  await page.goto('/en?tab=disruptions')
+  const sheet = page.getByRole('dialog', { name: 'Overview' })
+  await expect(sheet.getByRole('tab', { name: /^Disruptions/ })).toHaveText('Disruptions 15')
+  const cancelled = sheet.getByRole('list', { name: 'Cancelled trips' }).getByRole('listitem')
+  await expect(cancelled).toHaveCount(2)
+  await expect(cancelled.first()).toContainText('Herfølge Holmebækskolen')
+  await expect(cancelled.first()).toContainText('Was due at Møllebækvej (Tessebøllevej) at 09:22')
+  const skipping = sheet.getByRole('list', { name: 'Trips skipping stops' }).getByRole('listitem')
+  await expect(skipping).toHaveCount(13)
+  await expect(skipping.first()).toContainText("Doesn't stop at Greve St.")
+  await expect(sheet.getByText("Rejseplanen's cancellations · updated 09:21")).toBeVisible()
+  await expect(sheet.getByText('Show on map')).toHaveCount(0)
 })
 
-test(
-  'Show on map on a card raises the chip, and Clear takes it down',
-  API_ONLY,
-  async ({ page }) => {
-    await page.goto('/en?tab=disruptions')
-    const card = page
-      .getByRole('list', { name: 'Active now' })
-      .getByRole('listitem')
-      .filter({ hasText: 'Færre S-tog mellem København H og Hellerup' })
-    await card.getByRole('button', { name: 'Show on map' }).click()
-    const chip = page.getByRole('button', {
-      name: 'Showing: Færre S-tog mellem København H og Hellerup · Clear',
-    })
-    await expect(chip).toBeVisible()
-    await chip.click()
-    await expect(chip).toBeHidden()
-  },
-)
+test('a row opens its trip', async ({ page }) => {
+  await serveSavedMinute(page)
+  await page.goto('/en?tab=disruptions')
+  await page.getByRole('button', { name: 'Bus 102A to Herfølge Holmebækskolen, cancelled' }).click()
+  await expect(page).toHaveURL(/[?&]trip=bus\.102A\.4a8f8e09fc\.20261031\.0904(&|$)/)
+  await expect(page.getByRole('dialog', { name: /to Herfølge Holmebækskolen/ })).toBeVisible()
+})
 
-/** Where the middle of the room a fit leaves on a desktop is, clear of what floats over the map. */
-async function roomMiddle(page: Page) {
-  const { width, height } = page.viewportSize()!
-  const notice = (await page
-    .getByRole('status')
-    .filter({ hasText: 'Recorded data' })
-    .boundingBox())!
-  const legend = (await page
-    .getByRole('list', { name: 'Data states' })
-    .locator('..')
-    .boundingBox())!
-  const top = Math.max(146, notice.y + notice.height + 42 + 24)
-  const bottom = Math.max(48, height - legend.y + 24)
-  return { x: 412 + (width - 412 - 400) / 2, y: top + (height - top - bottom) / 2 }
-}
-
-for (const [map, angle, view] of [
-  ['', '', 'a flat map'],
-  ['&map=13.00/55.67000/12.57000/-30.0/50.0', '\\/-30\\.0\\/50\\.0', 'a tilted, turned map'],
-] as const) {
-  test(`a tap on a ringed stop opens its departures, on ${view}`, API_ONLY, async ({ page }) => {
-    await page.goto(`/en?tab=disruptions${map}`)
-    // The 5C diversion names two platforms of one stop, Klaksvigsgade: one ring and no stretch,
-    // so the camera centres it in the room the sheet, the panel, the recording's notice with the
-    // chip under it, and the legend leave (fitPadding on a desktop), at the map's tilt and heading.
-    await page
+for (const width of [360, 412]) {
+  test(`in Danish on a ${width} px phone, every row fits the sheet`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await serveSavedMinute(page)
+    await page.goto('/da?tab=disruptions')
+    const sheet = page.getByRole('dialog', { name: 'Overblik' })
+    await expect(sheet.getByRole('tab', { name: /^Driftsforstyrrelser/ })).toHaveText(
+      'Driftsforstyrrelser 15',
+    )
+    const row = sheet
+      .getByRole('list', { name: 'Ture der springer stop over' })
       .getByRole('listitem')
-      .filter({ hasText: 'Linje 5C kører en anden rute ved Langebro' })
-      .getByRole('button', { name: 'Show on map' })
-      .click()
-    await expect(page.getByRole('button', { name: /^Showing: Linje 5C/ })).toBeVisible()
-    // The camera has settled on the ring, at the fit's closest zoom, once the address says so.
-    await expect(page).toHaveURL(new RegExp(`[?&]map=15\\.00\\/[\\d.]+\\/[\\d.]+${angle}(&|$)`))
-    const centre = await roomMiddle(page)
-    const panel = page.getByRole('dialog', { name: 'Klaksvigsgade' })
-    await expect(async () => {
-      await page.mouse.click(centre.x, centre.y)
-      await expect(panel).toBeVisible({ timeout: 1_000 })
-    }).toPass()
+      .first()
+    await row.scrollIntoViewIfNeeded()
+    await expect(row).toContainText(`Stopper ikke ved ${A_SKIPS}`)
+    // The long list of stops wraps inside the sheet rather than pushing the row past it.
+    const [rowBox, sheetBox] = [await row.boundingBox(), await sheet.boundingBox()]
+    expect(rowBox!.x + rowBox!.width).toBeLessThanOrEqual(sheetBox!.x + sheetBox!.width + 1)
   })
 }
-
-test(
-  'Show on map on a tilted, turned map fits the stretch and keeps the tilt and heading',
-  API_ONLY,
-  async ({ page }) => {
-    await page.goto('/en?tab=disruptions&map=15.00/55.67000/12.57000/-30.0/50.0')
-    await page
-      .getByRole('list', { name: 'Active now' })
-      .getByRole('listitem')
-      .filter({ hasText: 'Færre S-tog mellem København H og Hellerup' })
-      .getByRole('button', { name: 'Show on map' })
-      .click()
-    await expect(page.getByRole('button', { name: /^Showing: Færre S-tog/ })).toBeVisible()
-    // Out from the close link to the stretch from København H to Hellerup, at the same angle.
-    await expect(page).toHaveURL(/[?&]map=1[0-4]\.\d\d\/[\d.]+\/[\d.]+\/-30\.0\/50\.0(&|$)/)
-    const map = page.locator('[data-vehicles]')
-    await expect(map).toHaveAttribute('data-tilt', '50')
-    await expect(map).toHaveAttribute('data-heading', '-30')
-  },
-)

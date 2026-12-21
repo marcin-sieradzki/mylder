@@ -20,8 +20,6 @@ export const stopArrivalsResponse = answers.arrivals
 
 export const tripResponse = answers.trip
 
-export const disruptionsResponse = answers.disruptions
-
 /**
  * The source the environment names, read at request time as the tracker's is; one it can't read
  * throws, inside each route's try so it answers 503 as the tracker's routes do.

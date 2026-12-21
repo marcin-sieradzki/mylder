@@ -12,7 +12,6 @@ import {
   ArrivalBoardAnswer,
   DepartureBoardAnswer,
   ErrorAnswer,
-  HimSearchAnswer,
   JourneyDetailAnswer,
   JourneyPosAnswer,
   QUOTA_SPENT,
@@ -57,11 +56,6 @@ export interface JourneyPosQuery {
   readonly maxJny: number
 }
 
-/** The disruption messages asked for: the products they concern, as a bitmask. */
-export interface HimSearchQuery {
-  readonly products: number
-}
-
 /**
  * A stop's departures or arrivals asked for: its platforms' ids, all in one call, for the next
  * minutes.
@@ -81,7 +75,6 @@ export interface RejseplanenShape {
   readonly journeyPos: (
     query: JourneyPosQuery,
   ) => Effect.Effect<Answered<JourneyPosAnswer>, CallError>
-  readonly himsearch: (query: HimSearchQuery) => Effect.Effect<Answered<HimSearchAnswer>, CallError>
   readonly multiDepartureBoard: (
     query: DepartureBoardQuery,
   ) => Effect.Effect<Answered<DepartureBoardAnswer>, CallError>
@@ -229,9 +222,6 @@ export const layer = (
             positionMode: query.positionMode,
             maxJny: query.maxJny,
           }),
-        // Which parameters narrow the messages to Copenhagen is a first-day fact; until then
-        // the products alone.
-        himsearch: (query) => call('himsearch', HimSearchAnswer, { products: query.products }),
         // How many ids one `idList` may hold is a first-day fact.
         multiDepartureBoard: (query) =>
           call('multiDepartureBoard', DepartureBoardAnswer, {

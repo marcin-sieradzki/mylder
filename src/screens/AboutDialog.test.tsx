@@ -21,7 +21,8 @@ const saved = (recording: string, name: string): Snapshot =>
   ) as Snapshot
 
 // 07:25 on the weekday recording, its timetable prepared on 2 June, after six position calls and
-// the disruption list; and a month spent.
+// 07:25 on the weekday recording, its timetable prepared on 2 June, after six position calls;
+// and a month spent.
 const weekday = saved('weekday', '0006.json')
 const spent = saved('spent', '0003.json')
 // 07:25 on the timetable source, as production serves it.
@@ -109,8 +110,7 @@ describe('the About dialog', () => {
       'https://github.com/marcin-sieradzki/mylder/blob/main/src/map/style/LICENSE.md',
     )
     expect(fact(dialog, 'Data budget')).toBe('Normal')
-    expect(fact(dialog, 'Calls this month')).toBe('7')
-    expect(fact(dialog, 'Disruptions')).toBe('Checked 07:20')
+    expect(fact(dialog, 'Calls this month')).toBe('6')
     expect(keysIn(dialog)).toEqual([
       '+',
       '−',
@@ -148,7 +148,7 @@ describe('the About dialog', () => {
     expect(fact(dialog, 'Kilde')).toBe('En optagelse, weekday')
     expect(fact(dialog, 'Positioner')).toBe('Meldinger og beregnede positioner på skift')
     expect(fact(dialog, 'Databudget')).toBe('Normalt')
-    expect(fact(dialog, 'Kald denne måned')).toBe('7')
+    expect(fact(dialog, 'Kald denne måned')).toBe('6')
     expect(dialog).toHaveTextContent('lukker køretøjets kort eller panel')
     expect(dialog).toHaveTextContent(
       'Pauseknappen ved siden af zoomknapperne stopper køretøjerne, og afspilningsknappen sætter dem i gang igen.',
@@ -353,34 +353,19 @@ describe('the About dialog', () => {
     expect(dialog).toHaveTextContent(
       "Live data is paused until 1 July: this month's calls are used up.",
     )
-    expect(fact(dialog, 'Disruptions')).toBe('Not checked yet')
   })
 
-  it('gives a failed check the time of the last good one, as the Disruptions footer does', () => {
-    const good = weekday.disruptions!
-    show('en', {
-      ...weekday,
-      disruptions: { ...good, checked: good.checked + 15 * 60_000, ok: false },
-    })
-    let dialog = openDialog('About Mylder')
-    expect(fact(dialog, 'Disruptions')).toBe('Last checked 07:20; the latest check failed.')
-    act(() =>
-      liveSnapshot.update({
-        snapshot: { ...weekday, disruptions: { ...good, fetched: null, ok: false } },
-      }),
-    )
-    dialog = screen.getByRole('dialog', { name: 'About Mylder' })
-    expect(fact(dialog, 'Disruptions')).toBe('The latest check failed')
-  })
-
-  it('says on the timetable source that disruption messages aren’t connected yet', () => {
-    // Its last saved minute: no call made, so no disruption list either.
-    show('en', onTimetable)
-    expect(fact(openDialog('About Mylder'), 'Disruptions')).toBe('Not connected yet')
-    act(() => aboutDialog.close())
-    cleanup()
-    show('da', onTimetable)
-    expect(fact(openDialog('Om Mylder'), 'Driftsforstyrrelser')).toBe('Ikke koblet på endnu')
+  it('lists no disruption messages among the status facts, since none are asked for', () => {
+    for (const [lang, name, label] of [
+      ['en', 'About Mylder', 'Disruptions'],
+      ['da', 'Om Mylder', 'Driftsforstyrrelser'],
+    ] as const) {
+      show(lang, onTimetable)
+      const dialog = openDialog(name)
+      expect(within(dialog).queryByText(label, { selector: 'dt' })).toBeNull()
+      act(() => aboutDialog.close())
+      cleanup()
+    }
   })
 
   it('says on the timetable source that Rejseplanen’s realtime isn’t connected yet, not Unknown', () => {

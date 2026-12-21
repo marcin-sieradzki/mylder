@@ -4,7 +4,7 @@ A panel for one stop: its name, its lines as badges, "At the platforms now" with
 
 ## Sub-features
 
-- `stop-open` opens from a stop on the map, a disruption's ringed stop, or a shared link; on a phone, in front of the Overview.
+- `stop-open` opens from a stop on the map or a shared link; on a phone, in front of the Overview.
 - `stop-list` lists departures with countdowns; the Metro as "every N min".
 - `stop-first-paint` opened by link, shows each countdown as "—" and no "may be out of date" until the page's first snapshot gives it the server's clock, never "Now" on every row.
 - `stop-standing` lists the trips standing at the stop's platforms above the departures, 4 of them until "Show all N" shows the rest, each opening its vehicle, or says none stands.
@@ -18,7 +18,6 @@ A panel for one stop: its name, its lines as badges, "At the platforms now" with
 ## How to get to it (user POV)
 
 - Tap a stop's marker on the map. On a phone the stop's sheet opens in front of the Overview's, link or tap alike, with the Overview left open behind it.
-- Tap a ringed stop after Show on map on a disruption.
 - Open a shared link with `?stop=<id>`, or `?stop=<id>&board=arrivals` for its Arrivals.
 - Choose the Arrivals tab in an open stop's panel, by a tap or the arrow keys and Enter.
 
